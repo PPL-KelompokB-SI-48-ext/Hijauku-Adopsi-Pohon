@@ -45,7 +45,7 @@ class OverdueCarePlansWidget extends TableWidget
                     ->with(['tree.species', 'tree.plot.site', 'assignment.assignee'])
             )
             ->heading('Perawatan Perlu Perhatian')
-            ->description('Jadwal rencana perawatan pohon yang telah melewati batas target.')
+            ->description('Jadwal perawatan pohon prioritas tinggi')
             ->headerActions([
                 Action::make('view_all_plans')
                     ->label('Lihat Semua Agenda →')
@@ -56,21 +56,20 @@ class OverdueCarePlansWidget extends TableWidget
             ->columns([
                 TextColumn::make('tree.code')
                     ->label('Pohon')
-                    ->description(fn (CarePlan $record): ?string => $record->tree ? ($record->tree->species?->name.' - Petak '.$record->tree->plot?->code) : null)
-                    ->searchable()
-                    ->sortable(),
+                    ->description(fn (CarePlan $record): ?string => $record->tree
+                        ? trim(($record->tree->species?->name ?? '').' • Petak '.($record->tree->plot?->code ?? '-'))
+                        : null)
+                    ->wrap(),
 
                 TextColumn::make('action')
                     ->label('Rencana / Target')
-                    ->limit(50)
+                    ->limit(32)
                     ->wrap(),
 
                 TextColumn::make('planned_on')
                     ->label('Tenggat')
                     ->date('d M Y')
-                    ->badge()
-                    ->color('danger')
-                    ->sortable(),
+                    ->color('danger'),
 
                 TextColumn::make('status')
                     ->label('Status')
@@ -202,6 +201,7 @@ class OverdueCarePlansWidget extends TableWidget
             ->emptyStateHeading('Tidak ada rencana perawatan terlambat')
             ->emptyStateDescription('Semua rencana perawatan berjalan sesuai target atau telah terverifikasi.')
             ->emptyStateIcon('heroicon-o-check-circle')
+            ->defaultPaginationPageOption(5)
             ->defaultSort('planned_on', 'asc');
     }
 }
