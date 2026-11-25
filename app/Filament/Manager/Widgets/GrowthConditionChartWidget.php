@@ -8,7 +8,7 @@ use Filament\Widgets\ChartWidget;
 
 class GrowthConditionChartWidget extends ChartWidget
 {
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 3;
 
     protected static bool $isLazy = false;
 
