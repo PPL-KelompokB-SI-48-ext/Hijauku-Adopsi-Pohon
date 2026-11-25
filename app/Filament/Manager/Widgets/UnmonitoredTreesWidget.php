@@ -13,6 +13,8 @@ class UnmonitoredTreesWidget extends TableWidget
 {
     protected static ?int $sort = 5;
 
+    protected static bool $isDiscovered = false;
+
     protected static bool $isLazy = false;
 
     protected int|string|array $columnSpan = 'full';
