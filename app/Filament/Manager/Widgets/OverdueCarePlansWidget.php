@@ -201,7 +201,7 @@ class OverdueCarePlansWidget extends TableWidget
             ->emptyStateHeading('Tidak ada rencana perawatan terlambat')
             ->emptyStateDescription('Semua rencana perawatan berjalan sesuai target atau telah terverifikasi.')
             ->emptyStateIcon('heroicon-o-check-circle')
-            ->defaultPaginationPageOption(5)
+            ->paginated(false)
             ->defaultSort('planned_on', 'asc');
     }
 }
