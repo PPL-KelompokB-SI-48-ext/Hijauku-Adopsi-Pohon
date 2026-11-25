@@ -2,11 +2,12 @@
 
 namespace App\Filament\Manager\Widgets;
 
+use App\Models\GrowthObservation;
 use App\Models\User;
 use App\Services\GrowthObservations\GrowthSummaryService;
-use Filament\Widgets\ChartWidget;
+use Filament\Widgets\Widget;
 
-class GrowthConditionChartWidget extends ChartWidget
+class GrowthConditionChartWidget extends Widget
 {
     protected static ?int $sort = 3;
 
@@ -14,11 +15,7 @@ class GrowthConditionChartWidget extends ChartWidget
 
     protected int|string|array $columnSpan = 'full';
 
-    protected ?string $heading = 'Grafik Kondisi Fisik Pohon (Non-SDG)';
-
-    protected ?string $description = GrowthSummaryService::NON_SDG_DISCLAIMER;
-
-    protected ?string $maxHeight = '260px';
+    protected string $view = 'filament.manager.widgets.growth-condition-chart-widget';
 
     public static function canView(): bool
     {
@@ -27,15 +24,10 @@ class GrowthConditionChartWidget extends ChartWidget
         return $user instanceof User && $user->isManager();
     }
 
-    protected function getType(): string
-    {
-        return 'bar';
-    }
-
     /**
      * @return array<string, mixed>
      */
-    protected function getData(): array
+    public function getData(): array
     {
         return app(GrowthSummaryService::class)->chartData();
     }
@@ -43,23 +35,51 @@ class GrowthConditionChartWidget extends ChartWidget
     /**
      * @return array<string, mixed>
      */
-    protected function getOptions(): array
+    protected function getViewData(): array
     {
+        $summary = app(GrowthSummaryService::class)->summarize();
+        $total = max(0, (int) $summary['total_trees_count']);
+        $counts = $summary['condition_counts'];
+
+        $definitions = [
+            [
+                'key' => GrowthObservation::CONDITION_HEALTHY,
+                'label' => 'Baik / Sehat',
+                'color' => '#10b981',
+            ],
+            [
+                'key' => GrowthObservation::CONDITION_FAIR,
+                'label' => 'Cukup Baik',
+                'color' => '#0ea5e9',
+            ],
+            [
+                'key' => GrowthObservation::CONDITION_NEEDS_RECOVERY,
+                'label' => 'Perlu Pemulihan',
+                'color' => '#f59e0b',
+            ],
+            [
+                'key' => 'unmonitored',
+                'label' => 'Belum Terpantau (>30 Hari)',
+                'color' => '#94a3b8',
+            ],
+        ];
+
+        $items = array_map(function (array $definition) use ($counts, $total): array {
+            $count = (int) ($counts[$definition['key']] ?? 0);
+            $percentage = $total > 0 ? round(($count / $total) * 100, 1) : 0.0;
+
+            return [
+                'label' => $definition['label'],
+                'count' => $count,
+                'percentage' => $percentage,
+                'color' => $definition['color'],
+            ];
+        }, $definitions);
+
         return [
-            'plugins' => [
-                'legend' => [
-                    'display' => false,
-                ],
-            ],
-            'scales' => [
-                'y' => [
-                    'beginAtZero' => true,
-                    'ticks' => [
-                        'stepSize' => 1,
-                        'precision' => 0,
-                    ],
-                ],
-            ],
+            'totalTrees' => $total,
+            'items' => $items,
+            'disclaimer' => $summary['disclaimer'],
         ];
     }
 }

@@ -325,7 +325,12 @@ class GrowthObservationVerificationTest extends TestCase
         $this->assertStringContainsString('tidak mengklaim angka atau capaian SDG', $summary['disclaimer']);
 
         Livewire::test(GrowthConditionChartWidget::class)
+            ->assertSee('Kondisi Pohon Terpantau')
             ->assertSee('Grafik Kondisi Fisik Pohon (Non-SDG)')
+            ->assertSee('Baik / Sehat')
+            ->assertSee('Cukup Baik')
+            ->assertSee('Perlu Pemulihan')
+            ->assertSee('Belum Terpantau (>30 Hari)')
             ->assertSee('tidak mengklaim angka atau capaian SDG');
     }
 
