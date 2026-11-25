@@ -3,13 +3,18 @@
 namespace App\Filament\Manager\Widgets;
 
 use App\Actions\CarePlans\UpdateCarePlanPriority;
+use App\Filament\Manager\Resources\CarePlans\CarePlanResource;
 use App\Models\CarePlan;
 use App\Models\Site;
 use App\Models\Tree;
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -39,8 +44,15 @@ class OverdueCarePlansWidget extends TableWidget
                     ->overdue()
                     ->with(['tree.species', 'tree.plot.site', 'assignment.assignee'])
             )
-            ->heading('Rencana Perawatan Terlambat')
-            ->description('Daftar rencana perawatan yang telah melewati batas target dan belum memiliki realisasi terverifikasi.')
+            ->heading('Perawatan Perlu Perhatian')
+            ->description('Jadwal rencana perawatan pohon yang telah melewati batas target.')
+            ->headerActions([
+                Action::make('view_all_plans')
+                    ->label('Lihat Semua Agenda →')
+                    ->link()
+                    ->color('primary')
+                    ->url(fn (): string => CarePlanResource::getUrl('index')),
+            ])
             ->columns([
                 TextColumn::make('tree.code')
                     ->label('Pohon')
@@ -48,60 +60,39 @@ class OverdueCarePlansWidget extends TableWidget
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('tree.plot.site.name')
-                    ->label('Lokasi')
-                    ->badge()
-                    ->color('gray')
-                    ->sortable(),
+                TextColumn::make('action')
+                    ->label('Rencana / Target')
+                    ->limit(50)
+                    ->wrap(),
 
                 TextColumn::make('planned_on')
-                    ->label('Tanggal Target')
+                    ->label('Tenggat')
                     ->date('d M Y')
                     ->badge()
                     ->color('danger')
                     ->sortable(),
 
-                TextColumn::make('priority')
-                    ->label('Prioritas')
-                    ->badge()
-                    ->formatStateUsing(fn (?string $state): string => match ($state) {
-                        'low' => 'Rendah',
-                        'normal', 'medium', null, '' => 'Normal',
-                        'high' => 'Tinggi',
-                        'urgent' => 'Mendesak',
-                        default => ucfirst((string) $state),
-                    })
-                    ->color(fn (?string $state): string => match ($state) {
-                        'low' => 'gray',
-                        'normal', 'medium', null, '' => 'info',
-                        'high' => 'warning',
-                        'urgent' => 'danger',
-                        default => 'gray',
-                    })
-                    ->sortable(),
-
-                TextColumn::make('action')
-                    ->label('Tindakan')
-                    ->limit(50)
-                    ->wrap(),
-
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'draft' => 'Draf',
-                        'published' => 'Terbit',
-                        'completed' => 'Selesai',
-                        'cancelled' => 'Dibatalkan',
-                        default => ucfirst($state),
-                    })
-                    ->color(fn (string $state): string => match ($state) {
-                        'draft' => 'gray',
-                        'published' => 'info',
-                        'completed' => 'success',
-                        'cancelled' => 'danger',
-                        default => 'warning',
-                    }),
+                    ->formatStateUsing(fn (string $state, CarePlan $record): string => $record->isOverdue()
+                        ? 'Terlambat'
+                        : match ($state) {
+                            'draft' => 'Draf',
+                            'published' => 'Terbit',
+                            'completed' => 'Selesai',
+                            'cancelled' => 'Dibatalkan',
+                            default => ucfirst($state),
+                        })
+                    ->color(fn (string $state, CarePlan $record): string => $record->isOverdue()
+                        ? 'danger'
+                        : match ($state) {
+                            'draft' => 'gray',
+                            'published' => 'info',
+                            'completed' => 'success',
+                            'cancelled' => 'danger',
+                            default => 'warning',
+                        }),
             ])
             ->filters([
                 SelectFilter::make('tree_id')
@@ -125,47 +116,88 @@ class OverdueCarePlansWidget extends TableWidget
             ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
-                Action::make('change_priority')
-                    ->label('Ubah Prioritas')
-                    ->icon(Heroicon::OutlinedFlag)
-                    ->button()
-                    ->outlined()
-                    ->color('warning')
+                ViewAction::make('view')
+                    ->label('Lihat')
+                    ->link()
+                    ->color('primary')
                     ->size('xs')
-                    ->modalHeading('Ubah Prioritas Rencana Terlambat')
-                    ->modalDescription('Perbarui prioritas tindakan untuk rencana yang terlambat ini.')
-                    ->modalSubmitActionLabel('Simpan Prioritas')
+                    ->modalHeading('Detail Rencana Perawatan')
                     ->form([
-                        Select::make('priority')
-                            ->label('Tingkat Prioritas')
-                            ->options([
+                        TextInput::make('tree_info')
+                            ->label('Pohon')
+                            ->formatStateUsing(fn (CarePlan $record): string => $record->tree
+                                ? $record->tree->code.' ('.($record->tree->species?->name ?? '-').', Petak '.($record->tree->plot?->code ?? '-').')'
+                                : '-')
+                            ->disabled(),
+
+                        TextInput::make('site_info')
+                            ->label('Lokasi')
+                            ->formatStateUsing(fn (CarePlan $record): string => $record->tree?->plot?->site?->name ?? '-')
+                            ->disabled(),
+
+                        DatePicker::make('planned_on')
+                            ->label('Tanggal Target')
+                            ->disabled(),
+
+                        TextInput::make('priority_info')
+                            ->label('Prioritas')
+                            ->formatStateUsing(fn (CarePlan $record): string => match ($record->priority) {
                                 'low' => 'Rendah',
-                                'normal' => 'Normal',
                                 'high' => 'Tinggi',
                                 'urgent' => 'Mendesak',
-                            ])
-                            ->default(fn (CarePlan $record): string => $record->priority ?? 'normal')
-                            ->required(),
-                        Textarea::make('reason')
-                            ->label('Alasan Perubahan')
-                            ->placeholder('Contoh: Rencana terlambat membutuhkan penanganan segera...')
-                            ->required()
-                            ->minLength(3)
-                            ->maxLength(500)
+                                default => 'Normal',
+                            })
+                            ->disabled(),
+
+                        Textarea::make('action')
+                            ->label('Rencana / Target Tindakan')
                             ->rows(3)
-                            ->helperText('Alasan perubahan akan tercatat dalam audit log sistem.'),
-                    ])
-                    ->action(function (CarePlan $record, array $data): void {
-                        $actor = auth()->user();
-                        abort_unless($actor instanceof User, 403);
+                            ->disabled()
+                            ->columnSpanFull(),
+                    ]),
 
-                        app(UpdateCarePlanPriority::class)->handle($actor, $record, $data);
+                ActionGroup::make([
+                    Action::make('change_priority')
+                        ->label('Ubah Prioritas')
+                        ->icon(Heroicon::OutlinedFlag)
+                        ->modalHeading('Ubah Prioritas Rencana Terlambat')
+                        ->modalDescription('Perbarui prioritas tindakan untuk rencana yang terlambat ini.')
+                        ->modalSubmitActionLabel('Simpan Prioritas')
+                        ->form([
+                            Select::make('priority')
+                                ->label('Tingkat Prioritas')
+                                ->options([
+                                    'low' => 'Rendah',
+                                    'normal' => 'Normal',
+                                    'high' => 'Tinggi',
+                                    'urgent' => 'Mendesak',
+                                ])
+                                ->default(fn (CarePlan $record): string => $record->priority ?? 'normal')
+                                ->required(),
+                            Textarea::make('reason')
+                                ->label('Alasan Perubahan')
+                                ->placeholder('Contoh: Rencana terlambat membutuhkan penanganan segera...')
+                                ->required()
+                                ->minLength(3)
+                                ->maxLength(500)
+                                ->rows(3)
+                                ->helperText('Alasan perubahan akan tercatat dalam audit log sistem.'),
+                        ])
+                        ->action(function (CarePlan $record, array $data): void {
+                            $actor = auth()->user();
+                            abort_unless($actor instanceof User, 403);
 
-                        Notification::make()
-                            ->title('Prioritas berhasil diperbarui.')
-                            ->success()
-                            ->send();
-                    }),
+                            app(UpdateCarePlanPriority::class)->handle($actor, $record, $data);
+
+                            Notification::make()
+                                ->title('Prioritas berhasil diperbarui.')
+                                ->success()
+                                ->send();
+                        }),
+                ])
+                    ->icon(Heroicon::OutlinedEllipsisHorizontal)
+                    ->color('gray')
+                    ->size('xs'),
             ])
             ->emptyStateHeading('Tidak ada rencana perawatan terlambat')
             ->emptyStateDescription('Semua rencana perawatan berjalan sesuai target atau telah terverifikasi.')
