@@ -9,6 +9,7 @@ use App\Filament\FieldStaff\Resources\GrowthObservations\Pages\ListGrowthObserva
 use App\Filament\Manager\Resources\GrowthObservations\Pages\ListGrowthObservations as ManagerListGrowthObservations;
 use App\Filament\Manager\Widgets\GrowthConditionChartWidget;
 use App\Filament\Manager\Widgets\GrowthSummaryStatsWidget;
+use App\Filament\Manager\Widgets\ManagerCareMonitoringStatsWidget;
 use App\Filament\Manager\Widgets\UnmonitoredTreesWidget;
 use App\Models\GrowthObservation;
 use App\Models\Plot;
@@ -161,6 +162,7 @@ class GrowthObservationVerificationTest extends TestCase
 
         $this->actingAs($staffB);
         $this->assertFalse(GrowthSummaryStatsWidget::canView());
+        $this->assertFalse(ManagerCareMonitoringStatsWidget::canView());
         $this->assertFalse(GrowthConditionChartWidget::canView());
         $this->assertFalse(UnmonitoredTreesWidget::canView());
         $this->get('/app/growth-observations')->assertForbidden();
@@ -279,6 +281,11 @@ class GrowthObservationVerificationTest extends TestCase
             ->assertSee('200,0 cm / 12,0 cm')
             ->assertDontSee('999,0')
             ->assertDontSee('888,0');
+
+        Livewire::test(ManagerCareMonitoringStatsWidget::class)
+            ->assertSee('Terpantau 30 Hari')
+            ->assertSee('1 Pohon')
+            ->assertSee('Perawatan Terlambat');
     }
 
     public function test_trees_more_than_30_days_without_verified_observation_are_marked_unmonitored(): void

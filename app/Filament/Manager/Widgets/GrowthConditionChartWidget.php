@@ -9,11 +9,11 @@ use Filament\Widgets\Widget;
 
 class GrowthConditionChartWidget extends Widget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 2;
 
     protected static bool $isLazy = false;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'lg' => 1];
 
     protected string $view = 'filament.manager.widgets.growth-condition-chart-widget';
 

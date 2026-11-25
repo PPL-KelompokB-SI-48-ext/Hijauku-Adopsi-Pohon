@@ -42,6 +42,11 @@ class ListGrowthObservations extends ListRecords
         ];
     }
 
+    public function getHeaderWidgetsColumns(): int|array
+    {
+        return 1;
+    }
+
     protected function getFooterWidgets(): array
     {
         return [

@@ -20,9 +20,9 @@ use Illuminate\Database\Eloquent\Builder;
 
 class OverdueCarePlansWidget extends TableWidget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 3;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['default' => 'full', 'lg' => 1];
 
     public static function canView(): bool
     {
