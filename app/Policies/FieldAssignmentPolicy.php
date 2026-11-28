@@ -8,6 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class FieldAssignmentPolicy extends ManagerOnlyPolicy
 {
+    /**
+     * @return list<string>
+     */
+    protected function managerRestrictedAbilities(): array
+    {
+        return ['confirm', 'reject'];
+    }
+
     public function viewAny(User $user): bool
     {
         return $user->isManager() || $user->isFieldStaff();
@@ -36,5 +44,27 @@ class FieldAssignmentPolicy extends ManagerOnlyPolicy
     public function update(User $user, Model $model): bool
     {
         return $user->isManager();
+    }
+
+    public function confirm(User $user, Model $model): bool
+    {
+        if (! $model instanceof FieldAssignment) {
+            return false;
+        }
+
+        return $user->isFieldStaff()
+            && $model->assignee_id !== null
+            && (int) $model->assignee_id === (int) $user->getKey();
+    }
+
+    public function reject(User $user, Model $model): bool
+    {
+        if (! $model instanceof FieldAssignment) {
+            return false;
+        }
+
+        return $user->isFieldStaff()
+            && $model->assignee_id !== null
+            && (int) $model->assignee_id === (int) $user->getKey();
     }
 }
