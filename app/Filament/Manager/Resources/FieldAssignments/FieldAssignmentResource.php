@@ -44,7 +44,12 @@ class FieldAssignmentResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->with(['activity.site', 'tree.species', 'assignee']);
+            ->with([
+                'activity.site',
+                'tree.species',
+                'assignee',
+                'activityLogs' => fn ($logs) => $logs->latest('id'),
+            ]);
     }
 
     public static function getPages(): array

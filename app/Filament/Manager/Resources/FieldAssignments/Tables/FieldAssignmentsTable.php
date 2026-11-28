@@ -2,10 +2,12 @@
 
 namespace App\Filament\Manager\Resources\FieldAssignments\Tables;
 
+use App\Models\ActivityLog;
 use App\Models\FieldAssignment;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 
 class FieldAssignmentsTable
 {
@@ -65,6 +67,26 @@ class FieldAssignmentsTable
                         'rejected' => 'danger',
                         'completed' => 'success',
                         default => 'gray',
+                    })
+                    ->description(function (FieldAssignment $record): ?string {
+                        $log = $record->activityLogs
+                            ->first(fn (ActivityLog $entry): bool => in_array($entry->action, [
+                                'field_assignment.confirmed',
+                                'field_assignment.rejected',
+                            ], true));
+
+                        if (! $log) {
+                            return null;
+                        }
+
+                        $timestamp = $log->created_at?->format('d M Y, H:i').' WIB';
+
+                        return match ($record->status) {
+                            'confirmed' => 'Dikonfirmasi '.$timestamp,
+                            'rejected' => 'Ditolak '.$timestamp
+                                .(isset($log->metadata['reason']) ? ': '.Str::limit((string) $log->metadata['reason'], 45) : ''),
+                            default => null,
+                        };
                     }),
             ])
             ->filters([
