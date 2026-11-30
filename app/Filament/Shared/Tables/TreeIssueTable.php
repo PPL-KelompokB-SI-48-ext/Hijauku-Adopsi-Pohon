@@ -2,8 +2,11 @@
 
 namespace App\Filament\Shared\Tables;
 
+use App\Actions\TreeIssues\ResolveTreeIssue;
 use App\Models\TreeIssue;
+use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -39,6 +42,7 @@ class TreeIssueTable
                         'submitted' => 'Dilaporkan',
                         'in_progress' => 'Ditangani',
                         'rejected' => 'Ditolak',
+                        'resolved' => 'Selesai',
                         default => str($state)->headline()->toString(),
                     })
                     ->badge()
@@ -46,14 +50,46 @@ class TreeIssueTable
                         'submitted' => 'warning',
                         'in_progress' => 'success',
                         'rejected' => 'danger',
+                        'resolved' => 'success',
                         default => 'gray',
                     }),
+
+                TextColumn::make('resolution')
+                    ->label('Catatan tindak lanjut')
+                    ->placeholder('-')
+                    ->limit(70)
+                    ->wrap(),
 
                 TextColumn::make('created_at')
                     ->label('Dilaporkan')
                     ->dateTime('d/m/Y H:i'),
             ])
             ->recordActions([
+                Action::make('resolve')
+                    ->label('Catat Penyelesaian')
+                    ->color('success')
+                    ->modalHeading('Catat Penyelesaian Laporan')
+                    ->modalDescription('Tuliskan tindakan yang sudah dilakukan pada pohon.')
+                    ->modalSubmitActionLabel('Selesaikan Laporan')
+                    ->successNotificationTitle('Penyelesaian laporan tersimpan.')
+                    ->schema([
+                        Textarea::make('resolution')
+                            ->label('Catatan Penyelesaian')
+                            ->helperText('Catatan ini akan terlihat oleh pelapor.')
+                            ->required()
+                            ->maxLength(1000)
+                            ->rows(4),
+                    ])
+                    ->visible(fn (TreeIssue $record): bool => $record->status === 'in_progress'
+                        && (bool) (auth()->user()?->can('resolve', $record) ?? false))
+                    ->action(function (TreeIssue $record, array $data): void {
+                        $actor = auth()->user();
+
+                        abort_unless($actor instanceof User, 403);
+
+                        app(ResolveTreeIssue::class)->handle($actor, $record, $data['resolution']);
+                    }),
+
                 Action::make('downloadEvidence')
                     ->label('Unduh Bukti')
                     ->icon('heroicon-o-arrow-down-tray')

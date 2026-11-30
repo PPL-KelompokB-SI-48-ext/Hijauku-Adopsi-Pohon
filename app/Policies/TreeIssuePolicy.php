@@ -20,6 +20,7 @@ class TreeIssuePolicy extends ManagerOnlyPolicy
             'downloadEvidence',
             'handle',
             'reject',
+            'resolve',
         ];
     }
 
@@ -35,8 +36,10 @@ class TreeIssuePolicy extends ManagerOnlyPolicy
         }
 
         return $user->isManager()
-            || (($user->isCitizen() || $user->isFieldStaff())
-                && (int) $model->reporter_id === (int) $user->getKey());
+            || ($user->isCitizen() && (int) $model->reporter_id === (int) $user->getKey())
+            || ($user->isFieldStaff()
+                && ((int) $model->reporter_id === (int) $user->getKey()
+                    || (int) $model->assignee_id === (int) $user->getKey()));
     }
 
     public function create(User $user, ?Model $model = null): bool
@@ -48,8 +51,10 @@ class TreeIssuePolicy extends ManagerOnlyPolicy
     {
         return $issue->evidence_path !== null
             && ($user->isManager()
-                || (($user->isCitizen() || $user->isFieldStaff())
-                    && (int) $issue->reporter_id === (int) $user->getKey()));
+                || ($user->isCitizen() && (int) $issue->reporter_id === (int) $user->getKey())
+                || ($user->isFieldStaff()
+                    && ((int) $issue->reporter_id === (int) $user->getKey()
+                        || (int) $issue->assignee_id === (int) $user->getKey())));
     }
 
     public function handle(User $user, TreeIssue $issue): bool
@@ -60,5 +65,11 @@ class TreeIssuePolicy extends ManagerOnlyPolicy
     public function reject(User $user, TreeIssue $issue): bool
     {
         return $user->isManager();
+    }
+
+    public function resolve(User $user, TreeIssue $issue): bool
+    {
+        return $user->isFieldStaff()
+            && (int) $issue->assignee_id === (int) $user->getKey();
     }
 }

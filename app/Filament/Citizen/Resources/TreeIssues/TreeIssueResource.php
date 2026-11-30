@@ -7,6 +7,7 @@ use App\Filament\Citizen\Resources\TreeIssues\Pages\ListTreeIssues;
 use App\Filament\Shared\Schemas\TreeIssueForm;
 use App\Filament\Shared\Tables\TreeIssueTable;
 use App\Models\TreeIssue;
+use App\Models\User;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -39,9 +40,12 @@ class TreeIssueResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()
-            ->reportedBy(auth()->id() ?? 0)
-            ->with(['tree.species']);
+        $query = parent::getEloquentQuery()->with(['tree.species']);
+        $user = auth()->user();
+
+        return $user instanceof User
+            ? $query->accessibleTo($user)
+            : $query->whereKey([]);
     }
 
     public static function getPages(): array

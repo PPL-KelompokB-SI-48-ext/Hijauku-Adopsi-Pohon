@@ -46,6 +46,7 @@ class TreeIssuesTable
                         'submitted' => 'Dilaporkan',
                         'in_progress' => 'Ditangani',
                         'rejected' => 'Ditolak',
+                        'resolved' => 'Selesai',
                         default => str($state)->headline()->toString(),
                     })
                     ->badge()
@@ -53,6 +54,7 @@ class TreeIssuesTable
                         'submitted' => 'warning',
                         'in_progress' => 'success',
                         'rejected' => 'danger',
+                        'resolved' => 'success',
                         default => 'gray',
                     }),
 
@@ -63,7 +65,7 @@ class TreeIssuesTable
                     ->sortable(),
 
                 TextColumn::make('resolution')
-                    ->label('Alasan Penolakan')
+                    ->label('Catatan tindak lanjut')
                     ->placeholder('-')
                     ->limit(60)
                     ->wrap(),
@@ -80,6 +82,7 @@ class TreeIssuesTable
                         'submitted' => 'Dilaporkan',
                         'in_progress' => 'Ditangani',
                         'rejected' => 'Ditolak',
+                        'resolved' => 'Selesai',
                     ])
                     ->native(false),
             ])

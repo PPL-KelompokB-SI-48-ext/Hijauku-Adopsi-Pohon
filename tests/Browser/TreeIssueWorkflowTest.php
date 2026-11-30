@@ -11,6 +11,58 @@ use Tests\DuskTestCase;
 
 class TreeIssueWorkflowTest extends DuskTestCase
 {
+    public function test_assigned_field_staff_can_resolve_a_report_from_the_panel(): void
+    {
+        $reporter = User::query()->where('email', 'warga@hijauku.test')->firstOrFail();
+        $fieldStaff = User::factory()->create([
+            'role' => UserRole::FieldStaff,
+            'is_active' => true,
+        ]);
+        $tree = Tree::query()->where('code', 'POHON-DEMO-001')->firstOrFail();
+        $issue = $this->issue($reporter, $tree, 'Laporan untuk penyelesaian browser.', 'in_progress');
+        $issue->forceFill(['assignee_id' => $fieldStaff->getKey()])->save();
+        $resolution = 'Cabang yang patah sudah dipangkas.';
+
+        try {
+            $this->browse(function (Browser $browser) use ($fieldStaff, $issue, $resolution): void {
+                $row = 'tr[wire\\:key$=".table.records.'.$issue->getKey().'"]';
+
+                $browser->visit('/login')
+                    ->type('input[type="email"]', $fieldStaff->email)
+                    ->type('input[type="password"]', 'password')
+                    ->click('form button[type="submit"]')
+                    ->waitForLocation('/petugas')
+                    ->visit('/petugas/laporan-pohon')
+                    ->assertSee($issue->description)
+                    ->assertSeeIn($row, 'Ditangani')
+                    ->with($row, function (Browser $report) use ($resolution): void {
+                        $report->press('Catat Penyelesaian');
+                    })
+                    ->waitForText('Catatan Penyelesaian')
+                    ->type('textarea', $resolution)
+                    ->press('Selesaikan Laporan')
+                    ->waitUntilMissingText('Catatan Penyelesaian', 15)
+                    ->assertSeeIn($row, 'Selesai')
+                    ->assertSeeIn($row, $resolution);
+            });
+
+            $this->assertSame('resolved', $issue->fresh()->status);
+            $this->assertSame($resolution, $issue->fresh()->resolution);
+            $this->assertDatabaseHas('activity_logs', [
+                'actor_id' => $fieldStaff->getKey(),
+                'action' => 'tree_issue.resolved',
+                'subject_type' => TreeIssue::class,
+                'subject_id' => $issue->getKey(),
+                'from_status' => 'in_progress',
+                'to_status' => 'resolved',
+            ]);
+        } finally {
+            $issue->activityLogs()->delete();
+            $issue->delete();
+            $fieldStaff->delete();
+        }
+    }
+
     public function test_manager_can_assign_and_reject_reported_tree_issues_from_the_panel(): void
     {
         $manager = User::query()->where('email', 'pengelola@hijauku.test')->firstOrFail();
@@ -93,15 +145,19 @@ class TreeIssueWorkflowTest extends DuskTestCase
         }
     }
 
-    private function issue(User $reporter, Tree $tree, string $description): TreeIssue
-    {
+    private function issue(
+        User $reporter,
+        Tree $tree,
+        string $description,
+        string $status = 'submitted'
+    ): TreeIssue {
         return TreeIssue::query()->create([
             'tree_id' => $tree->getKey(),
             'reporter_id' => $reporter->getKey(),
             'description' => $description,
             'severity' => 'normal',
-            'evidence_path' => 'tree-issues/evidence/hjk-035-browser.jpg',
-            'status' => 'submitted',
+            'evidence_path' => 'tree-issues/evidence/hjk-036-browser.jpg',
+            'status' => $status,
         ]);
     }
 }

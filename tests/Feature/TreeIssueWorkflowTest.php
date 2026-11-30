@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Actions\TreeIssues\HandleTreeIssue;
 use App\Actions\TreeIssues\RejectTreeIssue;
+use App\Actions\TreeIssues\ResolveTreeIssue;
 use App\Enums\UserRole;
+use App\Filament\Citizen\Resources\TreeIssues\Pages\ListTreeIssues as CitizenListTreeIssues;
+use App\Filament\FieldStaff\Resources\TreeIssues\Pages\ListTreeIssues as FieldStaffListTreeIssues;
 use App\Filament\Manager\Resources\TreeIssues\Pages\ListTreeIssues;
 use App\Models\ActivityLog;
 use App\Models\Plot;
@@ -280,6 +283,159 @@ class TreeIssueWorkflowTest extends TestCase
         $this->assertDatabaseCount('activity_logs', 0);
     }
 
+    public function test_assigned_field_staff_can_resolve_a_report_with_a_note_and_audit_the_transition(): void
+    {
+        $fieldStaff = $this->fieldStaff();
+        $issue = $this->issue($this->citizen(), 'in_progress', $fieldStaff->getKey());
+
+        $resolved = app(ResolveTreeIssue::class)->handle(
+            $fieldStaff,
+            $issue,
+            '  Cabang yang patah sudah dipangkas.  '
+        );
+
+        $this->assertSame('resolved', $resolved->status);
+        $this->assertSame('Cabang yang patah sudah dipangkas.', $resolved->resolution);
+        $this->assertSame($fieldStaff->getKey(), $resolved->assignee_id);
+        $this->assertDatabaseHas('tree_issues', [
+            'id' => $issue->getKey(),
+            'status' => 'resolved',
+            'resolution' => 'Cabang yang patah sudah dipangkas.',
+        ]);
+
+        $log = ActivityLog::query()
+            ->where('subject_type', TreeIssue::class)
+            ->where('subject_id', $issue->getKey())
+            ->firstOrFail();
+
+        $this->assertSame($fieldStaff->getKey(), $log->actor_id);
+        $this->assertSame('tree_issue.resolved', $log->action);
+        $this->assertSame('in_progress', $log->from_status);
+        $this->assertSame('resolved', $log->to_status);
+        $this->assertSame(
+            ['resolution' => 'Cabang yang patah sudah dipangkas.'],
+            $log->metadata
+        );
+
+        try {
+            app(ResolveTreeIssue::class)->handle($fieldStaff, $resolved, 'Catatan pengganti.');
+
+            $this->fail('Laporan selesai tidak boleh diubah atau diselesaikan ulang.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(
+                ['Hanya laporan yang sedang ditangani yang dapat diselesaikan.'],
+                $exception->errors()['status']
+            );
+        }
+
+        $this->assertSame('resolved', $issue->fresh()->status);
+        $this->assertSame('Cabang yang patah sudah dipangkas.', $issue->fresh()->resolution);
+        $this->assertDatabaseCount('activity_logs', 1);
+    }
+
+    public function test_resolution_requires_a_non_empty_note(): void
+    {
+        $fieldStaff = $this->fieldStaff();
+        $issue = $this->issue($this->citizen(), 'in_progress', $fieldStaff->getKey());
+
+        try {
+            app(ResolveTreeIssue::class)->handle($fieldStaff, $issue, '   ');
+
+            $this->fail('Penyelesaian tanpa catatan seharusnya ditolak.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(
+                ['Catatan penyelesaian wajib diisi.'],
+                $exception->errors()['resolution']
+            );
+        }
+
+        $this->assertSame('in_progress', $issue->fresh()->status);
+        $this->assertNull($issue->fresh()->resolution);
+        $this->assertDatabaseCount('activity_logs', 0);
+    }
+
+    public function test_resolution_rejects_a_note_longer_than_1000_characters(): void
+    {
+        $fieldStaff = $this->fieldStaff();
+        $issue = $this->issue($this->citizen(), 'in_progress', $fieldStaff->getKey());
+
+        try {
+            app(ResolveTreeIssue::class)->handle($fieldStaff, $issue, str_repeat('a', 1001));
+
+            $this->fail('Catatan penyelesaian lebih dari 1000 karakter seharusnya ditolak.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(
+                ['Catatan penyelesaian maksimal 1000 karakter.'],
+                $exception->errors()['resolution']
+            );
+        }
+
+        $this->assertSame('in_progress', $issue->fresh()->status);
+        $this->assertDatabaseCount('activity_logs', 0);
+    }
+
+    public function test_only_the_assigned_field_staff_can_resolve_a_report(): void
+    {
+        $assignedFieldStaff = $this->fieldStaff();
+        $issue = $this->issue($this->citizen(), 'in_progress', $assignedFieldStaff->getKey());
+        $otherFieldStaff = $this->fieldStaff();
+        $manager = $this->manager();
+        $citizen = $this->citizen();
+
+        $this->assertTrue($assignedFieldStaff->can('resolve', $issue));
+        $this->assertFalse($otherFieldStaff->can('resolve', $issue));
+        $this->assertFalse($manager->can('resolve', $issue));
+        $this->assertFalse($citizen->can('resolve', $issue));
+        $this->assertTrue($assignedFieldStaff->can('view', $issue));
+        $this->assertTrue($assignedFieldStaff->can('downloadEvidence', $issue));
+
+        try {
+            app(ResolveTreeIssue::class)->handle($otherFieldStaff, $issue, 'Selesai.');
+
+            $this->fail('Petugas yang tidak ditugaskan tidak boleh menyelesaikan laporan.');
+        } catch (AuthorizationException) {
+            $this->assertSame('in_progress', $issue->fresh()->status);
+        }
+
+        $this->assertDatabaseCount('activity_logs', 0);
+    }
+
+    public function test_reporter_can_see_the_resolved_status_and_completion_note(): void
+    {
+        $reporter = $this->citizen();
+        $resolvedIssue = $this->issue($reporter, 'resolved');
+        $resolvedIssue->forceFill([
+            'resolution' => 'Sampah di sekitar pohon sudah dibersihkan.',
+        ])->save();
+        $otherIssue = $this->issue($this->citizen(), 'resolved');
+
+        $this->actingAs($reporter);
+        Filament::setCurrentPanel('warga');
+
+        Livewire::test(CitizenListTreeIssues::class)
+            ->assertCanSeeTableRecords([$resolvedIssue])
+            ->assertCanNotSeeTableRecords([$otherIssue])
+            ->assertSee('Selesai')
+            ->assertSee('Sampah di sekitar pohon sudah dibersihkan.');
+    }
+
+    public function test_assigned_field_staff_can_view_assigned_reports_but_not_other_staff_reports(): void
+    {
+        $fieldStaff = $this->fieldStaff();
+        $assignedIssue = $this->issue($this->citizen(), 'in_progress', $fieldStaff->getKey());
+        $otherIssue = $this->issue($this->citizen(), 'in_progress', $this->fieldStaff()->getKey());
+        $ownReportedIssue = $this->issue($fieldStaff, 'in_progress');
+
+        $this->actingAs($fieldStaff);
+        Filament::setCurrentPanel('petugas');
+
+        Livewire::test(FieldStaffListTreeIssues::class)
+            ->assertCanSeeTableRecords([$assignedIssue, $ownReportedIssue])
+            ->assertCanNotSeeTableRecords([$otherIssue])
+            ->assertTableActionVisible('resolve', $assignedIssue)
+            ->assertTableActionHidden('resolve', $ownReportedIssue);
+    }
+
     public function test_manager_can_review_all_reports_and_actions_are_limited_to_submitted_reports(): void
     {
         $manager = $this->manager();
@@ -289,13 +445,19 @@ class TreeIssueWorkflowTest extends TestCase
         $submittedIssue = $this->issue($this->citizen());
         $handledIssue = $this->issue($this->fieldStaff(), 'in_progress');
         $rejectedIssue = $this->issue($this->citizen(), 'rejected');
+        $resolvedIssue = $this->issue($this->citizen(), 'resolved');
+        $resolvedIssue->forceFill(['resolution' => 'Pohon sudah ditangani.'])->save();
 
         Livewire::test(ListTreeIssues::class)
-            ->assertCanSeeTableRecords([$submittedIssue, $handledIssue, $rejectedIssue])
+            ->assertCanSeeTableRecords([$submittedIssue, $handledIssue, $rejectedIssue, $resolvedIssue])
             ->assertTableActionVisible('handle', $submittedIssue)
             ->assertTableActionVisible('reject', $submittedIssue)
             ->assertTableActionHidden('handle', $handledIssue)
-            ->assertTableActionHidden('reject', $rejectedIssue);
+            ->assertTableActionHidden('reject', $rejectedIssue)
+            ->assertTableActionHidden('handle', $resolvedIssue)
+            ->assertTableActionHidden('reject', $resolvedIssue);
+
+        $this->assertFalse($manager->can('update', $resolvedIssue));
     }
 
     public function test_manager_can_download_evidence_for_a_report(): void
@@ -388,7 +550,7 @@ class TreeIssueWorkflowTest extends TestCase
         ]);
     }
 
-    private function issue(User $reporter, string $status = 'submitted'): TreeIssue
+    private function issue(User $reporter, string $status = 'submitted', ?int $assigneeId = null): TreeIssue
     {
         return TreeIssue::query()->create([
             'tree_id' => $this->tree()->getKey(),
@@ -397,6 +559,7 @@ class TreeIssueWorkflowTest extends TestCase
             'severity' => 'normal',
             'evidence_path' => 'tree-issues/evidence/hjk-035-test.jpg',
             'status' => $status,
+            'assignee_id' => $assigneeId,
         ]);
     }
 }

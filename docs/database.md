@@ -62,6 +62,7 @@ File diagrams/system-design/erd-schema.mysql.sql berisi perintah CREATE TABLE sa
 - Pendaftaran unik pada kombinasi kegiatan dan warga.
 - Satu agreement per permohonan dan satu allocation per pohon.
 - `tree_issues.assignee_id` menyimpan petugas lapangan aktif yang ditugaskan untuk laporan berstatus ditangani; perubahan status dan penugasan dicatat di `activity_logs`.
+- HJK-036 memakai kolom `tree_issues.resolution` yang sudah tersedia untuk catatan penyelesaian. Hanya petugas yang ditugaskan dapat mengubah laporan `in_progress` menjadi `resolved`; catatan wajib dan transisi dicatat pada `activity_logs`. Status `resolved` tidak dapat diproses ulang melalui aksi status lain, sehingga tidak memerlukan migration baru.
 - Pengamatan unik untuk pohon pada tanggal yang sama.
 - Indeks status/tanggal/owner disiapkan untuk query umum.
 

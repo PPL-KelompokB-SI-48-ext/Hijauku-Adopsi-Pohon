@@ -25,6 +25,21 @@ class TreeIssue extends Model
         return $query->where('reporter_id', $reporterId);
     }
 
+    public function scopeAccessibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->isManager()) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($user): void {
+            $query->where('reporter_id', $user->getKey());
+
+            if ($user->isFieldStaff()) {
+                $query->orWhere('assignee_id', $user->getKey());
+            }
+        });
+    }
+
     public function tree(): BelongsTo
     {
         return $this->belongsTo(Tree::class);
