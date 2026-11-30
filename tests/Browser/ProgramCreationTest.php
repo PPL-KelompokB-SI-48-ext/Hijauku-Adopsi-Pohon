@@ -53,7 +53,7 @@ class ProgramCreationTest extends DuskTestCase
         $browser->click($input);
 
         $browser->waitUntil("document.querySelector({$inputSelector})?.getAttribute('aria-expanded') === 'true'", 10);
-        $browser->waitFor($calendarDaySelector, 15);
+        $browser->waitFor($calendarDaySelector, 10);
 
         $browser->click($calendarDaySelector);
 
