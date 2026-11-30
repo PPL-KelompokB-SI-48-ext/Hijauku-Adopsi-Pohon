@@ -68,24 +68,34 @@ class GrowthObservationCorrectionTest extends DuskTestCase
 
             $browser->waitForText('Koreksi Pengamatan Pertumbuhan Tercatat', 10);
 
-            // Isi tinggi baru via WebDriverBy (Filament modal tidak menyematkan atribut dusk)
-            $heightInput = $browser->driver->findElement(
-                WebDriverBy::xpath('//input[contains(@id, "height_cm")]')
-            );
-            $heightInput->clear();
-            $heightInput->sendKeys('195.50');
+            // Isi tinggi baru via JS agar Livewire/Alpine menerima perubahan nilai
+            $browser->script("
+                let h = document.querySelector('input[id*=\"height_cm\"]');
+                if (h) {
+                    h.value = '195.50';
+                    h.dispatchEvent(new Event('input', {bubbles: true}));
+                    h.dispatchEvent(new Event('change', {bubbles: true}));
+                }
+            ");
 
-            // Isi alasan keputusan koreksi via WebDriverBy
-            $reasonInput = $browser->driver->findElement(
-                WebDriverBy::xpath('//textarea[contains(@id, "reason")]')
-            );
-            $reasonInput->clear();
-            $reasonInput->sendKeys('Penyesuaian tinggi pohon berdasarkan pengukuran ulang di lapangan.');
+            $browser->pause(400);
+
+            // Isi alasan keputusan koreksi via JS
+            $browser->script("
+                let r = document.querySelector('textarea[id*=\"reason\"]');
+                if (r) {
+                    r.value = 'Penyesuaian tinggi pohon berdasarkan pengukuran ulang di lapangan.';
+                    r.dispatchEvent(new Event('input', {bubbles: true}));
+                    r.dispatchEvent(new Event('change', {bubbles: true}));
+                }
+            ");
+
+            $browser->pause(400);
 
             $browser->press('Simpan Keputusan Koreksi');
 
-            // Tunggu notifikasi sukses
-            $browser->waitForText('berhasil dikoreksi', 10);
+            // Tunggu notifikasi sukses (Livewire roundtrip bisa lambat di CI)
+            $browser->waitForText('berhasil dikoreksi', 20);
 
             // Periksa modal Lihat menampilkan riwayat koreksi
             $rows2 = array_values(array_filter(

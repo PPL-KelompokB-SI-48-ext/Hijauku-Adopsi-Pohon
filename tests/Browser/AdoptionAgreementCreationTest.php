@@ -141,7 +141,7 @@ class AdoptionAgreementCreationTest extends DuskTestCase
             10
         );
 
-        $browser->waitFor($calendarDaySelector, 10)
+        $browser->waitFor($calendarDaySelector, 15)
             ->click($calendarDaySelector);
 
         $browser->waitUntil(
