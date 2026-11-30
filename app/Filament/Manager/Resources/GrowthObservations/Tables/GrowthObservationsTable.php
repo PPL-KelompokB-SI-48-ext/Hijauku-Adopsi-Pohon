@@ -2,6 +2,7 @@
 
 namespace App\Filament\Manager\Resources\GrowthObservations\Tables;
 
+use App\Actions\GrowthObservations\CorrectGrowthObservation;
 use App\Actions\GrowthObservations\ReturnGrowthObservation;
 use App\Actions\GrowthObservations\VerifyGrowthObservation;
 use App\Models\GrowthObservation;
@@ -11,6 +12,7 @@ use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -195,38 +197,7 @@ class GrowthObservationsTable
                         Placeholder::make('audit_trail')
                             ->label('Riwayat Audit & Verifikasi')
                             ->columnSpanFull()
-                            ->content(function (GrowthObservation $record): HtmlString {
-                                $logs = $record->getAuditSummary();
-                                if (empty($logs)) {
-                                    return new HtmlString('<p class="text-xs text-gray-500 italic">Belum ada riwayat audit tercatat.</p>');
-                                }
-
-                                $html = '<div class="space-y-2 mt-1">';
-                                foreach ($logs as $log) {
-                                    $noteHtml = $log['note']
-                                        ? '<div class="text-xs mt-1 text-gray-600 bg-gray-50 p-2 rounded border border-gray-100"><strong>Catatan:</strong> '.e($log['note']).'</div>'
-                                        : '';
-
-                                    $html .= sprintf(
-                                        '<div class="p-2.5 rounded-lg border border-gray-200 bg-white text-xs">
-                                            <div class="flex items-center justify-between text-gray-500 mb-1">
-                                                <span class="font-medium text-gray-700">%s (%s)</span>
-                                                <span>%s</span>
-                                            </div>
-                                            <div class="font-semibold text-gray-800">%s</div>
-                                            %s
-                                        </div>',
-                                        e($log['actor']),
-                                        e($log['role']),
-                                        e($log['time']),
-                                        e($log['action']),
-                                        $noteHtml,
-                                    );
-                                }
-                                $html .= '</div>';
-
-                                return new HtmlString($html);
-                            }),
+                            ->content(fn (GrowthObservation $record): HtmlString => self::renderAuditTrail($record)),
                     ]),
 
                 Action::make('verify')
@@ -284,11 +255,138 @@ class GrowthObservationsTable
                             ->warning()
                             ->send();
                     }),
+
+                Action::make('correct')
+                    ->label('Koreksi')
+                    ->icon(Heroicon::OutlinedPencilSquare)
+                    ->button()
+                    ->outlined()
+                    ->color('gray')
+                    ->size('xs')
+                    ->visible(fn (GrowthObservation $record): bool => auth()->user()?->can('update', $record) && $record->status === 'verified')
+                    ->modalHeading('Koreksi Pengamatan Pertumbuhan Tercatat')
+                    ->modalDescription('Perubahan data pengamatan wajib menyertakan alasan keputusan dan akan dicatat dalam riwayat audit.')
+                    ->modalSubmitActionLabel('Simpan Keputusan Koreksi')
+                    ->form([
+                        DatePicker::make('observed_on')
+                            ->label('Tanggal Pengamatan')
+                            ->default(fn (GrowthObservation $record) => $record->observed_on?->format('Y-m-d'))
+                            ->native(false)
+                            ->displayFormat('d/m/Y')
+                            ->required(),
+
+                        TextInput::make('height_cm')
+                            ->label('Tinggi Pohon (cm)')
+                            ->numeric()
+                            ->minValue(0.01)
+                            ->step(0.01)
+                            ->default(fn (GrowthObservation $record): float => (float) $record->height_cm)
+                            ->required(),
+
+                        TextInput::make('diameter_cm')
+                            ->label('Diameter Batang (cm)')
+                            ->numeric()
+                            ->minValue(0.01)
+                            ->step(0.01)
+                            ->default(fn (GrowthObservation $record): float => (float) $record->diameter_cm)
+                            ->required(),
+
+                        Select::make('condition')
+                            ->label('Kondisi Fisik Pohon')
+                            ->options(GrowthObservation::conditionOptions())
+                            ->default(fn (GrowthObservation $record): string => $record->condition)
+                            ->native(false)
+                            ->required(),
+
+                        Textarea::make('reason')
+                            ->label('Alasan Keputusan Koreksi')
+                            ->placeholder('Contoh: Penyesuaian angka tinggi pohon sesuai catatan ulang lapangan...')
+                            ->required()
+                            ->minLength(5)
+                            ->maxLength(1000)
+                            ->rows(3)
+                            ->helperText('Alasan keputusan wajib diisi dan akan dicatat dalam audit log sistem (bukan edit diam-diam).'),
+                    ])
+                    ->action(function (GrowthObservation $record, array $data): void {
+                        $actor = auth()->user();
+                        abort_unless($actor instanceof User, 403);
+
+                        app(CorrectGrowthObservation::class)->handle($actor, $record, $data);
+
+                        Notification::make()
+                            ->title('Data pengamatan pertumbuhan berhasil dikoreksi dengan keputusan tercatat.')
+                            ->success()
+                            ->send();
+                    }),
             ])
             ->emptyStateHeading('Belum ada pengamatan pertumbuhan')
             ->emptyStateDescription('Pengamatan terukur yang dicatat oleh petugas lapangan akan muncul di sini untuk diverifikasi.')
             ->emptyStateIcon('heroicon-o-arrow-trending-up')
             ->defaultPaginationPageOption(20)
             ->defaultSort('observed_on', 'desc');
+    }
+
+    /**
+     * Render riwayat audit dan rincian perubahan pengamatan untuk modal detail.
+     */
+    public static function renderAuditTrail(GrowthObservation $record): HtmlString
+    {
+        $logs = $record->getAuditSummary();
+        if (empty($logs)) {
+            return new HtmlString('<p class="text-xs text-gray-500 italic">Belum ada riwayat audit tercatat.</p>');
+        }
+
+        $fieldLabels = [
+            'observed_on' => 'Tanggal',
+            'height_cm' => 'Tinggi (cm)',
+            'diameter_cm' => 'Diameter (cm)',
+            'condition' => 'Kondisi',
+        ];
+
+        $html = '<div class="space-y-2 mt-1">';
+        foreach ($logs as $log) {
+            $noteHtml = $log['note']
+                ? '<div class="text-xs mt-1 text-gray-600 bg-gray-50 p-2 rounded border border-gray-100"><strong>Catatan / Alasan:</strong> '.e($log['note']).'</div>'
+                : '';
+
+            $changesHtml = '';
+            if (! empty($log['changes']) && is_array($log['changes'])) {
+                $parts = [];
+                foreach ($log['changes'] as $field => $diff) {
+                    $label = $fieldLabels[$field] ?? $field;
+                    $from = $field === 'condition'
+                        ? GrowthObservation::conditionLabel((string) ($diff['from'] ?? '-'))
+                        : (string) ($diff['from'] ?? '-');
+                    $to = $field === 'condition'
+                        ? GrowthObservation::conditionLabel((string) ($diff['to'] ?? '-'))
+                        : (string) ($diff['to'] ?? '-');
+                    $parts[] = e($label).': '.e($from).' -> '.e($to);
+                }
+                if ($parts !== []) {
+                    $changesHtml = '<div class="text-xs mt-1 text-gray-600"><strong>Perubahan data:</strong> '.implode('; ', $parts).'</div>';
+                }
+            }
+
+            $html .= sprintf(
+                '<div class="p-2.5 rounded-lg border border-gray-200 bg-white text-xs">
+                    <div class="flex items-center justify-between text-gray-500 mb-1">
+                        <span class="font-medium text-gray-700">%s (%s)</span>
+                        <span>%s</span>
+                    </div>
+                    <div class="font-semibold text-gray-800">%s</div>
+                    %s
+                    %s
+                </div>',
+                e($log['actor']),
+                e($log['role']),
+                e($log['time']),
+                e($log['action']),
+                $noteHtml,
+                $changesHtml,
+            );
+        }
+        $html .= '</div>';
+
+        return new HtmlString($html);
     }
 }

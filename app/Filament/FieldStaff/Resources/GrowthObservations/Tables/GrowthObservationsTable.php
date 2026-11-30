@@ -2,6 +2,7 @@
 
 namespace App\Filament\FieldStaff\Resources\GrowthObservations\Tables;
 
+use App\Filament\Manager\Resources\GrowthObservations\Tables\GrowthObservationsTable as ManagerGrowthObservationsTable;
 use App\Models\GrowthObservation;
 use App\Models\Tree;
 use Filament\Actions\ViewAction;
@@ -176,32 +177,7 @@ class GrowthObservationsTable
                         Placeholder::make('audit_trail')
                             ->label('Riwayat Audit Pengamatan')
                             ->columnSpanFull()
-                            ->content(function (GrowthObservation $record): HtmlString {
-                                $logs = $record->getAuditSummary();
-                                if (empty($logs)) {
-                                    return new HtmlString('<p class="text-xs text-gray-500 italic">Belum ada riwayat audit tercatat.</p>');
-                                }
-
-                                $html = '<div class="space-y-2 mt-1">';
-                                foreach ($logs as $log) {
-                                    $html .= sprintf(
-                                        '<div class="p-2.5 rounded-lg border border-gray-200 bg-white text-xs">
-                                            <div class="flex items-center justify-between text-gray-500 mb-1">
-                                                <span class="font-medium text-gray-700">%s (%s)</span>
-                                                <span>%s</span>
-                                            </div>
-                                            <div class="font-semibold text-gray-800">%s</div>
-                                        </div>',
-                                        e($log['actor']),
-                                        e($log['role']),
-                                        e($log['time']),
-                                        e($log['action']),
-                                    );
-                                }
-                                $html .= '</div>';
-
-                                return new HtmlString($html);
-                            }),
+                            ->content(fn (GrowthObservation $record): HtmlString => ManagerGrowthObservationsTable::renderAuditTrail($record)),
                     ]),
             ])
             ->emptyStateHeading('Belum ada pengamatan pertumbuhan')
