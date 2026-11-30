@@ -68,17 +68,19 @@ class GrowthObservationCorrectionTest extends DuskTestCase
 
             $browser->waitForText('Koreksi Pengamatan Pertumbuhan Tercatat', 10);
 
-            // Isi tinggi baru
-            $browser->driver->findElement(
-                WebDriverBy::xpath('//input[@id and contains(@id, "height_cm")]')
-            )->clear();
-            $browser->type('@data.height_cm', '195.50');
+            // Isi tinggi baru via WebDriverBy (Filament modal tidak menyematkan atribut dusk)
+            $heightInput = $browser->driver->findElement(
+                WebDriverBy::xpath('//input[contains(@id, "height_cm")]')
+            );
+            $heightInput->clear();
+            $heightInput->sendKeys('195.50');
 
-            // Isi alasan keputusan koreksi
-            $browser->driver->findElement(
+            // Isi alasan keputusan koreksi via WebDriverBy
+            $reasonInput = $browser->driver->findElement(
                 WebDriverBy::xpath('//textarea[contains(@id, "reason")]')
-            )->clear();
-            $browser->type('@data.reason', 'Penyesuaian tinggi pohon berdasarkan pengukuran ulang di lapangan.');
+            );
+            $reasonInput->clear();
+            $reasonInput->sendKeys('Penyesuaian tinggi pohon berdasarkan pengukuran ulang di lapangan.');
 
             $browser->press('Simpan Keputusan Koreksi');
 
