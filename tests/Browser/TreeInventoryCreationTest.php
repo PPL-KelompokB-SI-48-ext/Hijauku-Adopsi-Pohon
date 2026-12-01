@@ -22,9 +22,9 @@ class TreeInventoryCreationTest extends DuskTestCase
             'status' => 'open',
         ]);
         $speciesName = $species->name;
-        $speciesOption = '[role="option"][data-value="'.$species->getKey().'"]';
+        $speciesOption = '.fi-fo-select:has(button[id="form.species_id"]) [role="option"][data-value="'.$species->getKey().'"]';
         $plotCode = $plot->code;
-        $plotOption = '[role="option"][data-value="'.$plot->getKey().'"]';
+        $plotOption = '.fi-fo-select:has(button[id="form.plot_id"]) [role="option"][data-value="'.$plot->getKey().'"]';
 
         $this->browse(function (Browser $browser) use (
             $treeCode,
@@ -39,6 +39,8 @@ class TreeInventoryCreationTest extends DuskTestCase
             $plotButtonJs = json_encode($plotButton, JSON_THROW_ON_ERROR);
             $speciesNameJs = json_encode($speciesName, JSON_THROW_ON_ERROR);
             $plotCodeJs = json_encode($plotCode, JSON_THROW_ON_ERROR);
+
+            $browser->driver->manage()->deleteAllCookies();
 
             $browser->visit('/login')
                 ->type('input[type="email"]', 'petugas@hijauku.test')
@@ -82,7 +84,9 @@ class TreeInventoryCreationTest extends DuskTestCase
                 // Simpan pohon
                 ->press('Simpan Pohon')
                 ->waitForLocation('/petugas/trees', 15)
-                ->waitForText($treeCode)
+                ->waitFor('.fi-ta-search-field input', 10)
+                ->type('.fi-ta-search-field input', $treeCode)
+                ->waitForText($treeCode, 10)
                 ->assertSee($treeCode);
         });
     }
