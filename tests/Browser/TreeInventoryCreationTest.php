@@ -2,6 +2,8 @@
 
 namespace Tests\Browser;
 
+use App\Models\Plot;
+use App\Models\TreeSpecies;
 use Illuminate\Support\Str;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -11,6 +13,14 @@ class TreeInventoryCreationTest extends DuskTestCase
     public function test_field_staff_can_record_new_tree_in_inventory_from_panel(): void
     {
         $treeCode = 'PHN-BRW-'.Str::upper(Str::random(6));
+        TreeSpecies::factory()->create([
+            'name' => 'Dusk Inventory '.Str::upper(Str::random(6)),
+        ]);
+        Plot::factory()->create([
+            'code' => 'DUSK-'.Str::upper(Str::random(6)),
+            'capacity' => 10,
+            'status' => 'open',
+        ]);
 
         $this->browse(function (Browser $browser) use ($treeCode): void {
             $browser->visit('/login')

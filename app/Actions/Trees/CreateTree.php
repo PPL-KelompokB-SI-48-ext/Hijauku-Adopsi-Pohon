@@ -41,14 +41,17 @@ class CreateTree
         $validated = Validator::make($input, [
             'species_id' => [
                 'required',
+                'integer',
                 Rule::exists('tree_species', 'id')->where('is_active', true),
             ],
             'plot_id' => [
                 'required',
+                'integer',
                 'exists:plots,id',
             ],
             'batch_id' => [
                 'nullable',
+                'integer',
                 Rule::exists('planting_batches', 'id')->where('plot_id', $targetPlotId),
             ],
             'code' => [
@@ -87,6 +90,12 @@ class CreateTree
                 ->lockForUpdate()
                 ->findOrFail($validated['plot_id']);
 
+            if ($plot->status !== 'open') {
+                throw ValidationException::withMessages([
+                    'plot_id' => 'Petak ini tidak terbuka untuk pencatatan pohon baru.',
+                ]);
+            }
+
             $currentTreesCount = $plot->trees()->count();
 
             if ($currentTreesCount >= (int) $plot->capacity) {
@@ -95,7 +104,7 @@ class CreateTree
                 ]);
             }
 
-            return Tree::create($validated);
-        });
+            return Tree::query()->create($validated);
+        }, attempts: 3);
     }
 }

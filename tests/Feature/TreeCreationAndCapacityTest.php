@@ -115,6 +115,30 @@ class TreeCreationAndCapacityTest extends TestCase
         }
     }
 
+    public function test_create_tree_fails_when_plot_is_not_open(): void
+    {
+        $staff = $this->fieldStaff();
+        $species = TreeSpecies::factory()->create(['is_active' => true]);
+        $plot = Plot::factory()->create(['status' => 'closed']);
+
+        $this->expectException(ValidationException::class);
+
+        try {
+            app(CreateTree::class)->handle($staff, [
+                'species_id' => $species->getKey(),
+                'plot_id' => $plot->getKey(),
+                'code' => 'CLOSED-PLOT-TREE',
+                'planted_on' => now()->toDateString(),
+                'initial_condition' => TreeCondition::Baik->value,
+            ]);
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('plot_id', $exception->errors());
+            $this->assertDatabaseMissing('trees', ['code' => 'CLOSED-PLOT-TREE']);
+
+            throw $exception;
+        }
+    }
+
     public function test_create_tree_fails_when_code_is_not_globally_unique(): void
     {
         $staff = $this->fieldStaff();
