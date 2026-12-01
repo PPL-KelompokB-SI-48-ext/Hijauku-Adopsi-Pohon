@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\TreeCondition;
 use App\Enums\UserRole;
 use App\Filament\FieldStaff\Resources\Trees\Pages\CreateTree;
+use App\Filament\FieldStaff\Resources\Trees\Pages\ListTrees;
 use App\Models\PlantingBatch;
 use App\Models\Plot;
 use App\Models\Tree;
@@ -41,6 +42,26 @@ class TreeFieldStaffInterfaceTest extends TestCase
         Livewire::test(CreateTree::class)
             ->assertSuccessful()
             ->assertSee('Catat Pohon Baru');
+    }
+
+    public function test_tree_list_renders_trees_without_a_planting_date(): void
+    {
+        $staff = $this->fieldStaff();
+        $species = TreeSpecies::factory()->create(['is_active' => true]);
+        $plot = Plot::factory()->create();
+        $tree = Tree::factory()->create([
+            'species_id' => $species->getKey(),
+            'plot_id' => $plot->getKey(),
+            'code' => 'TREE-WITHOUT-PLANTED-DATE',
+            'planted_on' => null,
+        ]);
+
+        $this->openFieldStaffPanelAs($staff);
+
+        Livewire::test(ListTrees::class)
+            ->assertSuccessful()
+            ->assertSee($tree->code)
+            ->assertSee('-');
     }
 
     public function test_field_staff_can_create_tree_via_filament_form(): void
