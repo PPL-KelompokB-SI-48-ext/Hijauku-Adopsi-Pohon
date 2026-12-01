@@ -2,6 +2,9 @@
 
 namespace App\Filament\FieldStaff\Resources\Trees\Schemas;
 
+use App\Enums\TreeCondition;
+use App\Models\PlantingBatch;
+use App\Models\Plot;
 use App\Models\Tree;
 use App\Models\TreeSpecies;
 use Closure;
@@ -9,6 +12,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\Rule;
 
 class TreeForm
 {
@@ -23,7 +27,7 @@ class TreeForm
                     ->searchable()
                     ->preload()
                     ->rules([
-                        \Illuminate\Validation\Rule::exists('tree_species', 'id')->where('is_active', true),
+                        Rule::exists('tree_species', 'id')->where('is_active', true),
                     ])
                     ->validationMessages([
                         'required' => 'Jenis pohon wajib dipilih.',
@@ -39,6 +43,14 @@ class TreeForm
                     ->preload()
                     ->live()
                     ->afterStateUpdated(fn ($set) => $set('batch_id', null))
+                    ->rules([
+                        fn () => function (string $attribute, $value, Closure $fail) {
+                            $plot = Plot::find($value);
+                            if ($plot && $plot->trees()->count() >= (int) $plot->capacity) {
+                                $fail("Petak {$plot->code} sudah mencapai kapasitas maksimum ({$plot->capacity} pohon).");
+                            }
+                        },
+                    ])
                     ->validationMessages([
                         'required' => 'Petak tanam wajib dipilih.',
                     ])
@@ -52,7 +64,7 @@ class TreeForm
                             return [];
                         }
 
-                        return \App\Models\PlantingBatch::query()
+                        return PlantingBatch::query()
                             ->where('plot_id', $plotId)
                             ->pluck('code', 'id');
                     })
@@ -60,7 +72,7 @@ class TreeForm
                     ->preload()
                     ->nullable()
                     ->rules([
-                        fn ($get) => \Illuminate\Validation\Rule::exists('planting_batches', 'id')
+                        fn ($get) => Rule::exists('planting_batches', 'id')
                             ->where('plot_id', $get('plot_id')),
                     ])
                     ->validationMessages([
@@ -82,16 +94,23 @@ class TreeForm
 
                 DatePicker::make('planted_on')
                     ->label('Tanggal tanam')
-                    ->nullable()
+                    ->required()
+                    ->default(now()->toDateString())
+                    ->maxDate(now())
+                    ->rules(['before_or_equal:today'])
+                    ->validationMessages([
+                        'required' => 'Tanggal tanam wajib diisi.',
+                        'before_or_equal' => 'Tanggal tanam tidak boleh di masa depan.',
+                    ])
                     ->columnSpanFull(),
 
-                TextInput::make('initial_condition')
+                Select::make('initial_condition')
                     ->label('Kondisi awal')
+                    ->options(TreeCondition::class)
                     ->required()
-                    ->maxLength(32)
-                    ->default('baik')
+                    ->default(TreeCondition::Baik->value)
                     ->validationMessages([
-                        'required' => 'Kondisi awal wajib diisi.',
+                        'required' => 'Kondisi awal pohon wajib diisi.',
                     ])
                     ->columnSpanFull(),
             ]);
