@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -67,5 +68,30 @@ class Tree extends Model
     public function growthObservations(): HasMany
     {
         return $this->hasMany(GrowthObservation::class);
+    }
+
+    /**
+     * Batasi query hanya untuk pohon yang tersedia untuk diadopsi
+     * (tidak memiliki alokasi berstatus awaiting_acceptance atau active).
+     */
+    public function scopeAvailableForAdoption(Builder $query): Builder
+    {
+        return $query->whereDoesntHave(
+            'adoptionAllocations',
+            fn (Builder $allocationQuery): Builder => $allocationQuery->whereIn(
+                'status',
+                TreeAdoptionAllocation::VALID_STATUSES,
+            ),
+        );
+    }
+
+    /**
+     * Periksa apakah pohon tersedia untuk diadopsi.
+     */
+    public function isAvailableForAdoption(): bool
+    {
+        return ! $this->adoptionAllocations()
+            ->whereIn('status', TreeAdoptionAllocation::VALID_STATUSES)
+            ->exists();
     }
 }

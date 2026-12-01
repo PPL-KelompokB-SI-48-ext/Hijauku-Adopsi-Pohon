@@ -57,12 +57,15 @@ class TreeSpeciesSelectionTest extends TestCase
         $this->assertTrue($petugas->can('create', Tree::class));
     }
 
-    public function test_citizen_cannot_view_any_or_create_trees(): void
+    public function test_citizen_can_view_any_for_catalog_but_cannot_create_trees(): void
     {
         $citizen = User::factory()->create(['role' => UserRole::Citizen, 'is_active' => true]);
 
-        $this->assertFalse($citizen->can('viewAny', Tree::class));
+        $this->assertTrue($citizen->can('viewAny', Tree::class));
         $this->assertFalse($citizen->can('create', Tree::class));
+
+        $response = $this->actingAs($citizen)->get('/petugas/trees');
+        $this->assertTrue(in_array($response->status(), [403, 302]));
     }
 
     public function test_field_staff_cannot_update_or_delete_trees_in_this_story(): void
