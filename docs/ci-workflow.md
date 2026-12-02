@@ -80,3 +80,7 @@ Sebelum meminta PM menggabungkan PR, pastikan:
 ## Catatan nama branch
 
 GitHub saat ini memiliki branch bernama `Rofii` dan `rofii` dengan huruf besar/kecil berbeda. Keduanya sementara mendapat CI push agar tidak ada pekerjaan yang terlewat. Pemilik dan PM menentukan branch personal yang dipakai untuk pekerjaan berikutnya. Jangan rename atau menghapus salah satunya selama masih ada PR atau commit unik.
+
+### Diagnosis HAP-75 (2 Desember 2026)
+
+Run 46919488217 mencatat segmentation fault pada PHP 8.3 built-in server, bukan kegagalan readiness biasa. CI sekarang memakai PHP 8.4, Nginx dan PHP-FPM terisolasi. Wrapper memeriksa PID kedua proses, log worker, /up sebelum dan sesudah Dusk, serta menyimpan log saat gagal. Akar segfault internal PHP belum dipastikan. Workflow juga dapat dipicu ulang pada ref yang dipilih melalui workflow_dispatch; publish tetap khusus CI push main yang lulus.
