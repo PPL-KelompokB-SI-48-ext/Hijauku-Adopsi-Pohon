@@ -8,6 +8,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 
 class PlantingBatchForm
@@ -18,7 +19,14 @@ class PlantingBatchForm
             ->components([
                 Select::make('plot_id')
                     ->label('Petak Tanam')
-                    ->relationship('plot', 'code')
+                    ->relationship(
+                        'plot',
+                        'code',
+                        fn (Builder $query, ?PlantingBatch $record): Builder => $query
+                            ->where(fn (Builder $plots): Builder => $plots
+                                ->where('plots.status', 'open')
+                                ->when($record, fn (Builder $plots): Builder => $plots->orWhereKey($record->plot_id))),
+                    )
                     ->required()
                     ->searchable()
                     ->preload()
@@ -84,4 +92,3 @@ class PlantingBatchForm
             ]);
     }
 }
-
