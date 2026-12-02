@@ -10,7 +10,7 @@ class PlotPolicy extends ManagerOnlyPolicy
 {
     protected function managerRestrictedAbilities(): array
     {
-        return ['update', 'delete'];
+        return ['update', 'delete', 'close'];
     }
 
     public function viewAny(User $user): bool
@@ -36,5 +36,10 @@ class PlotPolicy extends ManagerOnlyPolicy
     public function delete(User $user, Model $model): bool
     {
         return false;
+    }
+
+    public function close(User $user, Plot $plot): bool
+    {
+        return $user->isManager();
     }
 }

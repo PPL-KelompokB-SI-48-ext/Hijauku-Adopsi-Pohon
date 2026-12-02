@@ -2,11 +2,14 @@
 
 namespace App\Filament\Manager\Resources\Plots\Tables;
 
+use App\Actions\Plots\ClosePlot;
 use App\Filament\Manager\Resources\Plots\Pages\ListPlots;
 use App\Filament\Manager\Resources\Plots\Schemas\PlotForm;
 use App\Models\Plot;
+use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Textarea;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
@@ -86,6 +89,32 @@ class PlotsTable
                     ->label('Lihat')
                     ->authorize('view')
                     ->schema(PlotForm::components()),
+                Action::make('close')
+                    ->label('Tutup Petak')
+                    ->icon(Heroicon::OutlinedLockClosed)
+                    ->color('gray')
+                    ->authorize('close')
+                    ->visible(fn (Plot $record): bool => $record->status === 'open')
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (Plot $record): string => 'Tutup petak '.$record->code)
+                    ->modalDescription('Data pohon dan kelompok yang sudah tercatat tetap tersimpan. Petak ini tidak bisa dipilih untuk penanaman baru.')
+                    ->modalSubmitActionLabel('Ya, Tutup Petak')
+                    ->modalCancelActionLabel('Batal')
+                    ->successNotificationTitle('Petak berhasil ditutup.')
+                    ->schema([
+                        Textarea::make('reason')
+                            ->label('Alasan penutupan')
+                            ->required()
+                            ->maxLength(1000)
+                            ->validationMessages(['required' => 'Alasan penutupan wajib diisi.']),
+                    ])
+                    ->action(function (Action $action, Plot $record, array $data): void {
+                        $actor = auth()->user();
+                        abort_unless($actor instanceof User, 403);
+
+                        app(ClosePlot::class)->handle($actor, $record, $data['reason']);
+                        $action->success();
+                    }),
             ])
             ->defaultPaginationPageOption(20)
             ->paginationPageOptions([20, 50])

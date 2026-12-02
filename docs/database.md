@@ -72,6 +72,12 @@ Petak dan kegiatan memiliki foreign key ke lokasi dengan `RESTRICT ON DELETE`. A
 
 ## Aturan yang harus ditegakkan oleh aplikasi
 
+### Penutupan petak M03
+
+- Pengelola dapat menutup petak terbuka melalui aksi **Tutup Petak** dengan alasan wajib. Status `open` menjadi `closed`. Aplikasi mencatat aktor, alasan, waktu, dan perubahan status pada `activity_logs` dengan aksi `plot.closed`.
+- Petak tetap tampil di daftar pengelola. Pohon dan kelompok penanaman yang sudah terkait tetap tersimpan. Form pohon dan kelompok penanaman baru hanya menawarkan petak terbuka. Koreksi kelompok lama boleh mempertahankan petak asal yang sudah tutup.
+- Penutupan dan penyimpanan penanaman baru mengunci baris petak dalam transaksi agar penulisan baru memeriksa status terkini.
+
 ### Batas scaffold pada audit 25 Oktober 2026
 
 - `care_plans` belum memiliki kolom prioritas. HAP-44 harus menambahkannya melalui migration yang aman, disertai validasi dan audit; kolom pada mockup bukan bukti skema sudah tersedia.
