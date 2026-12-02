@@ -84,3 +84,5 @@ GitHub saat ini memiliki branch bernama `Rofii` dan `rofii` dengan huruf besar/k
 ### Diagnosis HAP-75 (2 Desember 2026)
 
 Run 46919488217 mencatat segmentation fault pada PHP 8.3 built-in server, bukan kegagalan readiness biasa. CI memakai runner Ubuntu 24.04 yang dipin, PHP 8.3, Nginx dan PHP-FPM terisolasi. Runner ubuntu-latest telah beralih ke 26.04 dan paket php8.4-fpm tidak tersedia di mirror bawaan. Wrapper memeriksa PID kedua proses, log worker, /up sebelum dan sesudah Dusk, serta menyimpan log saat gagal. Akar segfault internal PHP belum dipastikan. Workflow juga dapat dipicu ulang pada ref yang dipilih melalui workflow_dispatch; publish tetap khusus CI push main yang lulus.
+
+Run 46942216542 menemukan flake sesi PanelShellTest: Nginx/FPM tetap sehat dan GET /up 200, tetapi login petugas menerima redirect 302 ke panel pengelola. Dusk menggunakan browser primer ulang dalam kelas. Tutup seluruh browser pada tearDown setiap test agar sesi dan permintaan Livewire dari role sebelumnya tidak terbawa.
