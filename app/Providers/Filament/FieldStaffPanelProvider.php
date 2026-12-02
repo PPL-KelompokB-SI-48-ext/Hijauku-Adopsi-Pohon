@@ -28,6 +28,7 @@ class FieldStaffPanelProvider extends PanelProvider
             ->id('petugas')
             ->path('petugas')
             ->login(null)
+            ->databaseNotifications()
             ->discoverResources(in: app_path('Filament/FieldStaff/Resources'), for: 'App\\Filament\\FieldStaff\\Resources')
             ->discoverPages(in: app_path('Filament/FieldStaff/Pages'), for: 'App\\Filament\\FieldStaff\\Pages')
             ->pages([Dashboard::class])

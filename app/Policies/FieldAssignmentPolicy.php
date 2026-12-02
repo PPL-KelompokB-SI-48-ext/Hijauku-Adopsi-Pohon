@@ -43,7 +43,7 @@ class FieldAssignmentPolicy extends ManagerOnlyPolicy
 
     public function update(User $user, Model $model): bool
     {
-        return $user->isManager();
+        return $model instanceof FieldAssignment && $user->isManager();
     }
 
     public function confirm(User $user, Model $model): bool
