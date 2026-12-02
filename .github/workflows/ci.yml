@@ -49,7 +49,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: intl, mbstring, pdo_mysql, pdo_pgsql, pdo_sqlite, sqlite3, zip
           coverage: none
 
@@ -129,6 +129,9 @@ jobs:
         run: |
           touch "$DB_DATABASE"
           php artisan migrate:fresh --seed --force
+
+      - name: Install dedicated Dusk HTTP server
+        run: sudo apt-get update && sudo apt-get install -y nginx php8.4-fpm
 
       - name: Run Dusk against a verified test server
         timeout-minutes: 10
