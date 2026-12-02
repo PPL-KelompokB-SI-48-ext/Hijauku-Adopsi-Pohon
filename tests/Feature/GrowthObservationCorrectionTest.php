@@ -133,23 +133,30 @@ class GrowthObservationCorrectionTest extends TestCase
     }
 
     /** @test */
-    public function test_manager_can_correct_submitted_observation_too(): void
+    public function test_non_verified_observations_cannot_be_corrected(): void
     {
         $manager = $this->manager();
         $staff = $this->fieldStaff();
-        $tree = $this->createTree('KOR-02');
-        $observation = $this->createObservation($staff, $tree, '2026-06-02', 'submitted');
 
-        $result = app(CorrectGrowthObservation::class)->handle($manager, $observation, [
-            'reason' => 'Koreksi diameter sesuai rekaman ulang.',
-            'diameter_cm' => 14.0,
-            'height_cm' => 180.0,
-            'condition' => GrowthObservation::CONDITION_HEALTHY,
-            'observed_on' => '2026-06-02',
-        ]);
+        foreach (['draft', 'submitted', 'returned'] as $index => $status) {
+            $tree = $this->createTree("KOR-02-{$index}");
+            $observation = $this->createObservation($staff, $tree, '2026-06-02', $status);
 
-        $this->assertSame((float) $result->diameter_cm, 14.0);
-        $this->assertSame($result->status, 'submitted');
+            $this->assertFalse($manager->can('update', $observation));
+
+            try {
+                app(CorrectGrowthObservation::class)->handle($manager, $observation, [
+                    'reason' => 'Percobaan koreksi status selain terverifikasi.',
+                    'diameter_cm' => 14.0,
+                    'height_cm' => 180.0,
+                    'condition' => GrowthObservation::CONDITION_HEALTHY,
+                    'observed_on' => '2026-06-02',
+                ]);
+                $this->fail("Seharusnya menolak koreksi untuk status {$status}.");
+            } catch (AuthorizationException) {
+                $this->assertTrue(true);
+            }
+        }
     }
 
     /** @test */
@@ -389,7 +396,7 @@ class GrowthObservationCorrectionTest extends TestCase
     /** @test */
     public function test_draft_observation_cannot_be_corrected(): void
     {
-        $this->expectException(ValidationException::class);
+        $this->expectException(AuthorizationException::class);
 
         $manager = $this->manager();
         $staff = $this->fieldStaff();
@@ -432,17 +439,35 @@ class GrowthObservationCorrectionTest extends TestCase
     // ─── UI - aksi koreksi muncul di panel manager ────────────────────────────
 
     /** @test */
-    public function test_correct_action_visible_on_manager_panel_for_verified_observation(): void
+    public function test_correct_action_visible_on_manager_panel_only_for_verified_observation(): void
     {
         $manager = $this->manager();
         $staff = $this->fieldStaff();
         $tree = $this->createTree('KOR-16');
-        $this->createObservation($staff, $tree, '2026-06-16', 'verified');
+
+        $verified = $this->createObservation($staff, $tree, '2026-06-16', 'verified');
+        $submitted = $this->createObservation($staff, $tree, '2026-06-15', 'submitted');
+        $returned = $this->createObservation($staff, $tree, '2026-06-14', 'returned');
+        $draft = $this->createObservation($staff, $tree, '2026-06-13', 'draft');
 
         $this->openManagerPanelAs($manager);
 
         Livewire::test(ManagerListGrowthObservations::class)
-            ->assertSuccessful();
+            ->assertSuccessful()
+            ->assertTableActionVisible('correct', $verified)
+            ->assertTableActionHidden('correct', $submitted)
+            ->assertTableActionHidden('correct', $returned)
+            ->assertTableActionHidden('correct', $draft)
+            ->callTableAction('correct', $verified, [
+                'observed_on' => '2026-06-16',
+                'height_cm' => 191.25,
+                'diameter_cm' => 13.10,
+                'condition' => GrowthObservation::CONDITION_HEALTHY,
+                'reason' => 'Koreksi melalui aksi tabel UI pengelola.',
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $this->assertSame(191.25, (float) $verified->fresh()->height_cm);
     }
 
     /** @test */

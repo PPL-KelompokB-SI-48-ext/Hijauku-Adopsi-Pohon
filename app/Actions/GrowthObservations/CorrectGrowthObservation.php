@@ -60,9 +60,9 @@ class CorrectGrowthObservation
                     ]);
                 }
 
-                if ($lockedObservation->status === 'draft') {
+                if ($lockedObservation->status !== 'verified') {
                     throw ValidationException::withMessages([
-                        'status' => 'Pengamatan yang masih berstatus draf belum tercatat untuk dikoreksi.',
+                        'status' => 'Hanya pengamatan berstatus terverifikasi yang dapat dikoreksi.',
                     ]);
                 }
 

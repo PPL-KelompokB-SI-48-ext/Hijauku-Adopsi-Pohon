@@ -55,6 +55,7 @@ class GrowthObservationPolicy extends ManagerOnlyPolicy
     {
         return $model instanceof GrowthObservation
             && $user->isManager()
-            && (int) $model->observed_by !== (int) $user->getKey();
+            && (int) $model->observed_by !== (int) $user->getKey()
+            && $model->status === 'verified';
     }
 }
