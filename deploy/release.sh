@@ -44,19 +44,30 @@ id=$(jq -r .image_id "$work/release.json")
 printf '%s\n' "$next" | grep -Eq "^$repository@sha256:[a-f0-9]{64}$"
 printf '%s\n' "$id" | grep -Eq '^sha256:[a-f0-9]{64}$'
 
+# Classic Docker reports the config digest as Image ID. Docker 29's
+# containerd image store may report the manifest digest instead.
+# Verify the actual config bytes from a saved image when IDs differ.
+image_matches() {
+    ref=$1
+    actual=$(docker image inspect --format '{{.Id}}' "$ref" 2>/dev/null) || return 1
+    if [ "$actual" = "$id" ]; then return 0; fi
+    actual=$(docker image save "$ref" | python3 "$PWD/image-config-digest.py") || return 1
+    [ "$actual" = "$id" ]
+}
+
 if ! docker image inspect "$next" >/dev/null 2>&1 && ! docker pull "$next" >/dev/null 2>&1; then
     # GHCR packages may be private. The public-source archive is identical
     # to the image built and smoke-tested in GitHub, verified before load.
     checksum=$(jq -r .archive_sha256 "$work/release.json")
     printf '%s\n' "$checksum" | grep -Eq '^[a-f0-9]{64}$'
     next="$repository:$revision"
-    if [ "$(docker image inspect --format '{{.Id}}' "$next" 2>/dev/null || true)" != "$id" ]; then
+    if ! image_matches "$next"; then
         curl -fsSL --retry 2 --max-time 600 "$base/hijauku-image.tar.gz" -o "$work/image.tar.gz"
         printf '%s  %s\n' "$checksum" "$work/image.tar.gz" | sha256sum -c -
         docker load -i "$work/image.tar.gz"
     fi
 fi
-test "$(docker image inspect --format '{{.Id}}' "$next")" = "$id"
+image_matches "$next" || { echo 'Image config digest does not match verified release' >&2; exit 1; }
 test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$next")" = "$revision"
 printf 'Preparing revision %s\n' "$revision"
 
