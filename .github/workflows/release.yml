@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 concurrency:
@@ -21,7 +21,7 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.head_repository.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -91,4 +91,49 @@ jobs:
             docker tag "$IMAGE:$RELEASE_SHA" "$IMAGE:main"
             docker push "$IMAGE:main"
             printf 'Published %s for home-server.\n' "$RELEASE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publish a verified deployment signal
+        if: steps.release.outputs.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$RELEASE_SHA" ]; then
+            echo 'A newer main commit is available. Skip the deployment signal.'
+            exit 0
+          fi
+          tag="hijauku-deploy-$RELEASE_SHA"
+          if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
+            echo "Deployment signal already published: $tag"
+            exit 0
+          fi
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          id="$(docker image inspect --format '{{.Id}}' "$IMAGE:$RELEASE_SHA")"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE:$RELEASE_SHA" | grep -m1 -E "^$IMAGE@sha256:[a-f0-9]{64}$")"
+          assets=()
+          docker logout ghcr.io >/dev/null 2>&1 || true
+          archive_hash=''
+          if ! docker manifest inspect "$digest" >/dev/null 2>&1; then
+            # A new GHCR package can be private even in a public repository.
+            # Export exactly the already-tested public-source image, never rebuild.
+            docker save "$IMAGE:$RELEASE_SHA" | gzip -1 > "$work/hijauku-image.tar.gz"
+            archive_hash="$(sha256sum "$work/hijauku-image.tar.gz" | cut -d' ' -f1)"
+            assets+=("$work/hijauku-image.tar.gz")
+          fi
+          jq -n --arg sha "$RELEASE_SHA" --arg image "$digest" --arg id "$id" \
+            --arg archive_sha256 "$archive_hash" \
+            '{sha:$sha,image:$image,image_id:$id,archive_sha256:$archive_sha256}' > "$work/release.json"
+          assets+=("$work/release.json")
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$RELEASE_SHA" ]; then exit 0; fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --clobber
+            gh release edit "$tag" --draft=false --prerelease --latest=false
+          else
+            gh release create "$tag" "${assets[@]}" --target "$RELEASE_SHA" --prerelease --latest=false \
+              --title "Hijauku staging ${RELEASE_SHA:0:12}" --notes 'Verified main CI and image smoke test. Automated deployment signal.'
           fi
