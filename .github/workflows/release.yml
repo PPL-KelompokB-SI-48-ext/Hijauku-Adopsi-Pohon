@@ -1,0 +1,94 @@
+name: Publish Hijauku image
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: hijauku-release-main
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+      GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out the verified main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Resolve the release channel
+        id: release
+        shell: bash
+        run: |
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          actual="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$actual" != "$RELEASE_SHA" ]; then
+            echo 'A newer main commit is available. Skip this image.'
+            exit 0
+          fi
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Build the release image once
+        if: steps.release.outputs.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$RELEASE_SHA" \
+            --tag "$IMAGE:$RELEASE_SHA" .
+
+      - name: Smoke the image before publishing
+        if: steps.release.outputs.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          app_key="base64:$(openssl rand -base64 32)"
+          docker run -d --name hijauku-image-smoke --cpus 1 --memory 1g \
+            --publish 127.0.0.1:8074:80 \
+            --env "APP_KEY=$app_key" --env APP_ENV=production --env APP_DEBUG=false \
+            --env APP_URL=http://127.0.0.1:8074 --env DB_CONNECTION=sqlite \
+            --env DB_DATABASE=/tmp/smoke.sqlite --env SESSION_DRIVER=database \
+            --env CACHE_STORE=database --env LOG_CHANNEL=stderr \
+            --entrypoint sh "$IMAGE:$RELEASE_SHA" -c \
+            'touch /tmp/smoke.sqlite && chown www-data:www-data /tmp/smoke.sqlite && php artisan migrate --force --no-interaction && exec hijauku-start'
+          trap 'result=$?; if [ "$result" != 0 ]; then docker logs hijauku-image-smoke >&2; fi; docker rm -f hijauku-image-smoke >/dev/null; exit "$result"' EXIT
+          curl --fail --silent --show-error --retry 12 --retry-delay 2 --retry-connrefused --max-time 5 http://127.0.0.1:8074/up >/dev/null
+          curl --fail --silent --show-error --max-time 10 http://127.0.0.1:8074/login >/dev/null
+          asset="$(docker exec hijauku-image-smoke php -r 'echo json_decode(file_get_contents("public/build/manifest.json"), true)["resources/css/app.css"]["file"];')"
+          test -n "$asset"
+          curl --fail --silent --show-error --max-time 10 "http://127.0.0.1:8074/build/$asset" >/dev/null
+
+      - name: Publish the verified SHA and signal the home server
+        if: steps.release.outputs.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$RELEASE_SHA"
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$RELEASE_SHA" ]; then
+            docker tag "$IMAGE:$RELEASE_SHA" "$IMAGE:main"
+            docker push "$IMAGE:main"
+            printf 'Published %s for home-server.\n' "$RELEASE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          fi
