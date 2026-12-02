@@ -3,11 +3,13 @@
 namespace App\Actions\PlantingBatches;
 
 use App\Models\PlantingBatch;
+use App\Models\Plot;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CreatePlantingBatch
 {
@@ -63,6 +65,14 @@ class CreatePlantingBatch
         ])->validate();
 
         return DB::transaction(function () use ($actor, $validated): PlantingBatch {
+            $plot = Plot::query()->lockForUpdate()->findOrFail($validated['plot_id']);
+
+            if ($plot->status !== 'open') {
+                throw ValidationException::withMessages([
+                    'plot_id' => 'Petak ini tidak terbuka untuk kelompok penanaman baru.',
+                ]);
+            }
+
             $batch = new PlantingBatch($validated);
             $batch->save();
 
@@ -82,4 +92,3 @@ class CreatePlantingBatch
         });
     }
 }
-
