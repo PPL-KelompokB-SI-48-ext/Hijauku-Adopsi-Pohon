@@ -2,13 +2,12 @@
 
 namespace App\Filament\FieldStaff\Resources\PlantingBatches\Schemas;
 
-use App\Models\PlantingBatch;
-use App\Models\Plot;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
 
 class PlantingBatchForm
@@ -19,7 +18,7 @@ class PlantingBatchForm
             ->components([
                 Select::make('plot_id')
                     ->label('Petak Tanam')
-                    ->relationship('plot', 'code')
+                    ->relationship('plot', 'code', fn (Builder $query): Builder => $query->where('plots.status', 'open'))
                     ->required()
                     ->searchable()
                     ->preload()
@@ -67,4 +66,3 @@ class PlantingBatchForm
             ]);
     }
 }
-
