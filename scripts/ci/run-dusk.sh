@@ -81,7 +81,7 @@ http {
     }
 }
 EOF
-php-fpm8.4 -F -y "$dir/fpm.conf" >"$dir/fpm-stdout.log" 2>&1 &
+php-fpm8.3 -F -y "$dir/fpm.conf" >"$dir/fpm-stdout.log" 2>&1 &
 fpm_pid=$!
 nginx -p "$dir/" -c "$dir/nginx.conf" >"$dir/nginx-stdout.log" 2>&1 &
 nginx_pid=$!

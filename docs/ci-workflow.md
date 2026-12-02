@@ -26,7 +26,7 @@ Job `install-and-build` menjalankan:
 - build aset dengan `npm run build`;
 - tes Unit, Feature, dan Laravel Dusk pada database SQLite sementara.
 
-Dusk memakai database SQLite terisolasi. CI menyiapkannya sebelum menjalankan tes browser. Server PHP dijalankan langsung pada loopback dan harus memberi respons sukses pada `/up`. Proses server dipantau sampai tes selesai. Jika server berhenti atau tes gagal, job tetap gagal dan menyimpan bukti. Untuk tes di komputer sendiri, ikuti [panduan setup lokal](local-setup.md), terutama bagian database Dusk.
+Dusk memakai database SQLite terisolasi. CI menyiapkannya sebelum menjalankan tes browser. Nginx dan PHP-FPM dijalankan pada loopback dan harus memberi respons sukses pada `/up`. Proses server dipantau sampai tes selesai. Jika server berhenti atau tes gagal, job tetap gagal dan menyimpan bukti. Untuk tes di komputer sendiri, ikuti [panduan setup lokal](local-setup.md), terutama bagian database Dusk.
 
 CI hijau berarti pemeriksaan otomatis yang tercantum di atas lulus pada commit yang diuji. CI tidak membuktikan semua kriteria bisnis, kesesuaian seluruh layar dengan Stitch, atau kesiapan UAT. Pemilik dan PM tetap memeriksa acceptance; perubahan tampilan juga perlu dibandingkan dengan frame Stitch yang tersedia.
 
@@ -83,4 +83,4 @@ GitHub saat ini memiliki branch bernama `Rofii` dan `rofii` dengan huruf besar/k
 
 ### Diagnosis HAP-75 (2 Desember 2026)
 
-Run 46919488217 mencatat segmentation fault pada PHP 8.3 built-in server, bukan kegagalan readiness biasa. CI sekarang memakai PHP 8.4, Nginx dan PHP-FPM terisolasi. Wrapper memeriksa PID kedua proses, log worker, /up sebelum dan sesudah Dusk, serta menyimpan log saat gagal. Akar segfault internal PHP belum dipastikan. Workflow juga dapat dipicu ulang pada ref yang dipilih melalui workflow_dispatch; publish tetap khusus CI push main yang lulus.
+Run 46919488217 mencatat segmentation fault pada PHP 8.3 built-in server, bukan kegagalan readiness biasa. CI memakai runner Ubuntu 24.04 yang dipin, PHP 8.3, Nginx dan PHP-FPM terisolasi. Runner ubuntu-latest telah beralih ke 26.04 dan paket php8.4-fpm tidak tersedia di mirror bawaan. Wrapper memeriksa PID kedua proses, log worker, /up sebelum dan sesudah Dusk, serta menyimpan log saat gagal. Akar segfault internal PHP belum dipastikan. Workflow juga dapat dipicu ulang pada ref yang dipilih melalui workflow_dispatch; publish tetap khusus CI push main yang lulus.
