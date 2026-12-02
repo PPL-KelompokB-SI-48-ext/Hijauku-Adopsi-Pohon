@@ -6,6 +6,7 @@ use App\Models\GrowthObservation;
 use App\Models\Tree;
 use App\Models\User;
 use Facebook\WebDriver\WebDriverBy;
+use Facebook\WebDriver\WebDriverKeys;
 use Illuminate\Support\Str;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -35,7 +36,7 @@ class GrowthObservationCorrectionTest extends DuskTestCase
             'initial_condition' => $sourceTree->initial_condition,
         ]);
 
-        GrowthObservation::query()->create([
+        $observation = GrowthObservation::query()->create([
             'tree_id' => $tree->getKey(),
             'observed_by' => $staff->getKey(),
             'observed_on' => now()->subDays(5)->toDateString(),
@@ -45,7 +46,9 @@ class GrowthObservationCorrectionTest extends DuskTestCase
             'status' => 'verified',
         ]);
 
-        $this->browse(function (Browser $browser) use ($manager, $tree): void {
+        $reason = 'Penyesuaian tinggi pohon berdasarkan pengukuran ulang di lapangan.';
+
+        $this->browse(function (Browser $browser) use ($manager, $tree, $reason): void {
             $browser->resize(1440, 900);
             $browser->driver->manage()->deleteAllCookies();
 
@@ -62,7 +65,7 @@ class GrowthObservationCorrectionTest extends DuskTestCase
 
             $this->assertNotEmpty($rows, 'Baris pengamatan terverifikasi tidak ditemukan di tabel.');
 
-            // Klik tombol Koreksi dan verifikasi modal terbuka dengan field yang benar
+            // Klik tombol Koreksi
             $rows[0]->findElement(
                 WebDriverBy::xpath('.//button[contains(., "Koreksi")]')
             )->click();
@@ -70,20 +73,64 @@ class GrowthObservationCorrectionTest extends DuskTestCase
             $browser->waitForText('Koreksi Pengamatan Pertumbuhan Tercatat', 10)
                 ->assertSee('Alasan Keputusan Koreksi');
 
-            // Pastikan field tinggi tampil di modal
-            $this->assertNotEmpty(
-                $browser->driver->findElements(WebDriverBy::xpath('//input[contains(@id, "height_cm")]')),
-                'Field height_cm tidak ditemukan di modal koreksi.'
+            // Isi tinggi baru dengan input keyboard nyata agar Livewire tersinkron saat pindah fokus
+            $heightInput = $browser->driver->findElement(
+                WebDriverBy::xpath('//input[contains(@id, "height_cm")]')
             );
+            $heightInput->click();
+            $heightInput->sendKeys([WebDriverKeys::CONTROL, 'a']);
+            $heightInput->sendKeys('195.50');
 
-            // Tutup modal tanpa submit — logika bisnis dicakup Feature test (16 kasus)
-            $browser->press('Batal');
+            // Isi alasan keputusan koreksi (klik textarea otomatis memicu blur/change pada height_cm)
+            $reasonInput = $browser->driver->findElement(
+                WebDriverBy::xpath('//textarea[contains(@id, "reason")]')
+            );
+            $reasonInput->click();
+            $reasonInput->sendKeys([WebDriverKeys::CONTROL, 'a']);
+            $reasonInput->sendKeys($reason);
+            $reasonInput->sendKeys(WebDriverKeys::TAB);
 
-            $browser->pause(300);
+            $browser->pause(300)
+                ->press('Simpan Keputusan Koreksi')
+                ->waitForText('berhasil dikoreksi', 15);
+
+            // Muat ulang halaman untuk memastikan data & riwayat persisten
+            $browser->visit('/app/growth-observations')
+                ->waitForText($tree->code, 15);
+
+            $reloadedRows = array_values(array_filter(
+                $browser->elements('table tbody tr'),
+                fn ($row) => str_contains($row->getText(), $tree->code)
+                    && str_contains($row->getText(), 'Terverifikasi'),
+            ));
+
+            $this->assertNotEmpty($reloadedRows, 'Baris pengamatan tidak ditemukan setelah muat ulang halaman.');
+
+            $reloadedRows[0]->findElement(
+                WebDriverBy::xpath('.//button[contains(., "Lihat")]')
+            )->click();
+
+            $browser->waitForText('Riwayat Audit & Verifikasi', 10)
+                ->assertSee('Koreksi Data Tercatat')
+                ->assertSee($reason);
 
             // Responsif mobile
             $browser->resize(390, 844)
                 ->assertScript('document.documentElement.scrollWidth <= window.innerWidth');
         });
+
+        $observation->refresh();
+
+        $this->assertSame('verified', $observation->status);
+        $this->assertSame(195.5, (float) $observation->height_cm);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $manager->getKey(),
+            'action' => 'growth_observation.corrected',
+            'subject_type' => GrowthObservation::class,
+            'subject_id' => $observation->getKey(),
+            'from_status' => 'verified',
+            'to_status' => 'verified',
+        ]);
     }
 }

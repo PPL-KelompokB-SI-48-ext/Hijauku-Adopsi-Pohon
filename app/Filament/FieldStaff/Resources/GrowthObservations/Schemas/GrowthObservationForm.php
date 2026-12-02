@@ -63,12 +63,11 @@ class GrowthObservationForm
                     ->maxValue(999999.99)
                     ->suffix('cm')
                     ->required()
-                    ->rules(['numeric', 'gt:0', 'max:999999.99'])
+                    ->rules(['numeric', 'min:0.01', 'max:999999.99'])
                     ->validationMessages([
                         'required' => 'Tinggi pohon wajib diisi.',
                         'numeric' => 'Tinggi pohon harus berupa angka.',
-                        'gt' => 'Tinggi pohon harus berupa bilangan positif lebih dari 0.',
-                        'min' => 'Tinggi pohon harus berupa bilangan positif lebih dari 0.',
+                        'min' => 'Tinggi pohon minimal 0,01 cm agar tidak tersimpan sebagai nol.',
                     ])
                     ->columnSpan(1),
 
@@ -81,12 +80,11 @@ class GrowthObservationForm
                     ->maxValue(999999.99)
                     ->suffix('cm')
                     ->required()
-                    ->rules(['numeric', 'gt:0', 'max:999999.99'])
+                    ->rules(['numeric', 'min:0.01', 'max:999999.99'])
                     ->validationMessages([
                         'required' => 'Diameter batang wajib diisi.',
                         'numeric' => 'Diameter batang harus berupa angka.',
-                        'gt' => 'Diameter batang harus berupa bilangan positif lebih dari 0.',
-                        'min' => 'Diameter batang harus berupa bilangan positif lebih dari 0.',
+                        'min' => 'Diameter batang minimal 0,01 cm agar tidak tersimpan sebagai nol.',
                     ])
                     ->columnSpan(1),
 
@@ -107,6 +105,7 @@ class GrowthObservationForm
                     ->disk('private')
                     ->directory('growth-observations/photos')
                     ->visibility('private')
+                    ->preventFilePathTampering()
                     ->maxSize(5120)
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                     ->validationMessages([

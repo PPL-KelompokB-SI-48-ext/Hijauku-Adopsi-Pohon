@@ -444,4 +444,82 @@ class GrowthObservationCorrectionTest extends TestCase
         Livewire::test(ManagerListGrowthObservations::class)
             ->assertSuccessful();
     }
+
+    /** @test */
+    public function test_minimum_precision_001_is_accepted_on_correction(): void
+    {
+        $manager = $this->manager();
+        $staff = $this->fieldStaff();
+        $tree = $this->createTree('KOR-17');
+        $observation = $this->createObservation($staff, $tree, '2026-06-17', 'verified');
+
+        $updated = app(CorrectGrowthObservation::class)->handle($manager, $observation, [
+            'reason' => 'Koreksi nilai batas minimum 0.01 cm.',
+            'height_cm' => 0.01,
+            'diameter_cm' => 0.01,
+        ]);
+
+        $this->assertSame('0.01', (string) $updated->height_cm);
+        $this->assertSame('0.01', (string) $updated->diameter_cm);
+    }
+
+    /** @test */
+    public function test_sub_centimeter_values_that_round_to_zero_are_rejected_on_correction(): void
+    {
+        $manager = $this->manager();
+        $staff = $this->fieldStaff();
+        $tree = $this->createTree('KOR-18');
+        $observation = $this->createObservation($staff, $tree, '2026-06-18', 'verified');
+
+        foreach ([0, 0.001, 0.004, 0.009] as $invalidValue) {
+            try {
+                app(CorrectGrowthObservation::class)->handle($manager, $observation, [
+                    'reason' => 'Percobaan nilai di bawah 0.01.',
+                    'height_cm' => $invalidValue,
+                ]);
+                $this->fail('Seharusnya menolak height_cm di bawah 0.01.');
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey('height_cm', $e->errors());
+            }
+
+            try {
+                app(CorrectGrowthObservation::class)->handle($manager, $observation, [
+                    'reason' => 'Percobaan diameter di bawah 0.01.',
+                    'diameter_cm' => $invalidValue,
+                ]);
+                $this->fail('Seharusnya menolak diameter_cm di bawah 0.01.');
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey('diameter_cm', $e->errors());
+            }
+        }
+    }
+
+    /** @test */
+    public function test_correction_reloads_latest_record_inside_transaction_for_audit_diff(): void
+    {
+        $manager = $this->manager();
+        $staff = $this->fieldStaff();
+        $tree = $this->createTree('KOR-19');
+        $staleObservation = $this->createObservation($staff, $tree, '2026-06-19', 'verified');
+
+        // Simulasikan perubahan terbaru di DB sebelum transaksi koreksi berjalan
+        GrowthObservation::query()
+            ->whereKey($staleObservation->getKey())
+            ->update(['height_cm' => 188.00]);
+
+        $updated = app(CorrectGrowthObservation::class)->handle($manager, $staleObservation, [
+            'reason' => 'Koreksi setelah ada pembaruan nilai sebelumnya.',
+            'height_cm' => 195.00,
+        ]);
+
+        $this->assertSame(195.0, (float) $updated->height_cm);
+
+        $log = $updated->activityLogs()
+            ->where('action', 'growth_observation.corrected')
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertSame(188.0, (float) $log->metadata['changes']['height_cm']['from']);
+        $this->assertSame(195.0, (float) $log->metadata['changes']['height_cm']['to']);
+    }
 }

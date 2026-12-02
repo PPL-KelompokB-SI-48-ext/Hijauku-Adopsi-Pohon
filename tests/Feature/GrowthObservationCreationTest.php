@@ -152,7 +152,7 @@ class GrowthObservationCreationTest extends TestCase
         $staff = $this->fieldStaff();
         $tree = $this->createTree('PH-OBS-003');
 
-        foreach ([0, -10.5, 'tidak-valid'] as $invalidHeight) {
+        foreach ([0, 0.001, 0.004, 0.009, -10.5, 'tidak-valid'] as $invalidHeight) {
             try {
                 app(CreateGrowthObservation::class)->handle($staff, [
                     'tree_id' => $tree->id,
@@ -175,7 +175,7 @@ class GrowthObservationCreationTest extends TestCase
         $staff = $this->fieldStaff();
         $tree = $this->createTree('PH-OBS-004');
 
-        foreach ([0, -2.5, 'tidak-valid'] as $invalidDiameter) {
+        foreach ([0, 0.001, 0.004, 0.009, -2.5, 'tidak-valid'] as $invalidDiameter) {
             try {
                 app(CreateGrowthObservation::class)->handle($staff, [
                     'tree_id' => $tree->id,
@@ -435,5 +435,52 @@ class GrowthObservationCreationTest extends TestCase
             ])
             ->call('create')
             ->assertHasFormErrors(['observed_on']);
+    }
+
+    public function test_minimum_precision_001_is_accepted_on_creation(): void
+    {
+        $staff = $this->fieldStaff();
+        $tree = $this->createTree('PH-OBS-012');
+
+        $observation = app(CreateGrowthObservation::class)->handle($staff, [
+            'tree_id' => $tree->id,
+            'observed_on' => '2026-11-24',
+            'height_cm' => 0.01,
+            'diameter_cm' => 0.01,
+            'condition' => GrowthObservation::CONDITION_HEALTHY,
+        ]);
+
+        $this->assertSame('0.01', (string) $observation->height_cm);
+        $this->assertSame('0.01', (string) $observation->diameter_cm);
+    }
+
+    public function test_field_staff_cannot_reuse_other_staff_photo_path_as_evidence(): void
+    {
+        Storage::fake('private');
+
+        $staffA = $this->fieldStaff();
+        $staffB = $this->fieldStaff();
+        $treeA = $this->createTree('PH-OBS-013A');
+        $treeB = $this->createTree('PH-OBS-013B');
+
+        $observationA = app(CreateGrowthObservation::class)->handle($staffA, [
+            'tree_id' => $treeA->id,
+            'observed_on' => '2026-11-24',
+            'height_cm' => 150,
+            'diameter_cm' => 10.0,
+            'condition' => GrowthObservation::CONDITION_HEALTHY,
+            'photo' => UploadedFile::fake()->create('rahasia.jpg', 100, 'image/jpeg'),
+        ]);
+
+        $this->expectException(ValidationException::class);
+
+        app(CreateGrowthObservation::class)->handle($staffB, [
+            'tree_id' => $treeB->id,
+            'observed_on' => '2026-11-24',
+            'height_cm' => 155,
+            'diameter_cm' => 11.0,
+            'condition' => GrowthObservation::CONDITION_HEALTHY,
+            'photo' => $observationA->photo_path,
+        ]);
     }
 }

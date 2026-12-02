@@ -37,8 +37,8 @@ class CreateGrowthObservation
         $data = Validator::make($validationAttributes, [
             'tree_id' => ['bail', 'required', 'integer', 'exists:trees,id'],
             'observed_on' => ['bail', 'required', 'date_format:Y-m-d'],
-            'height_cm' => ['bail', 'required', 'numeric', 'gt:0', 'max:999999.99'],
-            'diameter_cm' => ['bail', 'required', 'numeric', 'gt:0', 'max:999999.99'],
+            'height_cm' => ['bail', 'required', 'numeric', 'min:0.01', 'max:999999.99'],
+            'diameter_cm' => ['bail', 'required', 'numeric', 'min:0.01', 'max:999999.99'],
             'condition' => ['bail', 'required', 'string', Rule::in(array_keys(GrowthObservation::conditionOptions()))],
             'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
@@ -48,11 +48,11 @@ class CreateGrowthObservation
             'observed_on.date_format' => 'Tanggal pengamatan harus berupa tanggal yang valid (Y-m-d).',
             'height_cm.required' => 'Tinggi pohon wajib diisi.',
             'height_cm.numeric' => 'Tinggi pohon harus berupa angka.',
-            'height_cm.gt' => 'Tinggi pohon harus berupa bilangan positif lebih dari 0.',
+            'height_cm.min' => 'Tinggi pohon minimal 0,01 cm agar tidak tersimpan sebagai nol.',
             'height_cm.max' => 'Tinggi pohon melebihi batas maksimum.',
             'diameter_cm.required' => 'Diameter batang wajib diisi.',
             'diameter_cm.numeric' => 'Diameter batang harus berupa angka.',
-            'diameter_cm.gt' => 'Diameter batang harus berupa bilangan positif lebih dari 0.',
+            'diameter_cm.min' => 'Diameter batang minimal 0,01 cm agar tidak tersimpan sebagai nol.',
             'diameter_cm.max' => 'Diameter batang melebihi batas maksimum.',
             'condition.required' => 'Kondisi pohon wajib dipilih.',
             'condition.in' => 'Kondisi pohon yang dipilih tidak valid.',
@@ -147,6 +147,12 @@ class CreateGrowthObservation
         if ($disk->size($normalized) > 5120 * 1024) {
             throw ValidationException::withMessages([
                 'photo' => 'Ukuran foto maksimal 5 MB.',
+            ]);
+        }
+
+        if (GrowthObservation::query()->where('photo_path', $normalized)->exists()) {
+            throw ValidationException::withMessages([
+                'photo' => 'Berkas bukti foto tidak berasal dari unggahan baru yang valid.',
             ]);
         }
 
