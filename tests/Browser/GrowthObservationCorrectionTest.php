@@ -6,7 +6,6 @@ use App\Models\GrowthObservation;
 use App\Models\Tree;
 use App\Models\User;
 use Facebook\WebDriver\WebDriverBy;
-use Facebook\WebDriver\WebDriverKeys;
 use Illuminate\Support\Str;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -71,28 +70,14 @@ class GrowthObservationCorrectionTest extends DuskTestCase
             )->click();
 
             $browser->waitForText('Koreksi Pengamatan Pertumbuhan Tercatat', 10)
-                ->assertSee('Alasan Keputusan Koreksi');
-
-            // Isi tinggi baru dengan input keyboard nyata agar Livewire tersinkron saat pindah fokus
-            $heightInput = $browser->driver->findElement(
-                WebDriverBy::xpath('//input[contains(@id, "height_cm")]')
-            );
-            $heightInput->click();
-            $heightInput->sendKeys([WebDriverKeys::CONTROL, 'a']);
-            $heightInput->sendKeys('195.50');
-
-            // Isi alasan keputusan koreksi (klik textarea otomatis memicu blur/change pada height_cm)
-            $reasonInput = $browser->driver->findElement(
-                WebDriverBy::xpath('//textarea[contains(@id, "reason")]')
-            );
-            $reasonInput->click();
-            $reasonInput->sendKeys([WebDriverKeys::CONTROL, 'a']);
-            $reasonInput->sendKeys($reason);
-            $reasonInput->sendKeys(WebDriverKeys::TAB);
-
-            $browser->pause(300)
-                ->press('Simpan Keputusan Koreksi')
-                ->waitForText('berhasil dikoreksi', 15);
+                ->assertSee('Alasan Keputusan Koreksi')
+                ->with('.fi-modal-window', function (Browser $modal) use ($reason): void {
+                    $modal->type('input[id*="height_cm"]', '195.50')
+                        ->type('textarea', $reason)
+                        ->pause(200)
+                        ->press('Simpan Keputusan Koreksi');
+                })
+                ->waitUntilMissing('.fi-modal-window', 15);
 
             // Muat ulang halaman untuk memastikan data & riwayat persisten
             $browser->visit('/app/growth-observations')
