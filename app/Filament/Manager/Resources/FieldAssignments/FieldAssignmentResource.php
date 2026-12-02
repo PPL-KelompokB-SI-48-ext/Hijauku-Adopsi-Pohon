@@ -48,7 +48,7 @@ class FieldAssignmentResource extends Resource
                 'activity.site',
                 'tree.species',
                 'assignee',
-                'activityLogs' => fn ($logs) => $logs->latest('id'),
+                'activityLogs' => fn ($logs) => $logs->with('actor')->latest('id'),
             ]);
     }
 

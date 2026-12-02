@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\Tree;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
 
 class FieldAssignmentForm
@@ -13,7 +14,16 @@ class FieldAssignmentForm
     public static function configure(Schema $schema): Schema
     {
         return $schema
-            ->components([
+            ->components(self::components())
+            ->columns(2);
+    }
+
+    /**
+     * @return array<int, \Filament\Schemas\Components\Component>
+     */
+    public static function components(bool $includeReason = false): array
+    {
+        $components = [
                 Select::make('activity_id')
                     ->label('Kegiatan Lapangan')
                     ->relationship('activity', 'title', modifyQueryUsing: fn ($query) => $query->where('status', '!=', 'cancelled'))
@@ -78,7 +88,22 @@ class FieldAssignmentForm
                     ->validationMessages([
                         'required' => 'Tenggat penugasan wajib diisi.',
                     ]),
-            ])
-            ->columns(2);
+        ];
+
+        if ($includeReason) {
+            $components[] = Textarea::make('reason')
+                ->label('Alasan perubahan')
+                ->helperText('Alasan dan pelaksana perubahan akan dicatat pada riwayat audit penugasan.')
+                ->required()
+                ->minLength(3)
+                ->maxLength(1000)
+                ->columnSpanFull()
+                ->validationMessages([
+                    'required' => 'Alasan perubahan penugasan wajib diisi.',
+                    'min' => 'Alasan perubahan minimal 3 karakter.',
+                ]);
+        }
+
+        return $components;
     }
 }

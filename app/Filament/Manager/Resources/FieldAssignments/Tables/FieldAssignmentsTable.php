@@ -2,8 +2,13 @@
 
 namespace App\Filament\Manager\Resources\FieldAssignments\Tables;
 
+use App\Actions\FieldAssignments\UpdateFieldAssignment;
+use App\Filament\Manager\Resources\FieldAssignments\Schemas\FieldAssignmentForm;
 use App\Models\ActivityLog;
 use App\Models\FieldAssignment;
+use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -106,6 +111,48 @@ class FieldAssignmentsTable
                 SelectFilter::make('assignee_id')
                     ->label('Petugas')
                     ->relationship('assignee', 'name'),
+            ])
+            ->recordActionsColumnLabel('Aksi')
+            ->recordActions([
+                Action::make('edit')
+                    ->label('Ubah')
+                    ->icon(Heroicon::OutlinedPencilSquare)
+                    ->color('gray')
+                    ->authorize('update')
+                    ->visible(fn (FieldAssignment $record): bool => $record->status !== FieldAssignment::STATUS_COMPLETED)
+                    ->modalHeading('Ubah penugasan lapangan')
+                    ->modalDescription('Perubahan penugasan mencatat alasan serta pelaksana dan mengirim notifikasi ke petugas sebelumnya.')
+                    ->modalSubmitActionLabel('Simpan perubahan')
+                    ->schema(FieldAssignmentForm::components(includeReason: true))
+                    ->fillForm(fn (FieldAssignment $record): array => [
+                        'activity_id' => $record->activity_id,
+                        'tree_id' => $record->tree_id,
+                        'assignee_id' => $record->assignee_id,
+                        'due_at' => $record->due_at?->format('Y-m-d H:i:s'),
+                    ])
+                    ->action(function (FieldAssignment $record, array $data): void {
+                        $actor = auth()->user();
+                        abort_unless($actor instanceof User, 403);
+
+                        app(UpdateFieldAssignment::class)->handle($actor, $record, $data);
+                    })
+                    ->successNotificationTitle('Penugasan lapangan berhasil diperbarui.'),
+                Action::make('history')
+                    ->label('Riwayat')
+                    ->icon(Heroicon::OutlinedClock)
+                    ->color('info')
+                    ->authorize('view')
+                    ->modalHeading('Riwayat Audit Penugasan')
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Tutup')
+                    ->modalContent(fn (FieldAssignment $record) => view(
+                        'filament.manager.resources.field-assignments.history',
+                        [
+                            'record' => $record->loadMissing([
+                                'activityLogs' => fn ($logs) => $logs->with('actor')->latest('id'),
+                            ]),
+                        ],
+                    )),
             ])
             ->emptyStateHeading('Belum ada penugasan lapangan')
             ->emptyStateDescription('Tetapkan petugas lapangan pada pohon dan kegiatan yang sesuai lokasi.')
