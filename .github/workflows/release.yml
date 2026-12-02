@@ -68,10 +68,10 @@ jobs:
             --publish 127.0.0.1:8074:80 \
             --env "APP_KEY=$app_key" --env APP_ENV=production --env APP_DEBUG=false \
             --env APP_URL=http://127.0.0.1:8074 --env DB_CONNECTION=sqlite \
-            --env DB_DATABASE=/tmp/smoke.sqlite --env SESSION_DRIVER=database \
+            --env DB_DATABASE=/var/www/html/storage/framework/smoke-db/smoke.sqlite --env SESSION_DRIVER=database \
             --env CACHE_STORE=database --env LOG_CHANNEL=stderr \
             --entrypoint sh "$IMAGE:$RELEASE_SHA" -c \
-            'touch /tmp/smoke.sqlite && chown www-data:www-data /tmp/smoke.sqlite && php artisan migrate --force --no-interaction && exec hijauku-start'
+            'install -d -o www-data -g www-data -m 0700 /var/www/html/storage/framework/smoke-db && runuser -u www-data -- touch /var/www/html/storage/framework/smoke-db/smoke.sqlite && runuser -u www-data -- php artisan migrate --force --no-interaction && exec hijauku-start'
           trap 'result=$?; if [ "$result" != 0 ]; then docker logs hijauku-image-smoke >&2; fi; docker rm -f hijauku-image-smoke >/dev/null; exit "$result"' EXIT
           ready=false
           for attempt in $(seq 1 60); do
