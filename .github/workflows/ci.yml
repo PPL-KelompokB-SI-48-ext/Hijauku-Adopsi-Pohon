@@ -29,6 +29,19 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: hijauku_ci
+          POSTGRES_USER: hijauku
+          POSTGRES_PASSWORD: hijauku_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hijauku -d hijauku_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -37,7 +50,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, pdo_mysql, pdo_sqlite, sqlite3, zip
+          extensions: intl, mbstring, pdo_mysql, pdo_pgsql, pdo_sqlite, sqlite3, zip
           coverage: none
 
       - name: Set up Node.js
@@ -77,50 +90,67 @@ jobs:
       - name: Build frontend assets
         run: npm run build
 
-      - name: Install ChromeDriver matching the runner browser
-        run: php artisan dusk:chrome-driver --detect
+      - name: Check PostgreSQL migrations, seeder and numeric limits
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: hijauku_ci
+          DB_USERNAME: hijauku
+          DB_PASSWORD: hijauku_ci
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+        run: |
+          php artisan migrate --seed --force
+          php vendor/bin/phpunit --testsuite=Feature --filter can_reach_the_allowed_limit --fail-on-empty-test-suite
 
-      - name: Run automated tests and browser tests
-        shell: bash
+      - name: Run Unit and Feature tests
         run: |
           php artisan test --testsuite=Unit
           php artisan test --testsuite=Feature
+
+      - name: Install ChromeDriver matching the runner browser
+        run: |
           google-chrome --version
-          export APP_ENV=testing
-          export APP_URL=http://127.0.0.1:8000
-          export DB_CONNECTION=sqlite
-          export DB_DATABASE="$GITHUB_WORKSPACE/database/dusk.sqlite"
-          export CACHE_STORE=array
-          export SESSION_DRIVER=file
-          export QUEUE_CONNECTION=sync
+          php artisan dusk:chrome-driver --detect
+
+      - name: Prepare isolated Dusk database
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_URL: ''
+          DATABASE_URL: ''
+          DB_DATABASE: ${{ github.workspace }}/database/dusk.sqlite
+          CACHE_STORE: array
+          SESSION_DRIVER: file
+          QUEUE_CONNECTION: sync
+        run: |
           touch "$DB_DATABASE"
           php artisan migrate:fresh --seed --force
-          php artisan serve --host=127.0.0.1 --port=8000 --no-reload > /tmp/hijauku-server.log 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 
-          for attempt in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:8000 > /dev/null; then
-              break
-            fi
-            sleep 1
-          done
+      - name: Run Dusk against a verified test server
+        timeout-minutes: 10
+        env:
+          APP_ENV: testing
+          APP_URL: http://127.0.0.1:8000
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ${{ github.workspace }}/database/dusk.sqlite
+          CACHE_STORE: array
+          SESSION_DRIVER: file
+          QUEUE_CONNECTION: sync
+          DUSK_ARTIFACT_DIR: ${{ runner.temp }}/hijauku-dusk
+        run: bash scripts/ci/run-dusk.sh
 
-          curl --fail --silent http://127.0.0.1:8000 > /dev/null
-          if php artisan dusk --testsuite=Browser; then
-            :
-          else
-            dusk_status=$?
-            echo "=== LARAVEL SERVER LOG ==="
-            cat /tmp/hijauku-server.log || true
-            echo "=== SERVER PROCESS STATUS ==="
-            ps aux | grep '[p]hp artisan serve' || true
-            exit "$dusk_status"
-          fi
-      - name: Upload Dusk screenshots on failure
+      - name: Upload Dusk evidence on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: dusk-screenshots
-          path: tests/Browser/screenshots
+          name: dusk-diagnostics
+          path: |
+            ${{ runner.temp }}/hijauku-dusk
+            tests/Browser/screenshots
+            tests/Browser/console
           if-no-files-found: ignore
+          retention-days: 7
