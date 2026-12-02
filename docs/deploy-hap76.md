@@ -5,7 +5,7 @@ Runtime memakai Docker Compose pada Ubuntu. Aplikasi terhubung ke Prisma Postgre
 ## Alur rilis
 
 1. CI memeriksa perubahan pada `main`, termasuk migrasi, Feature dan Dusk. Setelah run push `main` lulus, workflow **Publish Hijauku image** membangun satu image Linux amd64 di GitHub.
-2. Workflow mencoba migrasi SQLite, bootstrap dengan cache, `/up`, `/login`, serta satu aset di dalam image. Setelah lulus, workflow menerbitkan image dengan tag SHA commit. Tag `main` diperbarui jika commit tersebut masih menjadi head.
+2. Workflow mencoba migrasi PostgreSQL 17 pada database sementara yang terisolasi di runner GitHub, bootstrap dengan cache, `/up`, `/login`, satu aset di dalam image, serta penulisan sesi database. Setelah lulus, workflow menerbitkan image dengan tag SHA commit. Tag `main` diperbarui jika commit tersebut masih menjadi head.
 3. Server memeriksa prerelease GitHub hijauku-deploy-SHA, memverifikasi CI push main yang sukses, lalu menarik digest GHCR. Jika paket privat, server mengunduh arsip image yang sama dari release dan memverifikasi SHA-256 serta image ID. Server memegang satu lock selama pemeriksaan dan penerapan rilis. Aplikasi dibatasi 1 CPU dan 1 GB RAM.
 4. Skrip membuat backup PostgreSQL schema public dan memverifikasi daftar isi backup dengan pg_restore sebelum menjalankan `artisan migrate --force` menggunakan image baru sebelum mengganti container aplikasi. Jika migrasi gagal, container lama tetap berjalan bila sebelumnya sudah aktif. Jika startup atau pemeriksaan login gagal, skrip mencoba mengembalikan image terakhir yang sehat. Status rilis dicatat menggunakan digest.
 

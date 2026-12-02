@@ -63,33 +63,62 @@ jobs:
         env:
           IMAGE: ${{ steps.release.outputs.image }}
         run: |
+          set -euo pipefail
           app_key="base64:$(openssl rand -base64 32)"
-          docker run -d --name hijauku-image-smoke --cpus 1 --memory 1g \
+          db_password="$(openssl rand -hex 24)"
+          cleanup() {
+            result=$?
+            if [ "$result" -ne 0 ]; then
+              docker inspect --format '{{.State.Status}} exit={{.State.ExitCode}}' hijauku-image-smoke 2>/dev/null || true
+              docker logs --tail 120 hijauku-image-smoke 2>/dev/null || true
+              docker logs --tail 80 hijauku-smoke-db 2>/dev/null || true
+            fi
+            docker rm -fv hijauku-image-smoke hijauku-smoke-db >/dev/null 2>&1 || true
+            docker network rm hijauku-smoke >/dev/null 2>&1 || true
+            exit "$result"
+          }
+          trap cleanup EXIT
+          docker network create hijauku-smoke
+          docker run -d --name hijauku-smoke-db --network hijauku-smoke --cpus 1 --memory 512m \
+            --env POSTGRES_DB=hijauku_smoke --env POSTGRES_USER=hijauku \
+            --env "POSTGRES_PASSWORD=$db_password" postgres:17-alpine
+          db_ready=false
+          for attempt in $(seq 1 60); do
+            if docker exec hijauku-smoke-db pg_isready -h 127.0.0.1 -U hijauku -d hijauku_smoke >/dev/null 2>&1; then
+              db_ready=true
+              break
+            fi
+            test "$(docker inspect --format '{{.State.Running}}' hijauku-smoke-db)" = true
+            sleep 2
+          done
+          test "$db_ready" = true
+          docker run -d --name hijauku-image-smoke --network hijauku-smoke --cpus 1 --memory 1g \
             --publish 127.0.0.1:8074:80 \
             --env "APP_KEY=$app_key" --env APP_ENV=production --env APP_DEBUG=false \
-            --env APP_URL=http://127.0.0.1:8074 --env DB_CONNECTION=sqlite \
-            --env DB_DATABASE=/tmp/smoke.sqlite --env SESSION_DRIVER=database \
+            --env APP_URL=http://127.0.0.1:8074 --env DB_CONNECTION=pgsql \
+            --env DB_HOST=hijauku-smoke-db --env DB_PORT=5432 --env DB_DATABASE=hijauku_smoke \
+            --env DB_USERNAME=hijauku --env "DB_PASSWORD=$db_password" --env DB_SSLMODE=disable \
+            --env SESSION_DRIVER=database --env SESSION_SECURE_COOKIE=false \
             --env CACHE_STORE=database --env LOG_CHANNEL=stderr \
             --entrypoint sh "$IMAGE:$RELEASE_SHA" -c \
-            'touch /tmp/smoke.sqlite && chown www-data:www-data /tmp/smoke.sqlite && php artisan migrate --force --no-interaction && exec hijauku-start'
-          trap 'result=$?; if [ "$result" != 0 ]; then docker logs hijauku-image-smoke >&2; fi; docker rm -f hijauku-image-smoke >/dev/null; exit "$result"' EXIT
+            'php artisan migrate --force --no-interaction && exec hijauku-start'
           ready=false
           for attempt in $(seq 1 60); do
-            if curl --fail --silent --max-time 3 http://127.0.0.1:8074/up >/dev/null; then
+            if [ "$(curl --silent --max-time 3 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8074/up || true)" = 200 ]; then
               ready=true
               break
             fi
-            if [ "$(docker inspect --format '{{.State.Running}}' hijauku-image-smoke)" != true ]; then
-              echo 'Image smoke container exited before readiness.' >&2
-              break
-            fi
+            test "$(docker inspect --format '{{.State.Running}}' hijauku-image-smoke)" = true
             sleep 2
           done
           test "$ready" = true
-          curl --fail --silent --show-error --max-time 10 http://127.0.0.1:8074/login >/dev/null
-          asset="$(docker exec hijauku-image-smoke php -r 'echo json_decode(file_get_contents("public/build/manifest.json"), true)["resources/css/app.css"]["file"];')"
+          test "$(curl --fail --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8074/login)" = 200
+          asset="$(docker exec hijauku-image-smoke php -r 'echo json_decode(file_get_contents("public/build/manifest.json"), true)["resources/css/app.css"]["file"] ?? "";')"
           test -n "$asset"
-          curl --fail --silent --show-error --max-time 10 "http://127.0.0.1:8074/build/$asset" >/dev/null
+          test "$(curl --fail --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:8074/build/$asset")" = 200
+          docker exec --user www-data hijauku-image-smoke php artisan migrate:status --no-interaction
+          test "$(docker exec hijauku-smoke-db psql -U hijauku -d hijauku_smoke -Atc 'select count(*) from sessions')" -gt 0
+          echo 'Production image: PostgreSQL migration, HTTP, assets and session persistence passed.'
 
       - name: Publish the verified SHA and signal the home server
         if: steps.release.outputs.image != ''
