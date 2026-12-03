@@ -122,7 +122,9 @@ class TreesTable
                     ->button()
                     ->color('primary')
                     ->size('xs')
-                    ->url(fn (): string => AdoptionRequestResource::getUrl('create')),
+                    ->url(fn (Tree $record): string => AdoptionRequestResource::getUrl('create', [
+                        'tree_id' => $record->getKey(),
+                    ])),
             ])
             ->emptyStateHeading('Belum ada pohon tersedia untuk diadopsi')
             ->emptyStateDescription('Seluruh pohon saat ini sudah memiliki alokasi adopsi atau belum ada pohon baru yang dicatat.')

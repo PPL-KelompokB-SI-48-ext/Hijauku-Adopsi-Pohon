@@ -119,4 +119,35 @@ class Tree extends Model
             ->whereIn('status', TreeAdoptionAllocation::VALID_STATUSES)
             ->exists();
     }
+
+    /**
+     * Batasi query untuk pohon yang layak diajukan adopsi oleh warga tertentu:
+     * belum memiliki alokasi valid dan belum memiliki permohonan aktif dari warga tersebut.
+     */
+    public function scopeEligibleForAdoptionRequest(Builder $query, User $user): Builder
+    {
+        return $query
+            ->availableForAdoption()
+            ->whereDoesntHave(
+                'adoptionRequests',
+                fn (Builder $requestQuery): Builder => $requestQuery
+                    ->where('requester_id', $user->getKey())
+                    ->whereIn('status', ['draft', 'submitted']),
+            );
+    }
+
+    /**
+     * Periksa apakah pohon layak diajukan adopsi oleh warga tertentu.
+     */
+    public function isEligibleForAdoptionRequest(User $user): bool
+    {
+        if (! $this->isAvailableForAdoption()) {
+            return false;
+        }
+
+        return ! $this->adoptionRequests()
+            ->where('requester_id', $user->getKey())
+            ->whereIn('status', ['draft', 'submitted'])
+            ->exists();
+    }
 }

@@ -42,7 +42,10 @@ class ManagerTreeCorrectionTest extends DuskTestCase
                 ->waitForLocation('/app/trees', 15)
                 ->waitFor('.fi-ta-search-field input', 10)
                 ->type('.fi-ta-search-field input', $treeCode)
-                ->waitForText($treeCode, 10)
+                ->waitUntil(
+                    "document.querySelectorAll('tbody tr').length === 1 && document.querySelector('tbody tr')?.innerText.includes('{$treeCode}')",
+                    10
+                )
                 ->assertSee('Sangat Baik')
                 ->press('Riwayat')
                 ->waitForText($reason, 10)

@@ -96,4 +96,61 @@ class CitizenTreeCatalogTest extends DuskTestCase
                 ->assertDontSeeIn('.fi-ta-content-ctn', $activeCode);
         });
     }
+
+    public function test_clicking_adopt_action_on_tree_b_preselects_tree_b_on_adoption_form(): void
+    {
+        $program = Program::factory()->create(['status' => 'active']);
+        $site = Site::factory()->create([
+            'program_id' => $program->getKey(),
+            'name' => 'Lokasi Adopsi '.Str::upper(Str::random(5)),
+        ]);
+        $plot = Plot::factory()->create([
+            'site_id' => $site->getKey(),
+            'code' => 'ADP-'.Str::upper(Str::random(5)),
+            'capacity' => 10,
+            'status' => 'open',
+        ]);
+        $species = TreeSpecies::factory()->create([
+            'name' => 'Jenis Adopsi '.Str::upper(Str::random(5)),
+            'is_active' => true,
+        ]);
+
+        $treeACode = 'CAT-A-'.Str::upper(Str::random(5));
+        $treeBCode = 'CAT-B-'.Str::upper(Str::random(5));
+
+        Tree::factory()->create([
+            'species_id' => $species->getKey(),
+            'plot_id' => $plot->getKey(),
+            'code' => $treeACode,
+        ]);
+
+        $treeB = Tree::factory()->create([
+            'species_id' => $species->getKey(),
+            'plot_id' => $plot->getKey(),
+            'code' => $treeBCode,
+        ]);
+
+        $this->browse(function (Browser $browser) use ($treeB, $treeBCode): void {
+            $browser->driver->manage()->deleteAllCookies();
+
+            $browser->visit('/login')
+                ->type('input[type="email"]', 'warga@hijauku.test')
+                ->type('input[type="password"]', (string) env('DEMO_PASSWORD', 'demo-hijauku'))
+                ->click('form button[type="submit"]')
+                ->waitForLocation('/warga')
+                ->visit('/warga/trees')
+                ->waitForLocation('/warga/trees')
+                ->waitFor('.fi-ta-search-field input', 10)
+                ->type('.fi-ta-search-field input', $treeBCode)
+                ->waitUntil(
+                    "document.querySelectorAll('tbody tr').length === 1 && document.querySelector('tbody tr')?.innerText.includes('{$treeBCode}')",
+                    10
+                )
+                ->clickLink('Ajukan Adopsi')
+                ->waitForLocation('/warga/adoption-requests/create', 15)
+                ->assertQueryStringHas('tree_id', (string) $treeB->getKey())
+                ->waitFor('button[id="form.tree_id"]', 10)
+                ->assertSeeIn('button[id="form.tree_id"]', $treeBCode);
+        });
+    }
 }
