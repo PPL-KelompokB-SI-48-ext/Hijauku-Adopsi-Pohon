@@ -36,7 +36,7 @@ class TreesTable
                     ->label('Tanggal Tanam')
                     ->date('d/m/Y')
                     ->sortable()
-                    ->default('-'),
+                    ->placeholder('-'),
             ])
             ->emptyStateHeading('Belum ada pohon')
             ->emptyStateDescription('Mulai mencatat pohon baru untuk inventaris.')

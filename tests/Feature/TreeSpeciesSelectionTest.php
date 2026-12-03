@@ -3,9 +3,16 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Filament\FieldStaff\Resources\Trees\Pages\CreateTree;
+use App\Filament\FieldStaff\Resources\Trees\Pages\ListTrees;
+use App\Models\Plot;
+use App\Models\Tree;
 use App\Models\TreeSpecies;
 use App\Models\User;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class TreeSpeciesSelectionTest extends TestCase
@@ -46,22 +53,25 @@ class TreeSpeciesSelectionTest extends TestCase
     {
         $petugas = User::factory()->create(['role' => UserRole::FieldStaff, 'is_active' => true]);
 
-        $this->assertTrue($petugas->can('viewAny', \App\Models\Tree::class));
-        $this->assertTrue($petugas->can('create', \App\Models\Tree::class));
+        $this->assertTrue($petugas->can('viewAny', Tree::class));
+        $this->assertTrue($petugas->can('create', Tree::class));
     }
 
-    public function test_citizen_cannot_view_any_or_create_trees(): void
+    public function test_citizen_can_view_any_for_catalog_but_cannot_create_trees(): void
     {
         $citizen = User::factory()->create(['role' => UserRole::Citizen, 'is_active' => true]);
 
-        $this->assertFalse($citizen->can('viewAny', \App\Models\Tree::class));
-        $this->assertFalse($citizen->can('create', \App\Models\Tree::class));
+        $this->assertTrue($citizen->can('viewAny', Tree::class));
+        $this->assertFalse($citizen->can('create', Tree::class));
+
+        $response = $this->actingAs($citizen)->get('/petugas/trees');
+        $this->assertTrue(in_array($response->status(), [403, 302]));
     }
 
     public function test_field_staff_cannot_update_or_delete_trees_in_this_story(): void
     {
         $petugas = User::factory()->create(['role' => UserRole::FieldStaff, 'is_active' => true]);
-        $tree = new \App\Models\Tree;
+        $tree = new Tree;
         $tree->forceFill(['id' => 1]);
 
         $this->assertFalse($petugas->can('update', $tree));
@@ -75,12 +85,12 @@ class TreeSpeciesSelectionTest extends TestCase
 
         $this->openFieldStaffPanelAs($this->fieldStaff());
 
-        $component = \Livewire\Livewire::test(\App\Filament\FieldStaff\Resources\Trees\Pages\CreateTree::class)
+        $component = Livewire::test(CreateTree::class)
             ->instance()
             ->form
             ->getComponent('species_id');
 
-        $options = $component instanceof \Filament\Forms\Components\Select
+        $options = $component instanceof Select
             ? $component->getOptions()
             : [];
 
@@ -91,11 +101,11 @@ class TreeSpeciesSelectionTest extends TestCase
     public function test_creating_tree_with_inactive_species_is_rejected(): void
     {
         $nonaktif = TreeSpecies::factory()->create(['name' => 'Mahoni', 'is_active' => false]);
-        $plot = \App\Models\Plot::factory()->create();
+        $plot = Plot::factory()->create();
 
         $this->openFieldStaffPanelAs($this->fieldStaff());
 
-        \Livewire\Livewire::test(\App\Filament\FieldStaff\Resources\Trees\Pages\CreateTree::class)
+        Livewire::test(CreateTree::class)
             ->fillForm([
                 'species_id' => $nonaktif->getKey(),
                 'plot_id' => $plot->getKey(),
@@ -111,16 +121,16 @@ class TreeSpeciesSelectionTest extends TestCase
     public function test_field_staff_can_create_tree_with_active_species(): void
     {
         $aktif = TreeSpecies::factory()->create(['name' => 'Trembesi', 'is_active' => true]);
-        $plot = \App\Models\Plot::factory()->create();
+        $plot = Plot::factory()->create();
 
         $this->openFieldStaffPanelAs($this->fieldStaff());
 
-        \Livewire\Livewire::test(\App\Filament\FieldStaff\Resources\Trees\Pages\CreateTree::class)
+        Livewire::test(CreateTree::class)
             ->fillForm([
                 'species_id' => $aktif->getKey(),
                 'plot_id' => $plot->getKey(),
                 'code' => 'PHN-VALID-01',
-                'initial_condition' => 'sehat',
+                'initial_condition' => 'baik',
                 'planted_on' => '2026-10-30',
             ])
             ->call('create')
@@ -130,15 +140,15 @@ class TreeSpeciesSelectionTest extends TestCase
             'species_id' => $aktif->getKey(),
             'plot_id' => $plot->getKey(),
             'code' => 'PHN-VALID-01',
-            'initial_condition' => 'sehat',
+            'initial_condition' => 'baik',
         ]);
     }
 
     public function test_tree_list_shows_trees_whose_species_is_now_inactive(): void
     {
         $nonaktif = TreeSpecies::factory()->create(['name' => 'Mahoni', 'is_active' => false]);
-        $plot = \App\Models\Plot::factory()->create();
-        \App\Models\Tree::factory()->create([
+        $plot = Plot::factory()->create();
+        Tree::factory()->create([
             'species_id' => $nonaktif->getKey(),
             'plot_id' => $plot->getKey(),
             'code' => 'PHN-LAMA',
@@ -147,7 +157,7 @@ class TreeSpeciesSelectionTest extends TestCase
 
         $this->openFieldStaffPanelAs($this->fieldStaff());
 
-        \Livewire\Livewire::test(\App\Filament\FieldStaff\Resources\Trees\Pages\ListTrees::class)
+        Livewire::test(ListTrees::class)
             ->assertSee('PHN-LAMA')
             ->assertSee('Mahoni');
     }
@@ -169,6 +179,6 @@ class TreeSpeciesSelectionTest extends TestCase
     private function openFieldStaffPanelAs(User $user): void
     {
         $this->actingAs($user);
-        \Filament\Facades\Filament::setCurrentPanel('petugas');
+        Filament::setCurrentPanel('petugas');
     }
 }
