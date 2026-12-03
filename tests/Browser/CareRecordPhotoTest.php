@@ -7,6 +7,9 @@ use App\Models\CareRecord;
 use App\Models\FieldAssignment;
 use App\Models\Tree;
 use App\Models\User;
+use Facebook\WebDriver\Exception\ElementClickInterceptedException;
+use Facebook\WebDriver\Exception\ElementNotInteractableException;
+use Facebook\WebDriver\Exception\StaleElementReferenceException;
 use Facebook\WebDriver\WebDriverBy;
 use Illuminate\Support\Str;
 use Laravel\Dusk\Browser;
@@ -81,10 +84,19 @@ class CareRecordPhotoTest extends DuskTestCase
                     )
                     ->type('input[role="combobox"]', $tree->code)
                     ->waitUntil(
-                        'document.querySelector('.json_encode($treeOption, JSON_THROW_ON_ERROR).') !== null',
+                        '(document.querySelector('.json_encode($treeOption, JSON_THROW_ON_ERROR).')?.getBoundingClientRect().height ?? 0) > 0',
                         10
-                    )
-                    ->click($treeOption);
+                    );
+
+                $browser->waitUsing(10, 0.25, function () use ($browser, $treeOption): bool {
+                    try {
+                        $browser->click($treeOption);
+
+                        return true;
+                    } catch (ElementNotInteractableException|ElementClickInterceptedException|StaleElementReferenceException) {
+                        return false;
+                    }
+                });
 
                 // Pilih tanggal pelaksanaan hari ini
                 $dateInput = 'input[id="form.performed_on"]';
@@ -113,10 +125,30 @@ class CareRecordPhotoTest extends DuskTestCase
                     )
                     ->pause(300);
 
-                $browser->type('textarea[id="form.action"]', $actionText)
+                $browser->click('textarea[id="form.action"]')
+                    ->type('textarea[id="form.action"]', $actionText)
                     ->waitFor('main button[type="submit"]', 10)
-                    ->click('main button[type="submit"]')
-                    ->waitForLocation('/petugas/care-records', 15)
+                    ->waitUntil(
+                        "!document.querySelector('main button[type=\"submit\"]')?.disabled",
+                        10
+                    );
+
+                $submitted = false;
+                $browser->waitUsing(10, 0.3, function () use ($browser, &$submitted): bool {
+                    try {
+                        $browser->script("document.querySelector('main button[type=\"submit\"]')?.scrollIntoView({ block: 'center' })");
+                        $browser->click('main button[type="submit"]');
+                        $submitted = true;
+
+                        return true;
+                    } catch (ElementClickInterceptedException|StaleElementReferenceException) {
+                        return false;
+                    }
+                });
+
+                $this->assertTrue($submitted, 'Tombol submit form realisasi perawatan tidak dapat diklik.');
+
+                $browser->waitForLocation('/petugas/care-records', 15)
                     ->waitForText($actionText, 15);
 
                 // 2. Pengelola membuka detail & tautan bukti foto privat
@@ -128,13 +160,19 @@ class CareRecordPhotoTest extends DuskTestCase
 
                 $clicked = false;
                 $browser->waitUsing(10, 0.3, function () use ($browser, $actionText, &$clicked): bool {
-                    foreach ($browser->elements('table tbody tr') as $row) {
-                        if (str_contains($row->getText(), $actionText)) {
-                            $row->findElement(WebDriverBy::xpath('.//button[contains(., "Lihat")]'))->click();
-                            $clicked = true;
+                    try {
+                        foreach ($browser->elements('table tbody tr') as $row) {
+                            if (str_contains($row->getText(), $actionText)) {
+                                $button = $row->findElement(WebDriverBy::xpath('.//button[contains(., "Lihat")]'));
+                                $browser->driver->executeScript("arguments[0].scrollIntoView({ block: 'center' });", [$button]);
+                                $button->click();
+                                $clicked = true;
 
-                            return true;
+                                return true;
+                            }
                         }
+                    } catch (ElementClickInterceptedException|StaleElementReferenceException) {
+                        return false;
                     }
 
                     return false;
