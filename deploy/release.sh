@@ -16,7 +16,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 
 # A published GitHub prerelease is the signal; the server never builds.
 curl -fsS --retry 2 --max-time 20 "$api/releases?per_page=30" > "$work/releases.json"
-tag=$(jq -r '[.[] | select(.draft == false and .prerelease == true and (.tag_name | test("^hijauku-deploy-[a-f0-9]{40}$"))) | select(any(.assets[]; .name == "release.json"))] | first | .tag_name // empty' "$work/releases.json")
+tag=$(jq -r '[.[] | select(.draft == false and .prerelease == true and (.tag_name | test("^hijauku-deploy-[a-f0-9]{40}$"))) | select(any(.assets[]; .name == "release.json"))] | sort_by(.published_at, .id) | last | .tag_name // empty' "$work/releases.json")
 [ -n "$tag" ] || { echo 'No verified release signal yet.'; exit 0; }
 revision=${tag#hijauku-deploy-}
 current=
@@ -55,10 +55,10 @@ image_matches() {
     [ "$actual" = "$id" ]
 }
 
-if ! docker image inspect "$next" >/dev/null 2>&1 && ! docker pull "$next" >/dev/null 2>&1; then
-    # GHCR packages may be private. The public-source archive is identical
-    # to the image built and smoke-tested in GitHub, verified before load.
-    checksum=$(jq -r .archive_sha256 "$work/release.json")
+# The release workflow only attaches an archive when anonymous GHCR access
+# is unavailable. Avoid waiting for a private-registry pull in that case.
+checksum=$(jq -r '.archive_sha256 // empty' "$work/release.json")
+if [ -n "$checksum" ] && ! docker image inspect "$next" >/dev/null 2>&1; then
     printf '%s\n' "$checksum" | grep -Eq '^[a-f0-9]{64}$'
     next="$repository:$revision"
     if ! image_matches "$next"; then
@@ -66,6 +66,8 @@ if ! docker image inspect "$next" >/dev/null 2>&1 && ! docker pull "$next" >/dev
         printf '%s  %s\n' "$checksum" "$work/image.tar.gz" | sha256sum -c -
         docker load -i "$work/image.tar.gz"
     fi
+elif ! docker image inspect "$next" >/dev/null 2>&1; then
+    docker pull "$next"
 fi
 image_matches "$next" || { echo 'Image config digest does not match verified release' >&2; exit 1; }
 test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$next")" = "$revision"
