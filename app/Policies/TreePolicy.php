@@ -44,7 +44,7 @@ class TreePolicy
 
     public function update(User $user, Tree $tree): bool
     {
-        return false;
+        return $user->isManager();
     }
 
     public function delete(User $user, Tree $tree): bool

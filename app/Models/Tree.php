@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Tree extends Model
 {
@@ -68,6 +69,30 @@ class Tree extends Model
     public function growthObservations(): HasMany
     {
         return $this->hasMany(GrowthObservation::class);
+    }
+
+    public function fieldAssignments(): HasMany
+    {
+        return $this->hasMany(FieldAssignment::class);
+    }
+
+    public function activityLogs(): MorphMany
+    {
+        return $this->morphMany(ActivityLog::class, 'subject');
+    }
+
+    /**
+     * Periksa apakah pohon sudah dipakai pada transaksi operasional atau adopsi.
+     */
+    public function hasTransactions(): bool
+    {
+        return $this->adoptionRequests()->exists()
+            || $this->adoptionAllocations()->exists()
+            || $this->issues()->exists()
+            || $this->carePlans()->exists()
+            || $this->careRecords()->exists()
+            || $this->growthObservations()->exists()
+            || $this->fieldAssignments()->exists();
     }
 
     /**
