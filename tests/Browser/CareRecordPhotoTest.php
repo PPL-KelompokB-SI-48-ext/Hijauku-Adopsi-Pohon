@@ -94,9 +94,9 @@ class CareRecordPhotoTest extends DuskTestCase
                     ->waitFor($dateDaySelector, 10)
                     ->click($dateDaySelector);
 
-                // Unggah file PNG lewat FileUpload / FilePond
+                // Unggah file PNG lewat FileUpload / FilePond dan tunggu sampai proses unggah selesai penuh
                 $browser->attach('input[type="file"]', $tempPhotoPath)
-                    ->waitFor('.filepond--action-remove-item', 15);
+                    ->waitFor('[data-filepond-item-state="processing-complete"]', 15);
 
                 $browser->type('textarea[id="form.action"]', $actionText)
                     ->waitFor('main button[type="submit"]', 10)
@@ -108,20 +108,26 @@ class CareRecordPhotoTest extends DuskTestCase
                 $browser->driver->manage()->deleteAllCookies();
                 $browser->loginAs($manager)
                     ->visit('/app/care-records')
-                    ->waitForText($actionText, 15);
+                    ->waitForText($actionText, 15)
+                    ->pause(300);
 
-                $rows = array_values(array_filter(
-                    $browser->elements('table tbody tr'),
-                    fn ($row) => str_contains($row->getText(), $actionText),
-                ));
+                $clicked = false;
+                $browser->waitUsing(10, 0.3, function () use ($browser, $actionText, &$clicked): bool {
+                    foreach ($browser->elements('table tbody tr') as $row) {
+                        if (str_contains($row->getText(), $actionText)) {
+                            $row->findElement(WebDriverBy::xpath('.//button[contains(., "Lihat")]'))->click();
+                            $clicked = true;
 
-                $this->assertNotEmpty($rows, 'Baris realisasi perawatan tidak ditemukan di panel pengelola.');
+                            return true;
+                        }
+                    }
 
-                $rows[0]->findElement(
-                    WebDriverBy::xpath('.//button[contains(., "Lihat")]')
-                )->click();
+                    return false;
+                });
 
-                $browser->waitForText('Bukti Foto Privat', 10)
+                $this->assertTrue($clicked, 'Baris realisasi perawatan tidak ditemukan di panel pengelola.');
+
+                $browser->waitForText('Bukti Foto Privat', 15)
                     ->assertSee('Unduh Bukti Foto');
 
                 $browser->resize(390, 844)
