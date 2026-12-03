@@ -434,6 +434,17 @@
             </div>
         </div>
 
+        @if ($this->acceptanceError)
+            <div
+                role="alert"
+                aria-live="assertive"
+                class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+            >
+                <strong>Kesepakatan tidak dapat diterima</strong>
+                <p class="mt-1">{{ $this->acceptanceError }}</p>
+            </div>
+        @endif
+
         {{-- Panel tabel --}}
         <div class="m11-table-card">
             <div class="m11-account">

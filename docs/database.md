@@ -74,6 +74,10 @@ Petak dan kegiatan memiliki foreign key ke lokasi dengan `RESTRICT ON DELETE`. A
 
 ## Aturan yang harus ditegakkan oleh aplikasi
 
+### Periode kesepakatan M11
+
+Warga hanya dapat menerima kesepakatan pada rentang tanggal `starts_on` sampai `ends_on`, termasuk kedua tanggal batas. Kesepakatan menunggu atau aktif yang sudah melewati `ends_on` diselesaikan otomatis sebagai `completed`. Reservasi dilepas hanya bila alokasi yang terhubung masih berstatus sesuai; setiap transisi dicatat pada `activity_logs`.
+
 ### Batas scaffold pada audit 25 Oktober 2026
 
 - `care_plans` belum memiliki kolom prioritas. HAP-44 harus menambahkannya melalui migration yang aman, disertai validasi dan audit; kolom pada mockup bukan bukti skema sudah tersedia.
