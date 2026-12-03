@@ -99,7 +99,7 @@ class CareRecordPhotoTest extends DuskTestCase
                     ->waitFor('.filepond--action-remove-item', 15);
 
                 $browser->type('textarea[id="form.action"]', $actionText)
-                    ->press('Simpan')
+                    ->click('button[type="submit"]')
                     ->waitForLocation('/petugas/care-records', 15)
                     ->waitForText($actionText, 15);
 
