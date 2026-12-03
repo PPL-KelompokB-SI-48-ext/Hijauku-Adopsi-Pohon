@@ -109,5 +109,21 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(FieldAssignment::class, FieldAssignmentPolicy::class);
         Gate::policy(GrowthObservation::class, GrowthObservationPolicy::class);
         Gate::policy(TreeIssue::class, TreeIssuePolicy::class);
+
+        // Livewire mengarahkan unggahan sementara ke disk 'tmp-for-tests' saat APP_ENV=testing.
+        // Di PHPUnit, Livewire memanggil Storage::fake('tmp-for-tests'), sedangkan pada server HTTP Dusk
+        // disk tersebut belum terdaftar sehingga endpoint /livewire/upload-file membalas HTTP 500.
+        if ($this->app->environment('testing')
+            && ! $this->app->runningInConsole()
+            && ! config()->has('filesystems.disks.tmp-for-tests')
+        ) {
+            config([
+                'filesystems.disks.tmp-for-tests' => [
+                    'driver' => 'local',
+                    'root' => storage_path('framework/testing/disks/tmp-for-tests'),
+                    'throw' => false,
+                ],
+            ]);
+        }
     }
 }

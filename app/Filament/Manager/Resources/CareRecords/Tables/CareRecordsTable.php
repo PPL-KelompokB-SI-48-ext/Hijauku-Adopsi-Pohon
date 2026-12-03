@@ -145,6 +145,14 @@ class CareRecordsTable
                             ->columnSpanFull()
                             ->visible(fn (CareRecord $record): bool => ! empty($record->photo_path)),
 
+                        Placeholder::make('photo_download')
+                            ->label('Bukti Foto Privat')
+                            ->columnSpanFull()
+                            ->visible(fn (CareRecord $record): bool => ! empty($record->photo_path))
+                            ->content(fn (CareRecord $record): HtmlString => new HtmlString(
+                                '<a href="'.e(route('care-records.photo', $record)).'" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">Unduh Bukti Foto</a>'
+                            )),
+
                         TextInput::make('status_info')
                             ->label('Status Saat Ini')
                             ->formatStateUsing(fn (CareRecord $record): string => match ($record->status) {

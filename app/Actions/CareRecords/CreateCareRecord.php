@@ -2,10 +2,10 @@
 
 namespace App\Actions\CareRecords;
 
+use App\Actions\CareRecords\Concerns\ValidatesCareRecordPhoto;
 use App\Models\CarePlan;
 use App\Models\CareRecord;
 use App\Models\FieldAssignment;
-use App\Models\Tree;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 class CreateCareRecord
 {
+    use ValidatesCareRecordPhoto;
+
     /**
      * Create a care record (realisasi perawatan) with optional photo evidence.
      * Only field staff can create; they may only record for trees they are assigned to.
@@ -34,7 +36,15 @@ class CreateCareRecord
             $attributes['plan_id'] = null;
         }
 
-        $data = Validator::make($attributes, [
+        $photoInput = $attributes['photo'] ?? null;
+        $hasUploadedFile = $photoInput instanceof UploadedFile;
+
+        $validationAttributes = $attributes;
+        if (! $hasUploadedFile) {
+            unset($validationAttributes['photo']);
+        }
+
+        $data = Validator::make($validationAttributes, [
             'tree_id' => ['bail', 'required', 'integer', 'exists:trees,id'],
             'plan_id' => ['nullable', 'integer', 'exists:care_plans,id'],
             'performed_on' => ['bail', 'required', 'date_format:Y-m-d'],
@@ -47,6 +57,7 @@ class CreateCareRecord
             'performed_on.required' => 'Tanggal pelaksanaan wajib diisi.',
             'performed_on.date_format' => 'Tanggal pelaksanaan harus berupa tanggal yang valid.',
             'action.required' => 'Deskripsi tindakan wajib diisi.',
+            'photo.file' => 'Bukti foto tidak valid.',
             'photo.mimes' => 'Bukti foto harus berformat JPG, PNG, atau WebP.',
             'photo.max' => 'Ukuran foto maksimal 5 MB.',
         ])->validate();
@@ -71,20 +82,16 @@ class CreateCareRecord
             }
         }
 
-        return DB::transaction(function () use ($actor, $data, $attributes): CareRecord {
-            $photoPath = null;
+        $resolvedPhotoPath = $this->resolvePhotoPath($photoInput);
 
-            if (isset($attributes['photo']) && $attributes['photo'] instanceof UploadedFile) {
-                $photoPath = $attributes['photo']->store('care-records/photos', 'private');
-            }
-
+        return DB::transaction(function () use ($actor, $data, $resolvedPhotoPath): CareRecord {
             $record = new CareRecord;
             $record->tree_id = $data['tree_id'];
             $record->plan_id = $data['plan_id'] ?? null;
             $record->performed_by = $actor->getKey();
             $record->performed_on = $data['performed_on'];
             $record->action = $data['action'];
-            $record->photo_path = $photoPath;
+            $record->photo_path = $resolvedPhotoPath;
             $record->status = 'submitted'; // Status awal selalu submitted; tidak membaca input.
             $record->save();
 
@@ -95,7 +102,7 @@ class CreateCareRecord
                 'to_status' => $record->status,
                 'metadata' => [
                     'plan_id' => $record->plan_id,
-                    'has_photo' => $photoPath !== null,
+                    'has_photo' => $resolvedPhotoPath !== null,
                 ],
             ]);
 

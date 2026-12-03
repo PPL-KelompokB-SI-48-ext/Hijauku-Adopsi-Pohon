@@ -299,6 +299,7 @@ class CareRecordsTable
                             ->disk('private')
                             ->directory('care-records/photos')
                             ->visibility('private')
+                            ->preventFilePathTampering()
                             ->image()
                             ->maxSize(5120)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
