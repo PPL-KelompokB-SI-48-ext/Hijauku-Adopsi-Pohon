@@ -1,18 +1,10 @@
 @import '../../../vendor/filament/filament/resources/css/theme.css';
+@import '../hijauku-tokens.css';
 
 @source '../../../app/**/*.php';
 @source '../../views/**/*.blade.php';
 
-:root {
-    color-scheme: light;
-    --hijauku-primary: #15803d;
-    --hijauku-primary-dark: #14532d;
-    --hijauku-background: #f8fafc;
-    --hijauku-surface: #ffffff;
-    --hijauku-text: #131b2e;
-    --hijauku-muted: #64748b;
-    --hijauku-border: #e2e8f0;
-}
+
 
 .fi-body {
     color-scheme: light;
@@ -53,11 +45,10 @@
 
 .fi-sidebar .fi-logo {
     display: block;
-    width: 171px;
-    max-width: none;
+    width: auto;
+    max-width: 100%;
     height: 40px !important;
-    object-fit: cover;
-    object-position: center 19%;
+    object-fit: contain;
 }
 
 .fi-sidebar-nav {
@@ -249,7 +240,7 @@
 
 .fi-btn {
     min-height: 40px;
-    border-radius: 8px;
+    border-radius: var(--hijauku-radius-control);
     font-size: 13px;
     font-weight: 500;
 }
@@ -265,7 +256,7 @@
 
 .fi-input-wrp {
     border-color: var(--hijauku-border);
-    border-radius: 8px;
+    border-radius: var(--hijauku-radius-control);
 }
 
 .fi-input-wrp input,
@@ -279,7 +270,7 @@
 .fi-section,
 .fi-wi-widget {
     border-color: var(--hijauku-border);
-    border-radius: 12px;
+    border-radius: var(--hijauku-radius-card);
     background: var(--hijauku-surface);
     box-shadow: 0 1px 4px rgb(15 23 42 / 4%);
 }
@@ -329,20 +320,22 @@
     max-width: none;
 }
 
-.fi-page.fi-resource-sites .fi-ta-cell-name .fi-ta-text-item {
+.fi-page.fi-resource-sites .fi-ta-cell-name .fi-ta-text-item,
+.fi-page.fi-resource-programs .fi-ta-cell-name .fi-ta-text-item {
     display: inline-flex;
     align-items: center;
     gap: 12px;
     overflow: visible;
 }
 
-.fi-page.fi-resource-sites .fi-ta-cell-name .fi-ta-text-item > .fi-icon {
+.fi-page.fi-resource-sites .fi-ta-cell-name .fi-ta-text-item > .fi-icon,
+.fi-page.fi-resource-programs .fi-ta-cell-name .fi-ta-text-item > .fi-icon {
     box-sizing: border-box;
     width: 36px;
     height: 36px;
     padding: 8px;
     flex: 0 0 36px;
-    border-radius: 8px;
+    border-radius: var(--hijauku-radius-control);
     background: #dcfce7;
 }
 
@@ -364,7 +357,7 @@
 }
 
 .fi-page.fi-resource-sites .fi-ta-cell-coordinates .fi-badge {
-    border-radius: 8px;
+    border-radius: var(--hijauku-radius-control);
     background: #f8fafc;
     color: #64748b;
 }
@@ -426,7 +419,7 @@
 .fi-page.fi-resource-plots .fi-wi-stats-overview-stat.plot-stat {
     min-height: 78px;
     padding: 16px;
-    border-radius: 12px;
+    border-radius: var(--hijauku-radius-card);
     box-shadow: 0 1px 4px rgb(15 23 42 / 4%);
 }
 
@@ -462,7 +455,7 @@
     width: 18px;
     height: 18px;
     padding: 10px;
-    border-radius: 8px;
+    border-radius: var(--hijauku-radius-control);
 }
 
 .fi-page.fi-resource-plots .fi-wi-stats-overview-stat.plot-stat .fi-wi-stats-overview-stat-value {
@@ -582,5 +575,47 @@
 
     .fi-sidebar {
         width: min(16rem, calc(100vw - 3rem));
+    }
+}
+
+.fi-ta-cell .fi-badge {
+    border-radius: 999px;
+}
+
+.fi-ta-table .fi-ta-cell .fi-icon-btn {
+    min-width: 32px;
+    min-height: 32px;
+}
+
+.fi-ta-content {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.fi-page.fi-resource-plots .fi-ta-header-ctn .fi-input-wrp {
+    background: white;
+    border-color: var(--hijauku-border);
+}
+
+.fi-btn.fi-color-primary .fi-icon {
+    color: currentColor !important;
+}
+
+.hijauku-mobile-brand {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .hijauku-mobile-brand {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .hijauku-mobile-brand img {
+        display: block;
+        width: auto;
+        max-width: 120px;
+        height: 30px;
+        object-fit: contain;
     }
 }

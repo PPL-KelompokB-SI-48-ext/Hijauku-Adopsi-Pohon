@@ -14,9 +14,10 @@ trait ConfiguresHijaukuPanel
     {
         return $panel
             ->brandName('Hijauku')
-            ->brandLogo(asset('images/hijauku-brand-sheet.png'))
+            ->brandLogo(asset('images/hijauku-logo.png'))
+            ->favicon(asset('images/hijauku-icon.png'))
             ->brandLogoHeight('2.5rem')
-            ->font('Inter Variable')
+            ->font(null)
             ->colors(['primary' => Color::hex('#15803D')])
             ->sidebarWidth('16rem')
             ->maxContentWidth(Width::Full)
