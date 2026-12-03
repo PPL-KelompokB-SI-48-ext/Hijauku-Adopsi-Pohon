@@ -118,7 +118,20 @@ jobs:
           test "$(curl --fail --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:8074/build/$asset")" = 200
           docker exec --user www-data hijauku-image-smoke php artisan migrate:status --no-interaction
           test "$(docker exec hijauku-smoke-db psql -U hijauku -d hijauku_smoke -Atc 'select count(*) from sessions')" -gt 0
+          docker exec hijauku-smoke-db pg_dump -U hijauku -d hijauku_smoke --schema=public --format=custom --no-owner --no-privileges > "$RUNNER_TEMP/hijauku-ha-smoke.dump"
           echo 'Production image: PostgreSQL migration, HTTP, assets and session persistence passed.'
+
+      - name: Verify atomic migration and blue-green rollback before publish
+        if: steps.release.outputs.image != ''
+        timeout-minutes: 8
+        shell: bash
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          set -euo pipefail
+          docker pull postgres:18-alpine
+          docker pull haproxy:3.2-alpine@sha256:6e68cf7542cc9e23f052ce6bf95af9d3373685fe1f766caa58a6620188f34099
+          HA_TEST_ROOT="$RUNNER_TEMP" HA_TEST_BACKUP="$RUNNER_TEMP/hijauku-ha-smoke.dump" HA_TEST_IMAGE="$IMAGE:$RELEASE_SHA" sh deploy/verify-ha.sh
 
       - name: Publish the verified SHA and signal the home server
         if: steps.release.outputs.image != ''
