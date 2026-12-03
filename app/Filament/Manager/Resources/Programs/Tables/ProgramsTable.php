@@ -5,6 +5,7 @@ namespace App\Filament\Manager\Resources\Programs\Tables;
 use App\Actions\Programs\ActivateProgram;
 use App\Actions\Programs\ArchiveProgram;
 use App\Actions\Programs\CompleteProgram;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\Program;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -47,7 +48,7 @@ class ProgramsTable
                         default => ucfirst(str_replace('_', ' ', $state)),
                     })
                     ->color(fn (string $state): string => match ($state) {
-                        'draft' => 'gray',
+                        'draft' => 'warning',
                         'active' => 'success',
                         'completed' => 'info',
                         'archived' => 'gray',
@@ -67,10 +68,13 @@ class ProgramsTable
                     ->native(false),
             ], layout: FiltersLayout::AboveContent)
             ->deferFilters(false)
+            ->searchPlaceholder('Cari nama program...')
+            ->headerActions([ResetTableControls::make()])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 Action::make('activate')
                     ->label('Aktifkan')
+                    ->icon(Heroicon::OutlinedCheckCircle)
                     ->button()
                     ->color('success')
                     ->requiresConfirmation()
@@ -98,6 +102,7 @@ class ProgramsTable
                     }),
                 Action::make('complete')
                     ->label('Selesaikan')
+                    ->icon(Heroicon::OutlinedCheckCircle)
                     ->button()
                     ->color('info')
                     ->authorize('complete')
@@ -124,6 +129,7 @@ class ProgramsTable
                     }),
                 Action::make('archive')
                     ->label('Arsipkan')
+                    ->icon(Heroicon::OutlinedArchiveBox)
                     ->button()
                     ->outlined()
                     ->color('gray')
@@ -151,6 +157,8 @@ class ProgramsTable
                         );
                     }),
             ])
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->emptyStateHeading('Belum ada program')
             ->emptyStateDescription('Tambahkan program penghijauan untuk mulai mencatat tujuan dan periodenya.')
             ->emptyStateIcon('heroicon-o-rectangle-stack')
