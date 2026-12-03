@@ -17,6 +17,7 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
 class MyAdoptions extends Page implements HasTable
@@ -34,6 +35,8 @@ class MyAdoptions extends Page implements HasTable
     protected string $view = 'filament.citizen.pages.my-adoptions';
 
     public string $activeTab = 'agreements';
+
+    public ?string $acceptanceError = null;
 
     public function getTitle(): string
     {
@@ -74,6 +77,7 @@ class MyAdoptions extends Page implements HasTable
         }
 
         $this->activeTab = $tab;
+        $this->acceptanceError = null;
 
         $this->resetTable();
     }
@@ -262,10 +266,22 @@ class MyAdoptions extends Page implements HasTable
                 ->visible(fn (AdoptionAgreement $record): bool => $record->status === 'awaiting_acceptance'
                     && auth()->user()->can('accept', $record))
                 ->action(function (AdoptionAgreement $record): void {
-                    app(AcceptAdoptionAgreementAction::class)
-                        ->handle(auth()->user(), $record);
+                    $this->acceptanceError = null;
 
-                    $this->resetTable();
+                    try {
+                        app(AcceptAdoptionAgreementAction::class)
+                            ->handle(auth()->user(), $record);
+
+                        $this->resetTable();
+                    } catch (ValidationException $exception) {
+                        $message = collect($exception->errors())->flatten()->first();
+
+                        if (! is_string($message)) {
+                            throw $exception;
+                        }
+
+                        $this->acceptanceError = $message;
+                    }
                 }),
         ];
     }

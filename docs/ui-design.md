@@ -23,6 +23,7 @@ Arahan yang terlihat di kanvas Stitch menetapkan batas berikut:
 | M10-M11, Pengelola dan Warga | HJK-028-HJK-033/HAP-34-HAP-39 sudah masuk `main` melalui PR #28. | Alur warga dan pengelola harus tetap mengikuti Policy, ownership, serta status yang disepakati di Jira; jangan menyimpulkan REST API terpisah tersedia. |
 | M13-M14, Pengelola dan Petugas | HJK-037-HJK-042/HAP-43-HAP-48 sudah masuk `main` melalui PR #29. | HJK-043-HJK-045/M15 masih berlangsung di Sprint 2. Uji integrasi lintas modul dilakukan lagi setelah seluruh PR Sprint 2 digabung. |
 | Petugas dan Warga | Panel Filament `/petugas` dan `/warga` memakai shell, tema, breadcrumb, akun, dan pola keluar yang sama dengan panel pengelola. Resource bisnis tersedia sesuai modul Sprint 1 yang sudah merged. | Panel tidak memberi izin otomatis. Periksa Policy dan kepemilikan data pada setiap fitur; layar tanpa frame Stitch memakai pola Filament bersama, bukan klaim 1:1. |
+| M12, Pengelola, Warga, dan Petugas | HJK-034-HJK-036 pada branch `arif` menyediakan form dan daftar laporan warga/petugas, antrean tindak lanjut manager, serta aksi penyelesaian pada panel petugas. | Warga hanya dapat memilih pohon dengan alokasi adopsi aktif; petugas hanya dapat melaporkan pohon tugasnya dan menyelesaikan laporan yang ditugaskan kepadanya. Manager dapat menolak laporan dengan alasan atau memilih petugas aktif dan menandai laporan ditangani. Status `Selesai` dan catatan penyelesaian tampil pada daftar pelapor. |
 
 ## Kesesuaian visual M01 dengan Stitch
 
@@ -97,6 +98,15 @@ Frame pengelola M09-M11 juga ada pada proposal. Frame 16 adalah login; 17-19 das
 - Halaman kesepakatan yang mengikuti Frame 24 adalah `MyAdoptions` di `/warga/adopsi-saya`. Browser acceptance harus membuka halaman ini dan menampilkan satu kesepakatan menunggu agar kolom serta aksi Terima dapat diperiksa.
 - Header menampilkan ikon perisai dan label kecil **Dokumen Legalitas & Komitmen** di atas judul.
 - Frame 24 juga menampilkan aksi Tolak, tetapi acceptance HAP-38 yang tercatat hanya mencakup penerimaan kesepakatan milik warga. Aksi dan transisi penolakan tidak disediakan sampai PM memperbarui acceptance Jira.
+
+### M12 - Laporan masalah pohon
+
+- HJK-034/HJK-035 pada branch `arif` menyediakan daftar dan form di panel `/warga` serta `/petugas`, dan antrean tindak lanjut di `/app`. Halaman memakai shell dan komponen Filament bersama; detail form mengikuti pola Filament karena tidak ada frame form terpisah.
+- Warga hanya dapat melaporkan pohon dengan alokasi dan kesepakatan adopsi berstatus aktif. Petugas hanya dapat melaporkan pohon yang ditugaskan ke akunnya.
+- Foto wajib diunggah dalam format JPG, PNG, atau WebP dengan ukuran maksimal 5 MB. File disimpan privat dan unduhannya dibatasi ke pelapor.
+- Tingkat penanganan yang tersedia adalah Rendah, Normal, Tinggi, dan Mendesak. HJK-036 mengizinkan petugas yang ditugaskan mencatat penyelesaian laporan berstatus `in_progress`; catatan wajib dan laporan berubah menjadi `resolved`.
+- HJK-035 mengizinkan manager menolak laporan `submitted` dengan alasan wajib, atau memilih satu petugas lapangan aktif dan mengubah status menjadi `in_progress`. HJK-036 menambahkan transisi akhir ke `resolved`; catatan dan perubahan status tercatat di `activity_logs`, lalu status serta catatan tampil pada daftar pelapor.
+- Frame M12 sudah dipetakan, tetapi perbandingan visual halaman implementasi terhadap frame belum dicatat. Jangan mengklaim kesesuaian 1:1 sebelum pemeriksaan visual dilakukan.
 
 Render yang dipakai pada presentasi tersedia di `docs/assets/mockups/`, dengan label data contoh. Diagram proposal ada di `docs/diagrams/`. Kolom/aksi dalam mockup adalah sasaran desain, bukan bukti migration atau workflow sudah tersedia. Misalnya prioritas M13 memerlukan migration HAP-44.
 
