@@ -5,6 +5,9 @@ namespace Tests\Browser;
 use App\Models\GrowthObservation;
 use App\Models\Tree;
 use App\Models\User;
+use Facebook\WebDriver\Exception\ElementClickInterceptedException;
+use Facebook\WebDriver\Exception\ElementNotInteractableException;
+use Facebook\WebDriver\Exception\StaleElementReferenceException;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
@@ -44,16 +47,39 @@ class GrowthObservationCreationTest extends DuskTestCase
                 )
                 ->type('input[role="combobox"]', $tree->code)
                 ->waitUntil(
-                    'document.querySelector('.json_encode($treeOption, JSON_THROW_ON_ERROR).') !== null',
+                    '(document.querySelector('.json_encode($treeOption, JSON_THROW_ON_ERROR).')?.getBoundingClientRect().height ?? 0) > 0',
                     10
-                )
-                ->click($treeOption)
-                ->type('input[wire\\:model="data.height_cm"]', '215.5')
+                );
+
+            $browser->waitUsing(10, 0.25, function () use ($browser, $treeOption): bool {
+                try {
+                    $browser->click($treeOption);
+
+                    return true;
+                } catch (ElementNotInteractableException|ElementClickInterceptedException|StaleElementReferenceException) {
+                    return false;
+                }
+            });
+
+            $browser->type('input[wire\\:model="data.height_cm"]', '215.5')
                 ->type('input[wire\\:model="data.diameter_cm"]', '14.8')
                 ->click('button[id="form.condition"]')
-                ->waitFor($conditionOption, 10)
-                ->click($conditionOption)
-                ->press('Simpan pengamatan')
+                ->waitUntil(
+                    '(document.querySelector('.json_encode($conditionOption, JSON_THROW_ON_ERROR).')?.getBoundingClientRect().height ?? 0) > 0',
+                    10
+                );
+
+            $browser->waitUsing(10, 0.25, function () use ($browser, $conditionOption): bool {
+                try {
+                    $browser->click($conditionOption);
+
+                    return true;
+                } catch (ElementNotInteractableException|ElementClickInterceptedException|StaleElementReferenceException) {
+                    return false;
+                }
+            });
+
+            $browser->press('Simpan pengamatan')
                 ->waitForLocation('/petugas/growth-observations', 15)
                 ->waitForText($tree->code, 15)
                 ->assertSee('215,50 cm')
