@@ -94,9 +94,24 @@ class CareRecordPhotoTest extends DuskTestCase
                     ->waitFor($dateDaySelector, 10)
                     ->click($dateDaySelector);
 
-                // Unggah file PNG lewat FileUpload / FilePond dan tunggu sampai proses unggah selesai penuh
+                // Unggah file PNG lewat FileUpload / FilePond dan tunggu sampai state Livewire data.photo terisi
                 $browser->attach('input[type="file"]', $tempPhotoPath)
-                    ->waitFor('[data-filepond-item-state="processing-complete"]', 15);
+                    ->waitUntil(
+                        <<<'JS'
+                        (() => {
+                            const root = document.querySelector('main [wire\\:id]');
+                            if (!root || typeof Livewire === 'undefined') return false;
+                            const comp = Livewire.find(root.getAttribute('wire:id'));
+                            const photo = comp?.get('data.photo');
+                            if (!photo) return false;
+                            if (typeof photo === 'string') return photo.length > 0;
+                            if (Array.isArray(photo)) return photo.length > 0;
+                            return Object.keys(photo).length > 0;
+                        })()
+                        JS,
+                        20
+                    )
+                    ->pause(300);
 
                 $browser->type('textarea[id="form.action"]', $actionText)
                     ->waitFor('main button[type="submit"]', 10)
