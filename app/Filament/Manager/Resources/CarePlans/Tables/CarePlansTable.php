@@ -210,6 +210,12 @@ class CarePlansTable
                     ->outlined()
                     ->color('gray')
                     ->size('xs')
+                    ->using(function (CarePlan $record, array $data): CarePlan {
+                        $actor = auth()->user();
+                        abort_unless($actor instanceof User, 403);
+
+                        return app(CorrectCarePlan::class)->handle($actor, $record, $data);
+                    })
                     ->visible(fn (CarePlan $record): bool => $record->status === 'draft'),
 
                 // 5. ActionGroup "..." (Menu Aksi Lainnya): Mengelompokkan aksi sekunder agar antarmuka ringkas & minimalis
