@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Actions\Programs\ActivateProgram;
 use App\Actions\Programs\ArchiveProgram;
+use App\Actions\Programs\CompleteProgram;
 use App\Enums\UserRole;
 use App\Filament\Manager\Resources\Programs\Pages\ListPrograms;
 use App\Models\Program;
@@ -158,6 +159,110 @@ class ProgramStatusWorkflowTest extends TestCase
             $program->activityLogs()->latest('id')->firstOrFail()->metadata
         );
         $this->assertFalse($manager->can('delete', $program->fresh()));
+    }
+
+    public function test_manager_can_complete_an_active_program_on_its_end_date_and_audit_once(): void
+    {
+        $this->travelTo(today()->setTime(12, 30));
+        $manager = $this->manager();
+        $program = $this->program($manager, [
+            'starts_on' => today()->subDay()->toDateString(),
+            'ends_on' => today()->toDateString(),
+            'status' => 'active',
+        ]);
+
+        $this->openManagerPanelAs($manager);
+
+        Livewire::test(ListPrograms::class)
+            ->assertTableActionVisible('complete', $program)
+            ->assertTableActionHidden('archive', $program)
+            ->callTableAction('complete', $program, data: [
+                'reason' => '  Pelaksanaan program sudah selesai.  ',
+            ])
+            ->assertHasNoTableActionErrors()
+            ->assertNotified('Program berhasil diselesaikan.');
+
+        $this->assertSame('completed', $program->fresh()->status);
+        $log = $program->activityLogs()->sole();
+
+        $this->assertSame($manager->getKey(), $log->actor_id);
+        $this->assertSame('program.completed', $log->action);
+        $this->assertSame('active', $log->from_status);
+        $this->assertSame('completed', $log->to_status);
+        $this->assertSame(['reason' => 'Pelaksanaan program sudah selesai.'], $log->metadata);
+        $this->assertTrue($log->created_at->equalTo(now()));
+
+        try {
+            app(CompleteProgram::class)->handle($manager, $program, 'Permintaan kedua dari tampilan lama.');
+            $this->fail('Program yang sudah selesai seharusnya menolak permintaan kedua.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('status', $exception->errors());
+        }
+
+        $this->assertDatabaseCount('activity_logs', 1);
+    }
+
+    public function test_completion_rejects_incomplete_future_and_invalid_periods(): void
+    {
+        $this->freezeTime();
+        $manager = $this->manager();
+        $this->openManagerPanelAs($manager);
+
+        foreach ([null, today()->addDay()->toDateString(), today()->subDays(2)->toDateString()] as $endDate) {
+            $program = $this->program($manager, [
+                'starts_on' => today()->subDay()->toDateString(),
+                'ends_on' => $endDate,
+                'status' => 'active',
+            ]);
+
+            Livewire::test(ListPrograms::class)->assertTableActionHidden('complete', $program);
+
+            try {
+                app(CompleteProgram::class)->handle($manager, $program, 'Periode tidak sah.');
+                $this->fail('Program dengan periode ini seharusnya belum dapat diselesaikan.');
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('ends_on', $exception->errors());
+            }
+
+            $this->assertSame('active', $program->fresh()->status);
+        }
+
+        $this->assertDatabaseCount('activity_logs', 0);
+    }
+
+    public function test_completion_requires_an_active_manager_and_valid_reason(): void
+    {
+        $this->freezeTime();
+        $manager = $this->manager();
+        $program = $this->program($manager, [
+            'starts_on' => today()->subDays(3)->toDateString(),
+            'ends_on' => today()->subDay()->toDateString(),
+            'status' => 'active',
+        ]);
+
+        foreach ([
+            User::factory()->create(['role' => UserRole::Manager, 'is_active' => false]),
+            User::factory()->create(['role' => UserRole::FieldStaff, 'is_active' => true]),
+        ] as $unauthorizedUser) {
+            try {
+                app(CompleteProgram::class)->handle($unauthorizedUser, $program, 'Tidak berwenang.');
+                $this->fail('Pengguna tanpa hak penyelesaian seharusnya ditolak.');
+            } catch (AuthorizationException) {
+                $this->assertSame('active', $program->fresh()->status);
+            }
+        }
+
+        foreach (['   ', str_repeat('a', 1001)] as $reason) {
+            try {
+                app(CompleteProgram::class)->handle($manager, $program, $reason);
+                $this->fail('Alasan penyelesaian tidak sah seharusnya ditolak.');
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('reason', $exception->errors());
+            }
+        }
+
+        $this->assertSame('active', $program->fresh()->status);
+        $this->assertDatabaseCount('activity_logs', 0);
     }
 
     public function test_a_program_that_is_not_completed_cannot_be_archived(): void

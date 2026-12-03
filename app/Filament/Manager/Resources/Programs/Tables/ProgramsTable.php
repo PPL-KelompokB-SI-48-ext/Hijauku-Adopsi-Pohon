@@ -4,6 +4,8 @@ namespace App\Filament\Manager\Resources\Programs\Tables;
 
 use App\Actions\Programs\ActivateProgram;
 use App\Actions\Programs\ArchiveProgram;
+use App\Actions\Programs\CompleteProgram;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\Program;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -46,7 +48,7 @@ class ProgramsTable
                         default => ucfirst(str_replace('_', ' ', $state)),
                     })
                     ->color(fn (string $state): string => match ($state) {
-                        'draft' => 'gray',
+                        'draft' => 'warning',
                         'active' => 'success',
                         'completed' => 'info',
                         'archived' => 'gray',
@@ -66,10 +68,13 @@ class ProgramsTable
                     ->native(false),
             ], layout: FiltersLayout::AboveContent)
             ->deferFilters(false)
+            ->searchPlaceholder('Cari nama program...')
+            ->headerActions([ResetTableControls::make()])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 Action::make('activate')
                     ->label('Aktifkan')
+                    ->icon(Heroicon::OutlinedCheckCircle)
                     ->button()
                     ->color('success')
                     ->requiresConfirmation()
@@ -95,8 +100,36 @@ class ProgramsTable
                             $data['reason'],
                         );
                     }),
+                Action::make('complete')
+                    ->label('Selesaikan')
+                    ->icon(Heroicon::OutlinedCheckCircle)
+                    ->button()
+                    ->color('info')
+                    ->authorize('complete')
+                    ->requiresConfirmation()
+                    ->modalHeading('Selesaikan Program')
+                    ->modalDescription('Program dapat diarsipkan setelah penyelesaian dicatat.')
+                    ->modalSubmitActionLabel('Ya, Selesaikan')
+                    ->successNotificationTitle('Program berhasil diselesaikan.')
+                    ->schema([
+                        Textarea::make('reason')
+                            ->label('Alasan penyelesaian')
+                            ->helperText('Alasan tersimpan di riwayat perubahan program.')
+                            ->required()
+                            ->maxLength(1000),
+                    ])
+                    ->visible(fn (Program $record): bool => $record->canBeCompleted())
+                    ->action(function (Action $action, Program $record, array $data): void {
+                        $actor = auth()->user();
+                        abort_unless($actor instanceof User, 403);
+
+                        app(CompleteProgram::class)->handle($actor, $record, $data['reason']);
+
+                        $action->success();
+                    }),
                 Action::make('archive')
                     ->label('Arsipkan')
+                    ->icon(Heroicon::OutlinedArchiveBox)
                     ->button()
                     ->outlined()
                     ->color('gray')
@@ -124,6 +157,8 @@ class ProgramsTable
                         );
                     }),
             ])
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->emptyStateHeading('Belum ada program')
             ->emptyStateDescription('Tambahkan program penghijauan untuk mulai mencatat tujuan dan periodenya.')
             ->emptyStateIcon('heroicon-o-rectangle-stack')

@@ -74,6 +74,12 @@ Petak dan kegiatan memiliki foreign key ke lokasi dengan `RESTRICT ON DELETE`. A
 
 ## Aturan yang harus ditegakkan oleh aplikasi
 
+### Penutupan petak M03
+
+- Pengelola dapat menutup petak terbuka melalui aksi **Tutup Petak** dengan alasan wajib. Status `open` menjadi `closed`. Aplikasi mencatat aktor, alasan, waktu, dan perubahan status pada `activity_logs` dengan aksi `plot.closed`.
+- Petak tetap tampil di daftar pengelola. Pohon dan kelompok penanaman yang sudah terkait tetap tersimpan. Form pohon dan kelompok penanaman baru hanya menawarkan petak terbuka. Koreksi kelompok lama boleh mempertahankan petak asal yang sudah tutup.
+- Penutupan dan penyimpanan penanaman baru mengunci baris petak dalam transaksi agar penulisan baru memeriksa status terkini.
+
 ### Periode kesepakatan M11
 
 Warga hanya dapat menerima kesepakatan pada rentang tanggal `starts_on` sampai `ends_on`, termasuk kedua tanggal batas. Kesepakatan menunggu atau aktif yang sudah melewati `ends_on` diselesaikan otomatis sebagai `completed`. Reservasi dilepas hanya bila alokasi yang terhubung masih berstatus sesuai; setiap transisi dicatat pada `activity_logs`.

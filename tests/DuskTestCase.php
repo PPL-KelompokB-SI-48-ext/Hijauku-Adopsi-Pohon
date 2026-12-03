@@ -26,6 +26,16 @@ abstract class DuskTestCase extends BaseTestCase
         DB::setDefaultConnection('sqlite');
     }
 
+    protected function tearDown(): void
+    {
+        // Dusk otherwise reuses the primary browser within a test class.
+        // A pending Livewire response can restore a previous role session.
+        try {
+            static::closeAll();
+        } finally {
+            parent::tearDown();
+        }
+    }
     #[BeforeClass]
     public static function prepare(): void
     {
