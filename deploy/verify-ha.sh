@@ -42,7 +42,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 docker network create --internal "$HA_NETWORK" >/dev/null
-docker network create "$HA_BACKEND" >/dev/null
+docker network create --subnet "${HA_TEST_BACKEND_SUBNET:-172.31.254.0/28}" "$HA_BACKEND" >/dev/null
 docker volume create "$HA_VOLUME" >/dev/null
 pw=$(openssl rand -hex 20)
 docker run --pull never -d --name "$db" --network "$HA_NETWORK" --cpus .5 --memory 512m \

@@ -28,3 +28,7 @@ Cron tetap menjalankan release.sh setiap dua menit dan schedule.sh setiap menit 
 ## PC development
 
 Set `DB_CONNECTION=pgsql`, `DATABASE_URL` Prisma dan SSL require di .env privat; jangan simpan rahasia di Git. Jalankan `scripts/serve-prisma.ps1`. Jangan menjalankan migrate:fresh atau test pada Prisma bersama. Database lokal dan server berbagi data, tetapi file upload Windows bukan volume server. Lakukan migrasi melalui controller rilis.
+
+### Kompatibilitas jaringan Docker
+
+Jaringan backend baru menggunakan subnet eksplisit 172.30.254.0/28 agar IP statis slot didukung pada Docker 28 dan 29. Jika bentrok dengan jaringan yang sudah ada, tetapkan HA_BACKEND_SUBNET ke subnet IPv4 privat /28 yang belum digunakan sebelum bootstrap. Jaringan backend yang sudah berjalan tidak diubah. Pengujian terisolasi menggunakan subnet terpisah 172.31.254.0/28 (dapat diganti melalui HA_TEST_BACKEND_SUBNET).

@@ -23,7 +23,7 @@ if [ -n "$bundle" ]; then
     cp -p release.sh schedule.sh "$backup_dir/"
 fi
 if ! docker network inspect "$HA_BACKEND" >/dev/null 2>&1; then
-    docker network create "$HA_BACKEND" >/dev/null
+    docker network create --subnet "${HA_BACKEND_SUBNET:-172.30.254.0/28}" "$HA_BACKEND" >/dev/null
 fi
 docker update --cpus .5 --memory 512m --memory-swap 512m "$legacy" >/dev/null
 ok=false
