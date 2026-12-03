@@ -3,8 +3,8 @@
 namespace App\Filament\Manager\Resources\Plots\Tables;
 
 use App\Actions\Plots\ClosePlot;
-use App\Filament\Manager\Resources\Plots\Pages\ListPlots;
 use App\Filament\Manager\Resources\Plots\Schemas\PlotForm;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\Plot;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -76,13 +76,7 @@ class PlotsTable
             ], layout: FiltersLayout::AboveContent)
             ->deferFilters(false)
             ->searchPlaceholder('Cari kode petak...')
-            ->headerActions([
-                Action::make('reset')
-                    ->label('Atur Ulang')
-                    ->icon(Heroicon::OutlinedArrowPath)
-                    ->color('gray')
-                    ->action(fn (ListPlots $livewire) => $livewire->removeTableFilters()),
-            ])
+            ->headerActions([ResetTableControls::make()])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 ViewAction::make()
