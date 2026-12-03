@@ -1,3 +1,6 @@
+<a href="{{ route('home') }}" class="hijauku-mobile-brand" aria-label="Beranda Hijauku">
+    <img src="{{ asset('images/hijauku-logo.png') }}" alt="Hijauku - Adopsi Pohon">
+</a>
 <div class="hijauku-topbar-context" aria-label="Lokasi halaman">
     @if ($roleLabel === 'Pengelola')
         <span class="hijauku-topbar-context__home" aria-hidden="true">

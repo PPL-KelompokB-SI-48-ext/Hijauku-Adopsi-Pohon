@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Shared\Widgets\RoleNavigationWidget;
 use App\Http\Middleware\RedirectToSharedLogin;
 use App\Providers\Filament\Concerns\ConfiguresHijaukuPanel;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -32,7 +33,7 @@ class CitizenPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Citizen/Pages'), for: 'App\\Filament\\Citizen\\Pages')
             ->pages([Dashboard::class])
             ->discoverWidgets(in: app_path('Filament/Citizen/Widgets'), for: 'App\\Filament\\Citizen\\Widgets')
-            ->widgets([AccountWidget::class])
+            ->widgets([AccountWidget::class, RoleNavigationWidget::class])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
