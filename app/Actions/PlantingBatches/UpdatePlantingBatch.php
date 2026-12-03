@@ -3,6 +3,7 @@
 namespace App\Actions\PlantingBatches;
 
 use App\Models\PlantingBatch;
+use App\Models\Plot;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -83,6 +84,14 @@ class UpdatePlantingBatch
                         'plot_id' => 'Petak tidak dapat diubah karena kelompok sudah memiliki pohon terdaftar.',
                     ]);
                 }
+
+                $targetPlot = Plot::query()->lockForUpdate()->findOrFail($validated['plot_id']);
+
+                if ($targetPlot->status !== 'open') {
+                    throw ValidationException::withMessages([
+                        'plot_id' => 'Pilih petak yang masih terbuka untuk memindahkan kelompok penanaman.',
+                    ]);
+                }
             }
 
             $oldAttributes = [
@@ -122,4 +131,3 @@ class UpdatePlantingBatch
         });
     }
 }
-

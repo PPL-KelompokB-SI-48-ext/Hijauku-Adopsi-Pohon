@@ -47,6 +47,8 @@ class PanelShellTest extends DuskTestCase
         $browser->driver->manage()->deleteAllCookies();
 
         $browser->visit('/login')
+            ->waitFor('input[type="email"]', 15)
+            ->assertPathIs('/login')
             ->type('input[type="email"]', $email)
             ->type('input[type="password"]', (string) env('DEMO_PASSWORD', 'demo-hijauku'))
             ->click('form button[type="submit"]')
