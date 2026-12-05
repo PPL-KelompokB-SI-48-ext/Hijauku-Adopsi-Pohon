@@ -6,6 +6,7 @@ use App\Filament\Manager\Resources\Plots\PlotResource;
 use App\Filament\Manager\Widgets\PlotsOverviewWidget;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Support\Icons\Heroicon;
 
 class ListPlots extends ListRecords
 {
@@ -14,7 +15,7 @@ class ListPlots extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('Tambah Petak'),
+            CreateAction::make()->icon(Heroicon::OutlinedPlus)->label('Tambah Petak'),
         ];
     }
 

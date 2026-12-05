@@ -1,0 +1,37 @@
+name: hijauku
+
+services:
+  app:
+    image: ${HIJAUKU_IMAGE_REF:?Set the immutable release image}
+    container_name: hijauku-web
+    env_file: runtime.env
+    restart: unless-stopped
+    cpus: 1.0
+    mem_limit: 1g
+    ports:
+      - "127.0.0.1:8074:80"
+    volumes:
+      - private-files:/var/www/html/storage/app/private
+    networks:
+      edge:
+        aliases:
+          - hijauku-web
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/login') === false ? 1 : 0);"]
+      interval: 15s
+      timeout: 8s
+      retries: 4
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  edge:
+    external: true
+    name: genfity-edge
+
+volumes:
+  private-files:

@@ -1,20 +1,72 @@
 @import 'tailwindcss';
+@import '../../vendor/filament/filament/dist/fonts/inter/index.css';
+@import './hijauku-tokens.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
-:root {
-    color-scheme: light;
-    --hijauku-primary: #15803d;
-    --hijauku-primary-dark: #14532d;
-    --hijauku-background: #f8fafc;
-    --hijauku-surface: #ffffff;
-    --hijauku-text: #131b2e;
-    --hijauku-muted: #64748b;
-    --hijauku-border: #e2e8f0;
+.hijauku-public {
+    background: var(--hijauku-background);
+    color: var(--hijauku-text);
+}
+
+.hijauku-brand-logo {
+    display: block;
+    width: auto;
+    height: 40px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.hijauku-public-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 44px;
+    border-radius: var(--hijauku-radius-control);
+    border: 1px solid transparent;
+    padding: .625rem 1.125rem;
+    background: var(--hijauku-primary);
+    color: white;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.hijauku-public-button:hover {
+    background: var(--hijauku-primary-dark);
+}
+
+.hijauku-public-button-secondary {
+    border-color: var(--hijauku-border);
+    background: white;
+    color: var(--hijauku-primary-dark);
+}
+
+.hijauku-public-button-secondary:hover {
+    background: #f0fdf4;
+}
+
+.hijauku-public-card {
+    border: 1px solid var(--hijauku-border);
+    border-radius: var(--hijauku-radius-card);
+    background: white;
+}
+
+.hijauku-public :is(a, button, input, summary):focus-visible {
+    outline: 2px solid var(--hijauku-primary);
+    outline-offset: 3px;
+}
+
+.hijauku-mobile-nav summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.hijauku-mobile-nav summary::-webkit-details-marker {
+    display: none;
 }

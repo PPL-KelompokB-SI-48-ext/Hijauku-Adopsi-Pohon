@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Shared\Widgets\RoleNavigationWidget;
 use App\Http\Middleware\RedirectToSharedLogin;
 use App\Providers\Filament\Concerns\ConfiguresHijaukuPanel;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -33,7 +34,7 @@ class FieldStaffPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/FieldStaff/Pages'), for: 'App\\Filament\\FieldStaff\\Pages')
             ->pages([Dashboard::class])
             ->discoverWidgets(in: app_path('Filament/FieldStaff/Widgets'), for: 'App\\Filament\\FieldStaff\\Widgets')
-            ->widgets([AccountWidget::class])
+            ->widgets([AccountWidget::class, RoleNavigationWidget::class])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

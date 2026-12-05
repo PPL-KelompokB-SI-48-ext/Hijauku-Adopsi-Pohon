@@ -50,6 +50,22 @@ class PlotCreationTest extends TestCase
             ->assertCanSeeTableRecords([$plot]);
     }
 
+    public function test_plot_capacity_can_reach_the_allowed_limit(): void
+    {
+        $site = Site::factory()->create();
+
+        $plot = app(CreatePlot::class)->handle($this->manager(), [
+            'site_id' => $site->getKey(),
+            'code' => 'A-MAX',
+            'capacity' => 65535,
+        ]);
+
+        $this->assertDatabaseHas('plots', [
+            'id' => $plot->getKey(),
+            'capacity' => 65535,
+        ]);
+    }
+
     public function test_plot_code_must_be_unique_within_its_site_but_can_repeat_at_another_site(): void
     {
         $manager = $this->manager();

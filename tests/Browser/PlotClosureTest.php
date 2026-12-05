@@ -17,9 +17,10 @@ class PlotClosureTest extends DuskTestCase
         $tree = Tree::factory()->create(['plot_id' => $plot->id]);
         $reason = 'Petak ditutup untuk pemulihan tanah.';
 
-        $this->browse(function (Browser $browser) use ($plot, $openPlot, $reason): void {
-            $browser->driver->manage()->deleteAllCookies();
-            $browser->visit('/login')
+        $this->browse(function (Browser $manager, Browser $staff) use ($plot, $openPlot, $reason): void {
+            $manager->visit('/login')
+                ->waitFor('input[type="email"]', 15)
+                ->assertPathIs('/login')
                 ->type('input[type="email"]', 'pengelola@hijauku.test')
                 ->type('input[type="password"]', (string) env('DEMO_PASSWORD', 'demo-hijauku'))
                 ->click('form button[type="submit"]')
@@ -35,15 +36,16 @@ class PlotClosureTest extends DuskTestCase
                 ->waitForText('Ditutup', 15)
                 ->assertDontSee('Tutup Petak');
 
-            $browser->driver->manage()->deleteAllCookies();
-            $browser->visit('/login')
+            $staff->visit('/login')
+                ->waitFor('input[type="email"]', 15)
+                ->assertPathIs('/login')
                 ->type('input[type="email"]', 'petugas@hijauku.test')
                 ->type('input[type="password"]', (string) env('DEMO_PASSWORD', 'demo-hijauku'))
                 ->click('form button[type="submit"]')
                 ->waitForLocation('/petugas');
 
             foreach (['/petugas/trees/create', '/petugas/planting-batches/create'] as $path) {
-                $browser->visit($path)
+                $staff->visit($path)
                     ->waitFor('button[id="form.plot_id"]', 15)
                     ->click('button[id="form.plot_id"]')
                     ->waitForText($openPlot->code, 15)

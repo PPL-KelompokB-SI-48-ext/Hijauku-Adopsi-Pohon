@@ -5,6 +5,7 @@ namespace App\Filament\Manager\Resources\Sites\Tables;
 use App\Actions\Sites\DeleteUnusedSite;
 use App\Actions\Sites\UpdateSite;
 use App\Filament\Manager\Resources\Sites\Schemas\SiteForm;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\Site;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -58,6 +59,7 @@ class SitesTable
             ], layout: FiltersLayout::AboveContent)
             ->deferFilters(false)
             ->searchPlaceholder('Cari lokasi...')
+            ->headerActions([ResetTableControls::make()])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 ViewAction::make()
