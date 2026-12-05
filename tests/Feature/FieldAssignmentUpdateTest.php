@@ -18,8 +18,14 @@ use App\Notifications\FieldAssignmentUpdatedNotification;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\ChannelManager;
+use Illuminate\Notifications\Channels\DatabaseChannel;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+use RuntimeException;
 use Tests\TestCase;
 
 class FieldAssignmentUpdateTest extends TestCase
@@ -218,6 +224,107 @@ class FieldAssignmentUpdateTest extends TestCase
             'due_at' => now()->addDays(4)->toDateTimeString(),
             'reason' => 'Pindah ke pohon lokasi lain.',
         ]);
+    }
+
+    public function test_update_rolls_back_assignment_and_audit_when_notification_storage_fails_and_can_be_retried(): void
+    {
+        $manager = $this->manager();
+        $staffA = $this->fieldStaff('Petugas Lama');
+        $staffB = $this->fieldStaff('Petugas Baru');
+        $site = $this->site($manager);
+        $activity = $this->activity($site);
+        $tree = $this->tree($site);
+
+        $assignment = $this->assignment($activity, $tree, $staffA, FieldAssignment::STATUS_CONFIRMED);
+        $originalDueAt = $assignment->due_at->format('Y-m-d H:i:s');
+        $newDueAt = now()->addDays(5)->format('Y-m-d H:i:s');
+
+        $payload = [
+            'activity_id' => $activity->getKey(),
+            'tree_id' => $tree->getKey(),
+            'assignee_id' => $staffB->getKey(),
+            'due_at' => $newDueAt,
+            'reason' => 'Petugas lama dialihkan karena jadwal bentrok.',
+        ];
+
+        $this->mock(DatabaseChannel::class, function ($mock): void {
+            $mock->shouldReceive('send')
+                ->once()
+                ->andThrow(new RuntimeException('Gagal menyimpan notifikasi database.'));
+        });
+
+        try {
+            app(UpdateFieldAssignment::class)->handle($manager, $assignment, $payload);
+            $this->fail('Expected RuntimeException when notification storage fails.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('Gagal menyimpan notifikasi database.', $exception->getMessage());
+        }
+
+        $assignment->refresh();
+        $this->assertSame($staffA->getKey(), $assignment->assignee_id);
+        $this->assertSame(FieldAssignment::STATUS_CONFIRMED, $assignment->status);
+        $this->assertSame($originalDueAt, $assignment->due_at->format('Y-m-d H:i:s'));
+        $this->assertSame(0, ActivityLog::query()
+            ->where('subject_type', FieldAssignment::class)
+            ->where('subject_id', $assignment->getKey())
+            ->where('action', 'field_assignment.updated')
+            ->count());
+        $this->assertCount(0, $staffA->notifications()->get());
+
+        // Percobaan ulang dengan nilai yang sama harus berhasil penuh setelah notifikasi pulih
+        $this->app->forgetInstance(DatabaseChannel::class);
+        app(ChannelManager::class)->forgetDrivers();
+
+        $retried = app(UpdateFieldAssignment::class)->handle($manager, $assignment, $payload);
+
+        $this->assertSame($staffB->getKey(), $retried->assignee_id);
+        $this->assertSame(FieldAssignment::STATUS_ASSIGNED, $retried->status);
+        $this->assertSame($newDueAt, $retried->due_at->format('Y-m-d H:i:s'));
+        $this->assertSame(1, ActivityLog::query()
+            ->where('subject_type', FieldAssignment::class)
+            ->where('subject_id', $assignment->getKey())
+            ->where('action', 'field_assignment.updated')
+            ->count());
+        $this->assertCount(1, $staffA->notifications()->get());
+    }
+
+    public function test_notifications_migration_and_rollback_preserve_preexisting_table_and_data(): void
+    {
+        $migration = require base_path('database/migrations/2026_12_02_120000_create_notifications_table.php');
+        $staff = $this->fieldStaff('Petugas Notifikasi');
+        $existingId = (string) Str::uuid();
+
+        DB::table('notifications')->insert([
+            'id' => $existingId,
+            'type' => FieldAssignmentUpdatedNotification::class,
+            'notifiable_type' => User::class,
+            'notifiable_id' => $staff->getKey(),
+            'data' => json_encode(['message' => 'Notifikasi sebelum migration'], JSON_THROW_ON_ERROR),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // Saat tabel sudah ada, up() maupun down() tidak boleh menghapus tabel atau datanya
+        $migration->up();
+        $this->assertTrue(Schema::hasTable('notifications'));
+        $this->assertDatabaseHas('notifications', ['id' => $existingId]);
+
+        $migration->down();
+        $this->assertTrue(Schema::hasTable('notifications'));
+        $this->assertDatabaseHas('notifications', ['id' => $existingId]);
+
+        // Saat tabel kosong dan dibuat oleh migration ini, down() dapat menghapusnya dengan aman
+        Schema::dropIfExists('notifications');
+        $this->assertFalse(Schema::hasTable('notifications'));
+
+        $migration->up();
+        $this->assertTrue(Schema::hasTable('notifications'));
+
+        $migration->down();
+        $this->assertFalse(Schema::hasTable('notifications'));
+
+        // Pulihkan tabel untuk kebersihan transaksi RefreshDatabase
+        $migration->up();
     }
 
     private function openManagerPanelAs(User $manager): void

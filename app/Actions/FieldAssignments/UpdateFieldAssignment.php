@@ -79,9 +79,7 @@ class UpdateFieldAssignment
             ]);
         }
 
-        $notificationPayload = null;
-
-        $updatedAssignment = DB::transaction(function () use (
+        return DB::transaction(function () use (
             $actor,
             $assignment,
             $data,
@@ -89,7 +87,6 @@ class UpdateFieldAssignment
             $activity,
             $tree,
             $newAssignee,
-            &$notificationPayload,
         ): FieldAssignment {
             $lockedAssignment = FieldAssignment::query()
                 ->with(['activity', 'tree', 'assignee'])
@@ -169,31 +166,22 @@ class UpdateFieldAssignment
                 ],
             ]);
 
+            $updatedAssignment = $lockedAssignment->refresh()->load(['activity', 'tree', 'assignee']);
+
             if ($oldAssignee !== null) {
-                $notificationPayload = [
-                    'recipient' => $oldAssignee,
-                    'from_status' => $fromStatus,
-                    'to_status' => $toStatus,
-                    'reassigned' => $reassigned,
-                ];
+                $oldAssignee->notify(
+                    new FieldAssignmentUpdatedNotification(
+                        assignment: $updatedAssignment,
+                        actor: $actor,
+                        reason: $data['reason'],
+                        fromStatus: $fromStatus,
+                        toStatus: $toStatus,
+                        reassigned: $reassigned,
+                    ),
+                );
             }
 
-            return $lockedAssignment->refresh()->load(['activity', 'tree', 'assignee']);
+            return $updatedAssignment;
         });
-
-        if ($notificationPayload !== null) {
-            $notificationPayload['recipient']->notify(
-                new FieldAssignmentUpdatedNotification(
-                    assignment: $updatedAssignment,
-                    actor: $actor,
-                    reason: $data['reason'],
-                    fromStatus: $notificationPayload['from_status'],
-                    toStatus: $notificationPayload['to_status'],
-                    reassigned: $notificationPayload['reassigned'],
-                ),
-            );
-        }
-
-        return $updatedAssignment;
     }
 }
