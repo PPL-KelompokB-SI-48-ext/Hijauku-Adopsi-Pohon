@@ -72,7 +72,7 @@ class MyAdoptionsTest extends DuskTestCase
                     ->resize(1920, 1080)
                     ->visit('/warga/adopsi-saya')
                     ->waitFor('[data-testid="m10-summary"]')
-                    ->waitForText('Total Permohonan', 10)
+                    ->waitForText('Total Permohonan', 10, true)
                     ->assertSee('6 permohonan')
                     ->assertSee('Disetujui & Aktif')
                     ->assertSee('1 adopsi')
