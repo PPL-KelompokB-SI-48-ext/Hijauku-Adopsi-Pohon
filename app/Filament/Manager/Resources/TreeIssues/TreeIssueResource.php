@@ -38,7 +38,7 @@ class TreeIssueResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->with(['reporter', 'tree', 'assignee']);
+            ->with(['reporter', 'tree.species', 'tree.plot', 'assignee']);
     }
 
     public static function getPages(): array

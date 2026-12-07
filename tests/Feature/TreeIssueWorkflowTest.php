@@ -415,6 +415,7 @@ class TreeIssueWorkflowTest extends TestCase
         Livewire::test(CitizenListTreeIssues::class)
             ->assertCanSeeTableRecords([$resolvedIssue])
             ->assertCanNotSeeTableRecords([$otherIssue])
+            ->assertTableActionVisible('view', $resolvedIssue)
             ->assertSee('Selesai')
             ->assertSee('Sampah di sekitar pohon sudah dibersihkan.');
     }
@@ -432,6 +433,7 @@ class TreeIssueWorkflowTest extends TestCase
         Livewire::test(FieldStaffListTreeIssues::class)
             ->assertCanSeeTableRecords([$assignedIssue, $ownReportedIssue])
             ->assertCanNotSeeTableRecords([$otherIssue])
+            ->assertTableActionVisible('view', $assignedIssue)
             ->assertTableActionVisible('resolve', $assignedIssue)
             ->assertTableActionHidden('resolve', $ownReportedIssue);
     }
@@ -446,16 +448,25 @@ class TreeIssueWorkflowTest extends TestCase
         $handledIssue = $this->issue($this->fieldStaff(), 'in_progress');
         $rejectedIssue = $this->issue($this->citizen(), 'rejected');
         $resolvedIssue = $this->issue($this->citizen(), 'resolved');
+        $submittedIssue->forceFill(['severity' => 'urgent'])->save();
+        $handledIssue->forceFill(['severity' => 'low'])->save();
         $resolvedIssue->forceFill(['resolution' => 'Pohon sudah ditangani.'])->save();
 
         Livewire::test(ListTreeIssues::class)
             ->assertCanSeeTableRecords([$submittedIssue, $handledIssue, $rejectedIssue, $resolvedIssue])
+            ->assertTableActionVisible('view', $submittedIssue)
+            ->assertTableActionVisible('view', $resolvedIssue)
             ->assertTableActionVisible('handle', $submittedIssue)
             ->assertTableActionVisible('reject', $submittedIssue)
             ->assertTableActionHidden('handle', $handledIssue)
             ->assertTableActionHidden('reject', $rejectedIssue)
             ->assertTableActionHidden('handle', $resolvedIssue)
             ->assertTableActionHidden('reject', $resolvedIssue);
+
+        Livewire::test(ListTreeIssues::class)
+            ->filterTable('severity', 'urgent')
+            ->assertCanSeeTableRecords([$submittedIssue])
+            ->assertCanNotSeeTableRecords([$handledIssue, $rejectedIssue, $resolvedIssue]);
 
         $this->assertFalse($manager->can('update', $resolvedIssue));
     }
@@ -472,6 +483,34 @@ class TreeIssueWorkflowTest extends TestCase
             ->get(route('tree-issues.evidence', $issue))
             ->assertOk()
             ->assertHeader('content-disposition');
+    }
+
+    public function test_assigned_field_staff_can_download_evidence_for_an_assigned_report(): void
+    {
+        Storage::fake('private');
+
+        $fieldStaff = $this->fieldStaff();
+        $issue = $this->issue($this->citizen(), 'in_progress', $fieldStaff->getKey());
+        Storage::disk('private')->put($issue->evidence_path, 'private evidence');
+
+        $this->actingAs($fieldStaff)
+            ->get(route('tree-issues.evidence', $issue))
+            ->assertOk()
+            ->assertHeader('content-disposition');
+    }
+
+    public function test_other_field_staff_cannot_download_assigned_report_evidence(): void
+    {
+        Storage::fake('private');
+
+        $assignee = $this->fieldStaff();
+        $otherFieldStaff = $this->fieldStaff();
+        $issue = $this->issue($this->citizen(), 'in_progress', $assignee->getKey());
+        Storage::disk('private')->put($issue->evidence_path, 'private evidence');
+
+        $this->actingAs($otherFieldStaff)
+            ->get(route('tree-issues.evidence', $issue))
+            ->assertNotFound();
     }
 
     public function test_reporter_can_view_their_issue_but_another_reporter_cannot(): void

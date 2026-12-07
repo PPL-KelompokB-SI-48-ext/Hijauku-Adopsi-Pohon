@@ -17,13 +17,9 @@ class TreeIssueEvidenceController extends Controller
 
         abort_unless($actor instanceof User, 403);
 
-        $query = TreeIssue::query();
-
-        if (! $actor->isManager()) {
-            $query->reportedBy($actor);
-        }
-
-        $issue = $query->findOrFail($treeIssue);
+        $issue = TreeIssue::query()
+            ->accessibleTo($actor)
+            ->findOrFail($treeIssue);
 
         Gate::forUser($actor)->authorize('downloadEvidence', $issue);
 

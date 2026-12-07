@@ -5,12 +5,15 @@ namespace App\Filament\Manager\Resources\TreeIssues\Tables;
 use App\Actions\TreeIssues\HandleTreeIssue;
 use App\Actions\TreeIssues\RejectTreeIssue;
 use App\Enums\UserRole;
+use App\Filament\Shared\Actions\ResetTableControls;
+use App\Filament\Shared\Tables\TreeIssueTable;
 use App\Models\TreeIssue;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
@@ -21,7 +24,9 @@ class TreeIssuesTable
         return $table
             ->columns([
                 TextColumn::make('tree.code')
-                    ->label('Kode Pohon')
+                    ->label('Pohon')
+                    ->description(fn (TreeIssue $record): string => ($record->tree?->species?->name ?? '-')
+                        .' - Petak '.($record->tree?->plot?->code ?? '-'))
                     ->searchable()
                     ->sortable(),
 
@@ -31,9 +36,8 @@ class TreeIssuesTable
                     ->sortable(),
 
                 TextColumn::make('description')
-                    ->label('Masalah')
-                    ->limit(70)
-                    ->wrap(),
+                    ->label('Masalah (Ringkas)')
+                    ->limit(70),
 
                 TextColumn::make('severity')
                     ->label('Tingkat Penanganan')
@@ -56,28 +60,13 @@ class TreeIssuesTable
                         'rejected' => 'danger',
                         'resolved' => 'success',
                         default => 'gray',
-                    }),
-
-                TextColumn::make('assignee.name')
-                    ->label('Petugas Tindak Lanjut')
-                    ->placeholder('-')
-                    ->searchable()
-                    ->sortable(),
-
-                TextColumn::make('resolution')
-                    ->label('Catatan tindak lanjut')
-                    ->placeholder('-')
-                    ->limit(60)
-                    ->wrap(),
-
-                TextColumn::make('created_at')
-                    ->label('Dilaporkan')
-                    ->dateTime('d/m/Y H:i')
-                    ->sortable(),
+                    })
+                    ->description(fn (TreeIssue $record): ?string => $record->assignee?->name),
             ])
             ->filters([
                 SelectFilter::make('status')
                     ->label('Status')
+                    ->placeholder('Semua Status')
                     ->options([
                         'submitted' => 'Dilaporkan',
                         'in_progress' => 'Ditangani',
@@ -85,9 +74,21 @@ class TreeIssuesTable
                         'resolved' => 'Selesai',
                     ])
                     ->native(false),
-            ])
-            ->recordActionsColumnLabel('Tindak Lanjut')
+                SelectFilter::make('severity')
+                    ->label('Tingkat Penanganan')
+                    ->placeholder('Semua Tingkat')
+                    ->options(TreeIssue::SEVERITY_OPTIONS)
+                    ->native(false),
+            ], layout: FiltersLayout::AboveContent)
+            ->filtersFormColumns(2)
+            ->filtersFormWidth('2xl')
+            ->deferFilters(false)
+            ->searchPlaceholder('Cari pohon/pelapor...')
+            ->headerActions([ResetTableControls::make()->label('Reset')])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
+                TreeIssueTable::viewAction(),
+
                 Action::make('handle')
                     ->label('Tugaskan dan Tangani')
                     ->button()

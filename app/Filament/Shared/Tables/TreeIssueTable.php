@@ -6,12 +6,40 @@ use App\Actions\TreeIssues\ResolveTreeIssue;
 use App\Models\TreeIssue;
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class TreeIssueTable
 {
+    public static function viewAction(): ViewAction
+    {
+        return ViewAction::make('view')
+            ->label('Lihat')
+            ->icon(Heroicon::OutlinedEye)
+            ->authorize('view')
+            ->modalHeading('Detail Laporan Masalah Pohon')
+            ->modalWidth('3xl')
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Tutup')
+            ->form([
+                Textarea::make('description')
+                    ->label('Uraian Masalah')
+                    ->rows(6)
+                    ->disabled()
+                    ->columnSpanFull(),
+
+                Textarea::make('resolution')
+                    ->label('Catatan Tindak Lanjut / Alasan')
+                    ->placeholder('Belum ada catatan tindak lanjut.')
+                    ->rows(6)
+                    ->disabled()
+                    ->columnSpanFull(),
+            ]);
+    }
+
     public static function configure(Table $table): Table
     {
         return $table
@@ -65,6 +93,8 @@ class TreeIssueTable
                     ->dateTime('d/m/Y H:i'),
             ])
             ->recordActions([
+                self::viewAction(),
+
                 Action::make('resolve')
                     ->label('Catat Penyelesaian')
                     ->color('success')

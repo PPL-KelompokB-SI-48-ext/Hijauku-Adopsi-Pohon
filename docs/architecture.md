@@ -47,7 +47,7 @@ Panel gate bukan pengganti Policy. Model baru harus memiliki Policy sebelum Reso
 - Kehadiran M08 direncanakan untuk pengelola pada HAP-29. `ActivityRegistrationPolicy::viewAny()` pada scaffold masih membatasi daftar ke warga; implementasi HAP-29 harus menyesuaikan izin/query yang diperlukan dan menguji manager serta batas record. Panel manager saja tidak mengizinkan daftar secara otomatis.
 - Permohonan adopsi: warga dapat membuat dan melihat miliknya; aksi review hanya pengelola dan pelaku tidak boleh meninjau permohonannya sendiri.
 - Kesepakatan: warga hanya melihat miliknya; aksi accept hanya pemilik kesepakatan berstatus awaiting_acceptance.
-- Laporan masalah: warga/petugas dapat membuat serta membaca laporannya sendiri.
+- Laporan masalah: warga dan petugas dapat membuat serta membaca laporannya sendiri; petugas yang ditugaskan juga dapat mengakses laporan penanganannya.
 - Rencana perawatan: petugas hanya dapat membaca rencana dari assignment miliknya.
 - Realisasi dan pengamatan: petugas dapat membuat dan membaca kirimannya sendiri; verifikasi hanya pengelola yang bukan pengirim.
 

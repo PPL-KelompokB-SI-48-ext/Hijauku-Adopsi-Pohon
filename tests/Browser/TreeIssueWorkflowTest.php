@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\Tree;
 use App\Models\TreeIssue;
 use App\Models\User;
+use Facebook\WebDriver\Chrome\ChromeDevToolsDriver;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
@@ -35,7 +36,7 @@ class TreeIssueWorkflowTest extends DuskTestCase
                     ->visit('/petugas/laporan-pohon')
                     ->assertSee($issue->description)
                     ->assertSeeIn($row, 'Ditangani')
-                    ->with($row, function (Browser $report) use ($resolution): void {
+                    ->with($row, function (Browser $report): void {
                         $report->press('Catat Penyelesaian');
                     })
                     ->waitForText('Catatan Penyelesaian')
@@ -112,8 +113,7 @@ class TreeIssueWorkflowTest extends DuskTestCase
                     ->type('textarea', 'Bukti tidak sesuai dengan pohon.')
                     ->press('Tolak Laporan')
                     ->waitUntilMissingText('Alasan Penolakan', 15)
-                    ->assertSeeIn($rejectRow, 'Ditolak')
-                    ->assertSeeIn($rejectRow, 'Bukti tidak sesuai dengan pohon.');
+                    ->assertSeeIn($rejectRow, 'Ditolak');
             });
 
             $this->assertSame('in_progress', $handledIssue->fresh()->status);
@@ -143,6 +143,86 @@ class TreeIssueWorkflowTest extends DuskTestCase
             $rejectedIssue->delete();
             $assignee->delete();
         }
+    }
+
+    public function test_manager_can_view_full_issue_details_on_mobile(): void
+    {
+        $reporter = User::query()->where('email', 'warga@hijauku.test')->firstOrFail();
+        $tree = Tree::query()->where('code', 'POHON-DEMO-001')->firstOrFail();
+        $description = str_pad(
+            str_repeat('Uraian masalah lengkap untuk pengujian detail laporan M12. ', 16),
+            1000,
+            ' x'
+        );
+        $resolution = str_pad(
+            str_repeat('Catatan tindak lanjut lengkap untuk laporan pohon. ', 15),
+            1000,
+            ' y'
+        );
+        $issue = TreeIssue::query()->create([
+            'tree_id' => $tree->getKey(),
+            'reporter_id' => $reporter->getKey(),
+            'description' => $description,
+            'severity' => 'normal',
+            'evidence_path' => 'tree-issues/evidence/hjk-042-browser.jpg',
+            'status' => 'resolved',
+            'resolution' => $resolution,
+        ]);
+
+        try {
+            $this->browse(function (Browser $browser) use ($description, $issue, $resolution): void {
+                $row = 'tr[wire\\:key$=".table.records.'.$issue->getKey().'"]';
+
+                $browser->resize(1920, 1080)
+                    ->visit('/login')
+                    ->type('input[type="email"]', 'pengelola@hijauku.test')
+                    ->type('input[type="password"]', (string) env('DEMO_PASSWORD', 'demo-hijauku'))
+                    ->click('form button[type="submit"]')
+                    ->waitForLocation('/app')
+                    ->visit('/app/laporan-pohon')
+                    ->assertSee('Uraian masalah lengkap untuk pengujian detail laporan M12.')
+                    ->assertSee('Semua Status')
+                    ->assertSee('Semua Tingkat');
+
+                $this->setViewport($browser, 1920, 1080, false);
+
+                $browser->assertScript('window.innerWidth === 1920')
+                    ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
+                    ->assertSee('Reset')
+                    ->screenshot('m12-tree-issues-list-desktop');
+
+                $this->setViewport($browser, 390, 844, true);
+
+                $browser->visit('/app/laporan-pohon')
+                    ->waitForText('Laporan Masalah Pohon')
+                    ->pause(500)
+                    ->assertScript('window.innerWidth === 390')
+                    ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
+                    ->screenshot('m12-tree-issues-list-mobile');
+
+                $browser->with($row, function (Browser $report): void {
+                    $report->press('Lihat');
+                })
+                    ->waitForText('Detail Laporan Masalah Pohon')
+                    ->assertScript('Array.from(document.querySelectorAll("textarea")).some((field) => field.value === '.json_encode($description).')')
+                    ->assertScript('Array.from(document.querySelectorAll("textarea")).some((field) => field.value === '.json_encode($resolution).')')
+                    ->assertScript('window.innerWidth === 390')
+                    ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
+                    ->screenshot('m12-tree-issues-detail-mobile');
+            });
+        } finally {
+            $issue->delete();
+        }
+    }
+
+    private function setViewport(Browser $browser, int $width, int $height, bool $mobile): void
+    {
+        (new ChromeDevToolsDriver($browser->driver))->execute('Emulation.setDeviceMetricsOverride', [
+            'width' => $width,
+            'height' => $height,
+            'deviceScaleFactor' => 1,
+            'mobile' => $mobile,
+        ]);
     }
 
     private function issue(
