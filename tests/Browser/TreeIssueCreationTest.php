@@ -23,7 +23,7 @@ class TreeIssueCreationTest extends DuskTestCase
         rename($temporaryPath, $evidencePath);
         file_put_contents(
             $evidencePath,
-            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=', true)
+            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==', true)
         );
 
         try {
