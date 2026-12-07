@@ -39,15 +39,18 @@ class AdoptionRequestsTable
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'draft' => 'Draf',
                         'submitted' => 'Menunggu Keputusan',
                         'approved' => 'Disetujui',
                         'rejected' => 'Ditolak',
-                        default => ucfirst($state),
+                        'withdrawn' => 'Ditarik',
+                        default => str($state)->headline()->toString(),
                     })
                     ->color(fn (string $state): string => match ($state) {
+                        'draft' => 'gray',
                         'submitted' => 'warning',
                         'approved' => 'success',
-                        'rejected' => 'danger',
+                        'rejected', 'withdrawn' => 'danger',
                         default => 'gray',
                     }),
 
@@ -131,6 +134,8 @@ class AdoptionRequestsTable
             ])
             ->emptyStateHeading('Belum ada permohonan adopsi')
             ->emptyStateDescription('Permohonan adopsi dari warga akan muncul di halaman ini.')
+            ->paginated([10, 20, 50])
+            ->defaultPaginationPageOption(20)
             ->defaultSort('created_at', 'desc');
     }
 }

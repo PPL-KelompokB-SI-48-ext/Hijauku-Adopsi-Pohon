@@ -40,7 +40,8 @@ class AcceptAdoptionAgreementTest extends DuskTestCase
         ): void {
             $browser->loginAs($citizen)
                 ->visit('/warga/adopsi-saya')
-                ->waitForText('Dokumen Legalitas & Komitmen', 15)
+                ->click('.m11-tab-list button:nth-child(2)')
+                ->waitForText('Kesepakatan & Komitmen', 15)
                 ->assertSee('Kesepakatan Adopsi Saya')
                 ->assertSee('POHON')
                 ->assertSee('NO. KESEPAKATAN')
@@ -106,6 +107,8 @@ class AcceptAdoptionAgreementTest extends DuskTestCase
         ): void {
             $browser->loginAs($citizen)
                 ->visit('/warga/adopsi-saya')
+                ->click('.m11-tab-list button:nth-child(2)')
+                ->waitForText('Kesepakatan & Komitmen', 15)
                 ->waitFor($rowSelector, 15)
                 ->with($rowSelector, function (Browser $row) use ($treeCode): void {
                     $row->assertSee($treeCode)

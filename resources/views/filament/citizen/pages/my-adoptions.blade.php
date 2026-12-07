@@ -1,25 +1,6 @@
 <x-filament-panels::page>
     @php
-        $citizenId = auth()->id();
-
-        $requestCount = \App\Models\AdoptionRequest::query()
-            ->where('requester_id', $citizenId)
-            ->count();
-
-        $agreementQuery = \App\Models\AdoptionAgreement::query()
-            ->where('adopter_id', $citizenId);
-
-        $agreementCount = (clone $agreementQuery)->count();
-
-        $pendingAgreementCount = (clone $agreementQuery)
-            ->where('status', 'awaiting_acceptance')
-            ->count();
-
         $citizen = auth()->user();
-
-        $accountLabel = filled($citizen?->email_verified_at)
-            ? 'Akun Terverifikasi: '.$citizen->name
-            : 'Akun: '.$citizen->name;
     @endphp
 
     <style>
@@ -40,31 +21,10 @@
         gap: 10px;
     }
 
-    .m11-summary-card {
-        display: flex;
-        min-width: 150px;
-        min-height: 48px;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 14px;
-        border: 1px solid #e5e7eb;
-        border-radius: 10px;
-        background: white;
-        box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
-    }
-
-    .m11-summary-card p {
-        margin: 0;
-        font-size: 12px;
-        line-height: 1.4;
-    }
-
-    .m11-summary-card strong {
-        display: block;
-        color: #1f2937;
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.4;
+    .m10-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
     }
 
     .m11-tabs {
@@ -152,10 +112,9 @@
     }
 
     .m11-table-card {
-        overflow: hidden;
-        border: 1px solid #e5e7eb;
-        border-radius: 12px;
-        background: white;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
     }
 
     .m11-account {
@@ -163,7 +122,7 @@
         justify-content: flex-end;
         align-items: center;
         gap: 7px;
-        padding: 10px 16px 0;
+        padding: 0 12px;
         color: #64748b;
         font-size: 12px;
         line-height: 1.5;
@@ -171,7 +130,7 @@
 
     .m11-table-content {
         min-width: 0;
-        padding: 8px 12px 12px;
+        padding: 0;
     }
 
     .m11-table-content .fi-ta-header-toolbar {
@@ -267,9 +226,7 @@
         line-height: 1.5;
     }
 
-    .dark .m11-summary-card,
     .dark .m11-tabs,
-    .dark .m11-table-card,
     .dark .m11-information-card {
         border-color: #374151;
         background: #111827;
@@ -290,10 +247,6 @@
             justify-content: flex-start;
             flex-wrap: wrap;
         }
-
-        .m11-summary-card {
-            flex: 1 1 180px;
-        }
     }
 
     @media (max-width: 767px) {
@@ -308,9 +261,8 @@
             gap: 8px;
         }
 
-        .m11-summary-card {
-            width: 100%;
-            min-width: 0;
+        .m10-summary {
+            grid-template-columns: 1fr;
         }
 
         .m11-tabs {
@@ -343,12 +295,12 @@
 
         .m11-account {
             justify-content: flex-start;
-            padding: 10px 12px 0;
+            padding: 0 8px;
             font-size: 11px;
         }
 
         .m11-table-content {
-            padding: 6px 8px 10px;
+            padding: 0;
         }
 
         .m11-table-content .fi-ta-header-toolbar {
@@ -379,24 +331,56 @@
 
     <div class="m11-page">
 
-        {{-- Dua ringkasan kecil di kanan header --}}
-        <div class="m11-summary">
-            <div class="m11-summary-card">
-                <span class="h-2 w-2 shrink-0 rounded-full bg-orange-600"></span>
-                <div>
-                    <p class="text-gray-500">Perlu Keputusan</p>
-                    <strong>{{ $pendingAgreementCount }} Berkas Tertunda</strong>
-                </div>
-            </div>
+        @if ($this->activeTab === 'requests')
+            <div class="m10-summary" data-testid="m10-summary">
+                <x-hijauku.adoption-summary-card
+                    label="Total Permohonan"
+                    :value="$requestCount.' permohonan'"
+                    description="Semua permohonan adopsi yang tercatat."
+                    tone="blue"
+                >
+                    <x-heroicon-o-clipboard-document-check aria-hidden="true" class="h-5 w-5" />
+                </x-hijauku.adoption-summary-card>
 
-            <div class="m11-summary-card">
-                <span class="h-2 w-2 shrink-0 rounded-full bg-sky-600"></span>
-                <div>
-                    <p class="text-gray-500">Total Kesepakatan</p>
-                    <strong>{{ $agreementCount }} Rekaman Sah</strong>
-                </div>
+                <x-hijauku.adoption-summary-card
+                    label="Disetujui & Aktif"
+                    :value="$activeAgreementCount.' adopsi'"
+                    description="Kesepakatan yang sudah diterima dan aktif."
+                    tone="green"
+                >
+                    <x-heroicon-o-check-circle aria-hidden="true" class="h-5 w-5" />
+                </x-hijauku.adoption-summary-card>
+
+                <x-hijauku.adoption-summary-card
+                    label="Dalam Proses"
+                    :value="$submittedRequestCount.' pengajuan'"
+                    description="Menunggu keputusan pengelola."
+                    tone="amber"
+                >
+                    <x-heroicon-o-clock aria-hidden="true" class="h-5 w-5" />
+                </x-hijauku.adoption-summary-card>
             </div>
-        </div>
+        @else
+            <div class="m11-summary" data-testid="m11-summary">
+                <x-hijauku.adoption-summary-card
+                    compact
+                    label="Perlu Keputusan"
+                    :value="$pendingAgreementCount.' berkas tertunda'"
+                    tone="amber"
+                >
+                    <span class="h-2 w-2 rounded-full bg-orange-600"></span>
+                </x-hijauku.adoption-summary-card>
+
+                <x-hijauku.adoption-summary-card
+                    compact
+                    label="Total Kesepakatan"
+                    :value="$agreementCount.' kesepakatan'"
+                    tone="blue"
+                >
+                    <span class="h-2 w-2 rounded-full bg-sky-600"></span>
+                </x-hijauku.adoption-summary-card>
+            </div>
+        @endif
 
         {{-- Tab horizontal --}}
         <div class="m11-tabs">
@@ -428,10 +412,12 @@
                 </button>
             </div>
 
-            <div class="m11-verification">
-                <x-heroicon-o-shield-check class="h-3.5 w-3.5 text-green-600" />
-                <span>Verifikasi Otoritas Dinas Lingkungan & Pengelola Hijauku</span>
-            </div>
+            @if ($this->activeTab === 'agreements')
+                <div class="m11-verification">
+                    <x-heroicon-o-information-circle aria-hidden="true" class="h-3.5 w-3.5 text-green-600" />
+                    <span>Status kesepakatan mengikuti data yang tercatat di Hijauku.</span>
+                </div>
+            @endif
         </div>
 
         @if ($this->acceptanceError)
@@ -457,45 +443,45 @@
             </div>
         </div>
 
-        {{-- Tiga kartu informasi, hanya satu kali --}}
-        <div class="m11-information">
+        @if ($this->activeTab === 'agreements')
+            <div class="m11-information" data-testid="m11-information">
 
-            <div class="m11-information-card">
-                <span class="m11-information-icon bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-400">
-                    <x-heroicon-o-hand-raised class="h-4 w-4" />
-                </span>
-                <div>
-                    <h3>Bukan Kepemilikan Fisik</h3>
-                    <p>
-                        Adopsi merupakan komitmen kepedulian lingkungan dan gotong royong warga, bukan kepemilikan aset tanah atau pohon.
-                    </p>
+                <div class="m11-information-card">
+                    <span class="m11-information-icon bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-400">
+                        <x-heroicon-o-hand-raised class="h-4 w-4" />
+                    </span>
+                    <div>
+                        <h3>Bukan Kepemilikan Fisik</h3>
+                        <p>
+                            Adopsi merupakan komitmen kepedulian lingkungan dan gotong royong warga, bukan kepemilikan aset tanah atau pohon.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="m11-information-card">
+                    <span class="m11-information-icon bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-400">
+                        <x-heroicon-o-map-pin class="h-4 w-4" />
+                    </span>
+                    <div>
+                        <h3>Pemantauan & Kunjungan</h3>
+                        <p>
+                            Untuk kunjungan ke lokasi, ikuti prosedur yang ditetapkan pengelola program.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="m11-information-card">
+                    <span class="m11-information-icon bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-400">
+                        <x-heroicon-o-clipboard-document-check class="h-4 w-4" />
+                    </span>
+                    <div>
+                        <h3>Tanggung Jawab Bersama</h3>
+                        <p>
+                            Pengadopsi dan pengelola dapat meninjau komitmen perawatan yang tercantum pada kesepakatan.
+                        </p>
+                    </div>
                 </div>
             </div>
-
-            <div class="m11-information-card">
-                <span class="m11-information-icon bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-400">
-                    <x-heroicon-o-map-pin class="h-4 w-4" />
-                </span>
-                <div>
-                    <h3>Pemantauan & Kunjungan</h3>
-                    <p>
-                        Warga berhak meninjau pohon adopsi di lokasi dan mencatat laporan kondisi melalui modul Pengamatan & Masalah.
-                    </p>
-                </div>
-            </div>
-
-            <div class="m11-information-card">
-                <span class="m11-information-icon bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-400">
-                    <x-heroicon-o-clipboard-document-check class="h-4 w-4" />
-                </span>
-                <div>
-                    <h3>Tanggung Jawab Bersama</h3>
-                    <p>
-                        Petugas lapangan Hijauku mendampingi jadwal pemupukan dan penyiraman berkala sepanjang masa kesepakatan.
-                    </p>
-                </div>
-            </div>
-
-        </div>
+        @endif
     </div>
 </x-filament-panels::page>

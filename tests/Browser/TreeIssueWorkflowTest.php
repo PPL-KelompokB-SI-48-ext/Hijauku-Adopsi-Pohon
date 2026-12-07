@@ -159,6 +159,25 @@ class TreeIssueWorkflowTest extends DuskTestCase
             1000,
             ' y'
         );
+        $fieldStaff = User::factory()->create([
+            'name' => 'Petugas UAT M12',
+            'role' => UserRole::FieldStaff,
+            'is_active' => true,
+        ]);
+        $submittedIssue = $this->issue($reporter, $tree, 'Laporan M12 dengan status dilaporkan.');
+        $inProgressIssue = $this->issue(
+            $reporter,
+            $tree,
+            'Laporan M12 dengan status ditangani.',
+            'in_progress'
+        );
+        $inProgressIssue->forceFill(['assignee_id' => $fieldStaff->getKey()])->save();
+        $rejectedIssue = $this->issue(
+            $reporter,
+            $tree,
+            'Laporan M12 dengan status ditolak.',
+            'rejected'
+        );
         $issue = TreeIssue::query()->create([
             'tree_id' => $tree->getKey(),
             'reporter_id' => $reporter->getKey(),
@@ -168,9 +187,15 @@ class TreeIssueWorkflowTest extends DuskTestCase
             'status' => 'resolved',
             'resolution' => $resolution,
         ]);
+        $issues = [$submittedIssue, $inProgressIssue, $rejectedIssue, $issue];
 
         try {
-            $this->browse(function (Browser $browser) use ($description, $issue, $resolution): void {
+            $this->browse(function (Browser $browser) use (
+                $description,
+                $issues,
+                $issue,
+                $resolution
+            ): void {
                 $row = 'tr[wire\\:key$=".table.records.'.$issue->getKey().'"]';
 
                 $browser->resize(1920, 1080)
@@ -181,6 +206,13 @@ class TreeIssueWorkflowTest extends DuskTestCase
                     ->waitForLocation('/app')
                     ->visit('/app/laporan-pohon')
                     ->assertSee('Uraian masalah lengkap untuk pengujian detail laporan M12.')
+                    ->assertSee($issues[0]->description)
+                    ->assertSee($issues[1]->description)
+                    ->assertSee($issues[2]->description)
+                    ->assertSeeIn('tr[wire\\:key$=".table.records.'.$issues[0]->getKey().'"]', 'Dilaporkan')
+                    ->assertSeeIn('tr[wire\\:key$=".table.records.'.$issues[1]->getKey().'"]', 'Ditangani')
+                    ->assertSeeIn('tr[wire\\:key$=".table.records.'.$issues[2]->getKey().'"]', 'Ditolak')
+                    ->assertSeeIn($row, 'Selesai')
                     ->assertSee('Semua Status')
                     ->assertSee('Semua Tingkat');
 
@@ -195,6 +227,10 @@ class TreeIssueWorkflowTest extends DuskTestCase
 
                 $browser->visit('/app/laporan-pohon')
                     ->waitForText('Laporan Masalah Pohon')
+                    ->assertSeeIn('tr[wire\\:key$=".table.records.'.$issues[0]->getKey().'"]', 'Dilaporkan')
+                    ->assertSeeIn('tr[wire\\:key$=".table.records.'.$issues[1]->getKey().'"]', 'Ditangani')
+                    ->assertSeeIn('tr[wire\\:key$=".table.records.'.$issues[2]->getKey().'"]', 'Ditolak')
+                    ->assertSeeIn($row, 'Selesai')
                     ->pause(500)
                     ->assertScript('window.innerWidth === 390')
                     ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
@@ -211,7 +247,12 @@ class TreeIssueWorkflowTest extends DuskTestCase
                     ->screenshot('m12-tree-issues-detail-mobile');
             });
         } finally {
-            $issue->delete();
+            foreach ($issues as $record) {
+                $record->activityLogs()->delete();
+                $record->delete();
+            }
+
+            $fieldStaff->delete();
         }
     }
 

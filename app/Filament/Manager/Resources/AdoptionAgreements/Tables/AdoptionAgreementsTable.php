@@ -42,7 +42,7 @@ class AdoptionAgreementsTable
                     ->label('Status Kesepakatan')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'awaiting_acceptance' => 'Menunggu Warga',
+                        'awaiting_acceptance' => 'Menunggu Persetujuan Warga',
                         'active' => 'Aktif',
                         'completed' => 'Selesai',
                         'terminated' => 'Dihentikan',
@@ -61,7 +61,7 @@ class AdoptionAgreementsTable
                     ->label('Status Kesepakatan')
                     ->placeholder('Semua Status')
                     ->options([
-                        'awaiting_acceptance' => 'Menunggu Warga',
+                        'awaiting_acceptance' => 'Menunggu Persetujuan Warga',
                         'active' => 'Aktif',
                         'completed' => 'Selesai',
                         'terminated' => 'Dihentikan',
@@ -104,6 +104,8 @@ class AdoptionAgreementsTable
                 'Buat kesepakatan dari permohonan adopsi yang telah disetujui.'
             )
             ->emptyStateIcon('heroicon-o-document-text')
+            ->paginated([10, 20, 50])
+            ->defaultPaginationPageOption(20)
             ->defaultSort('created_at', 'desc');
     }
 }
