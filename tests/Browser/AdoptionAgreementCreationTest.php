@@ -93,7 +93,7 @@ class AdoptionAgreementCreationTest extends DuskTestCase
                 ->waitForText($treeCode)
                 ->assertSee($citizen->name)
                 ->assertSee($startsOn->format('d/m/Y').' - '.$endsOn->format('d/m/Y'))
-                ->assertSee('Menunggu Warga');
+                ->assertSee('Menunggu Persetujuan Warga');
         });
 
         $agreement = AdoptionAgreement::query()
