@@ -69,9 +69,9 @@ class TreeIssueCreationTest extends DuskTestCase
                     ->waitForLocation('/warga')
                     ->visit('/warga/laporan-pohon/create')
                     ->waitFor('select[id="form.tree_id"]')
-                    ->waitUntil("document.querySelector('input[type=file]') !== null", 10);
+                    ->waitUntil("document.querySelector('[id=\"form.evidence\"] input.filepond--browser') !== null", 10);
 
-                $browser->attach('input[type="file"]', $evidencePath);
+                $browser->attach('[id="form.evidence"] input.filepond--browser', $evidencePath);
 
                 $browser->waitForText('Pengunggahan selesai', 10)
                     ->select('select[id="form.tree_id"]', (string) $tree->getKey())
