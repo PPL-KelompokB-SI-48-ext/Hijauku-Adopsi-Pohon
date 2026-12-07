@@ -57,6 +57,26 @@ class ActivityCreationTest extends TestCase
         ]);
     }
 
+    public function test_activity_quota_can_reach_the_allowed_limit(): void
+    {
+        $manager = $this->manager();
+        $site = $this->site($manager);
+
+        $activity = app(CreateDraftActivity::class)->handle($manager, [
+            'site_id' => $site->getKey(),
+            'title' => 'Kegiatan Kuota Maksimal',
+            'kind' => 'planting',
+            'starts_at' => '2026-11-10 08:00:00',
+            'ends_at' => '2026-11-10 12:00:00',
+            'quota' => 65535,
+        ]);
+
+        $this->assertDatabaseHas('activities', [
+            'id' => $activity->getKey(),
+            'quota' => 65535,
+        ]);
+    }
+
     public function test_activity_form_requires_title_site_kind_and_period(): void
     {
         $this->openManagerPanelAs($this->manager());

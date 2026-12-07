@@ -41,6 +41,7 @@ use App\Policies\TreeIssuePolicy;
 use App\Policies\TreePolicy;
 use App\Policies\TreeSpeciesPolicy;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse as LogoutResponseContract;
+use Filament\Tables\Table;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -63,6 +64,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Table::configureUsing(fn (Table $table): Table => $table
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50]));
+
         RateLimiter::for('shared-login', function (Request $request): Limit {
             $identifier = Str::lower(trim((string) $request->input('email')));
 

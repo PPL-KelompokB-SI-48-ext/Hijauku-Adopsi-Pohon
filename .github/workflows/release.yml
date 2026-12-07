@@ -1,0 +1,193 @@
+name: Publish Hijauku image
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: hijauku-release-main
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+      GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out the verified main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Resolve the release channel
+        id: release
+        shell: bash
+        run: |
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          actual="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$actual" != "$RELEASE_SHA" ]; then
+            echo 'A newer main commit is available. Skip this image.'
+            exit 0
+          fi
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Build the release image once
+        if: steps.release.outputs.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$RELEASE_SHA" \
+            --tag "$IMAGE:$RELEASE_SHA" .
+
+      - name: Smoke the image before publishing
+        if: steps.release.outputs.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          set -euo pipefail
+          app_key="base64:$(openssl rand -base64 32)"
+          db_password="$(openssl rand -hex 24)"
+          cleanup() {
+            result=$?
+            if [ "$result" -ne 0 ]; then
+              docker inspect --format '{{.State.Status}} exit={{.State.ExitCode}}' hijauku-image-smoke 2>/dev/null || true
+              docker logs --tail 120 hijauku-image-smoke 2>/dev/null || true
+              docker logs --tail 80 hijauku-smoke-db 2>/dev/null || true
+            fi
+            docker rm -fv hijauku-image-smoke hijauku-smoke-db >/dev/null 2>&1 || true
+            docker network rm hijauku-smoke >/dev/null 2>&1 || true
+            exit "$result"
+          }
+          trap cleanup EXIT
+          docker network create hijauku-smoke
+          docker run -d --name hijauku-smoke-db --network hijauku-smoke --cpus 1 --memory 512m \
+            --env POSTGRES_DB=hijauku_smoke --env POSTGRES_USER=hijauku \
+            --env "POSTGRES_PASSWORD=$db_password" postgres:17-alpine
+          db_ready=false
+          for attempt in $(seq 1 60); do
+            if docker exec hijauku-smoke-db pg_isready -h 127.0.0.1 -U hijauku -d hijauku_smoke >/dev/null 2>&1; then
+              db_ready=true
+              break
+            fi
+            test "$(docker inspect --format '{{.State.Running}}' hijauku-smoke-db)" = true
+            sleep 2
+          done
+          test "$db_ready" = true
+          docker run -d --name hijauku-image-smoke --network hijauku-smoke --cpus 1 --memory 1g \
+            --publish 127.0.0.1:8074:80 \
+            --env "APP_KEY=$app_key" --env APP_ENV=production --env APP_DEBUG=false \
+            --env APP_URL=http://127.0.0.1:8074 --env DB_CONNECTION=pgsql \
+            --env DB_HOST=hijauku-smoke-db --env DB_PORT=5432 --env DB_DATABASE=hijauku_smoke \
+            --env DB_USERNAME=hijauku --env "DB_PASSWORD=$db_password" --env DB_SSLMODE=disable \
+            --env SESSION_DRIVER=database --env SESSION_SECURE_COOKIE=false \
+            --env CACHE_STORE=database --env LOG_CHANNEL=stderr \
+            --entrypoint sh "$IMAGE:$RELEASE_SHA" -c \
+            'php artisan migrate --force --no-interaction && exec hijauku-start'
+          ready=false
+          for attempt in $(seq 1 60); do
+            if [ "$(curl --silent --max-time 3 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8074/up || true)" = 200 ]; then
+              ready=true
+              break
+            fi
+            test "$(docker inspect --format '{{.State.Running}}' hijauku-image-smoke)" = true
+            sleep 2
+          done
+          test "$ready" = true
+          test "$(curl --fail --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8074/login)" = 200
+          asset="$(docker exec hijauku-image-smoke php -r 'echo json_decode(file_get_contents("public/build/manifest.json"), true)["resources/css/app.css"]["file"] ?? "";')"
+          test -n "$asset"
+          test "$(curl --fail --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:8074/build/$asset")" = 200
+          docker exec --user www-data hijauku-image-smoke php artisan migrate:status --no-interaction
+          test "$(docker exec hijauku-smoke-db psql -U hijauku -d hijauku_smoke -Atc 'select count(*) from sessions')" -gt 0
+          docker exec hijauku-smoke-db pg_dump -U hijauku -d hijauku_smoke --schema=public --format=custom --no-owner --no-privileges > "$RUNNER_TEMP/hijauku-ha-smoke.dump"
+          echo 'Production image: PostgreSQL migration, HTTP, assets and session persistence passed.'
+
+      - name: Verify atomic migration and blue-green rollback before publish
+        if: steps.release.outputs.image != ''
+        timeout-minutes: 8
+        shell: bash
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          set -euo pipefail
+          docker pull postgres:18-alpine
+          docker pull haproxy:3.2-alpine@sha256:6e68cf7542cc9e23f052ce6bf95af9d3373685fe1f766caa58a6620188f34099
+          HA_TEST_ROOT="$RUNNER_TEMP" HA_TEST_BACKUP="$RUNNER_TEMP/hijauku-ha-smoke.dump" HA_TEST_IMAGE="$IMAGE:$RELEASE_SHA" sh deploy/verify-ha.sh
+
+      - name: Publish the verified SHA and signal the home server
+        if: steps.release.outputs.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$RELEASE_SHA"
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$RELEASE_SHA" ]; then
+            docker tag "$IMAGE:$RELEASE_SHA" "$IMAGE:main"
+            docker push "$IMAGE:main"
+            printf 'Published %s for home-server.\n' "$RELEASE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publish a verified deployment signal
+        if: steps.release.outputs.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ steps.release.outputs.image }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$RELEASE_SHA" ]; then
+            echo 'A newer main commit is available. Skip the deployment signal.'
+            exit 0
+          fi
+          tag="hijauku-deploy-$RELEASE_SHA"
+          if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
+            echo "Deployment signal already published: $tag"
+            exit 0
+          fi
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          id="$(docker image inspect --format '{{.Id}}' "$IMAGE:$RELEASE_SHA")"
+          digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE:$RELEASE_SHA" | grep -m1 -E "^$IMAGE@sha256:[a-f0-9]{64}$")"
+          assets=()
+          docker logout ghcr.io >/dev/null 2>&1 || true
+          archive_hash=''
+          if ! docker manifest inspect "$digest" >/dev/null 2>&1; then
+            # A new GHCR package can be private even in a public repository.
+            # Export exactly the already-tested public-source image, never rebuild.
+            docker save "$IMAGE:$RELEASE_SHA" | gzip -1 > "$work/hijauku-image.tar.gz"
+            archive_hash="$(sha256sum "$work/hijauku-image.tar.gz" | cut -d' ' -f1)"
+            assets+=("$work/hijauku-image.tar.gz")
+          fi
+          jq -n --arg sha "$RELEASE_SHA" --arg image "$digest" --arg id "$id" \
+            --arg archive_sha256 "$archive_hash" \
+            '{sha:$sha,image:$image,image_id:$id,archive_sha256:$archive_sha256}' > "$work/release.json"
+          assets+=("$work/release.json")
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$RELEASE_SHA" ]; then exit 0; fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --clobber
+            gh release edit "$tag" --draft=false --prerelease --latest=false
+          else
+            gh release create "$tag" "${assets[@]}" --target "$RELEASE_SHA" --prerelease --latest=false \
+              --title "Hijauku staging ${RELEASE_SHA:0:12}" --notes 'Verified main CI and image smoke test. Automated deployment signal.'
+          fi

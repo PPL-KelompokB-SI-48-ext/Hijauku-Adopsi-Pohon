@@ -47,11 +47,15 @@ class PanelShellTest extends DuskTestCase
         $browser->driver->manage()->deleteAllCookies();
 
         $browser->visit('/login')
+            ->waitFor('input[type="email"]', 15)
+            ->assertPathIs('/login')
             ->type('input[type="email"]', $email)
             ->type('input[type="password"]', (string) env('DEMO_PASSWORD', 'demo-hijauku'))
             ->click('form button[type="submit"]')
             ->waitForLocation("/{$panel}")
             ->assertPresent('.fi-sidebar .fi-logo')
+            ->assertAttribute('.fi-sidebar .fi-logo', 'src', url('/images/hijauku-logo.png'))
+            ->assertSee('Akses cepat')
             ->assertSeeIn('.hijauku-user-context__role', $role)
             ->assertScript('getComputedStyle(document.body).fontFamily.includes("Inter")')
             ->assertScript('getComputedStyle(document.body).backgroundColor === "rgb(248, 250, 252)"')

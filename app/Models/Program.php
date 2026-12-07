@@ -19,6 +19,15 @@ class Program extends Model
         return ['starts_on' => 'date', 'ends_on' => 'date'];
     }
 
+    public function canBeCompleted(): bool
+    {
+        return $this->status === 'active'
+            && $this->starts_on !== null
+            && $this->ends_on !== null
+            && $this->ends_on->gt($this->starts_on)
+            && $this->ends_on->lte(today());
+    }
+
     public function sites(): HasMany
     {
         return $this->hasMany(Site::class);
