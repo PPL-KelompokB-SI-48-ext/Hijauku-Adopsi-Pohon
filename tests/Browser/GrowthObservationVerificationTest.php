@@ -99,4 +99,131 @@ class GrowthObservationVerificationTest extends DuskTestCase
             'to_status' => 'verified',
         ]);
     }
+
+    public function test_mobile_growth_summary_heading_and_cards_fit_within_viewport_with_verified_data(): void
+    {
+        $manager = User::query()
+            ->where('email', 'pengelola@hijauku.test')
+            ->firstOrFail();
+
+        $staff = User::query()
+            ->where('email', 'petugas@hijauku.test')
+            ->firstOrFail();
+
+        $sourceTree = Tree::query()
+            ->where('code', 'POHON-DEMO-001')
+            ->firstOrFail();
+
+        $tree = Tree::query()->create([
+            'species_id' => $sourceTree->species_id,
+            'plot_id' => $sourceTree->plot_id,
+            'batch_id' => null,
+            'code' => 'DUSK-M15-MOB-'.Str::upper(Str::random(5)),
+            'planted_on' => now()->subMonths(3)->toDateString(),
+            'initial_condition' => $sourceTree->initial_condition,
+        ]);
+
+        GrowthObservation::query()->create([
+            'tree_id' => $tree->getKey(),
+            'observed_by' => $staff->getKey(),
+            'observed_on' => now()->toDateString(),
+            'height_cm' => 245.50,
+            'diameter_cm' => 16.40,
+            'condition' => GrowthObservation::CONDITION_HEALTHY,
+            'status' => 'verified',
+            'verified_by' => $manager->getKey(),
+            'verified_at' => now(),
+        ]);
+
+        $this->browse(function (Browser $browser) use ($manager, $tree): void {
+            $browser->resize(390, 844);
+            $browser->driver->manage()->deleteAllCookies();
+
+            $browser->loginAs($manager)
+                ->visit('/app/growth-observations')
+                ->waitForText('Pengamatan Pertumbuhan', 15)
+                ->waitForText('Ringkasan Perkembangan Pohon (Terverifikasi)', 15)
+                ->waitForText('Pengamatan Terverifikasi', 15)
+                ->waitForText('Rata-rata Tinggi / Diameter', 15)
+                ->waitForText('Belum Terpantau (>30 Hari)', 15)
+                ->waitForText('Grafik Kondisi Fisik Pohon (Non-SDG)', 15)
+                ->waitForText($tree->code, 15);
+
+            $metrics = $browser->script(<<<'JS'
+                const viewportWidth = window.innerWidth;
+                const checkSelectors = [
+                    '.fi-header',
+                    '.fi-header-heading',
+                    '.fi-header-subheading',
+                    '.fi-wi-stats-overview',
+                    '.fi-wi-stats-overview .fi-section',
+                    '.fi-wi-stats-overview .fi-section-header',
+                    '.fi-wi-stats-overview .fi-section-header-heading',
+                    '.fi-wi-stats-overview .fi-section-header-description',
+                    '.fi-wi-stats-overview-stat',
+                    '.fi-wi-stats-overview-stat-value',
+                    '.fi-wi-stats-overview-stat-description',
+                    '.m15-condition-card',
+                    '.m15-condition-header',
+                    '.m15-condition-footer',
+                    '.fi-ta-ctn',
+                ];
+
+                const overflows = [];
+
+                for (const selector of checkSelectors) {
+                    for (const el of document.querySelectorAll(selector)) {
+                        const rect = el.getBoundingClientRect();
+                        if (rect.width === 0 && rect.height === 0) {
+                            continue;
+                        }
+                        if (rect.left < -1 || rect.right > viewportWidth + 1) {
+                            overflows.push({
+                                selector,
+                                text: (el.innerText || '').trim().slice(0, 60),
+                                left: Math.round(rect.left),
+                                right: Math.round(rect.right),
+                                width: Math.round(rect.width),
+                                viewportWidth,
+                            });
+                        }
+                    }
+                }
+
+                const tableScrollContained = Array.from(document.querySelectorAll('.fi-ta-content'))
+                    .every((el) => {
+                        const style = getComputedStyle(el);
+                        const rect = el.getBoundingClientRect();
+
+                        return ['auto', 'scroll'].includes(style.overflowX)
+                            && rect.right <= viewportWidth + 1;
+                    });
+
+                return {
+                    viewportWidth,
+                    docScrollWidth: document.documentElement.scrollWidth,
+                    overflows,
+                    tableScrollContained,
+                };
+            JS)[0];
+
+            $this->assertLessThanOrEqual(
+                $metrics['viewportWidth'],
+                $metrics['docScrollWidth'],
+                'Dokumen melebar melebihi viewport ponsel.'
+            );
+
+            $this->assertTrue(
+                $metrics['tableScrollContained'],
+                'Gulir horizontal tabel harus dibatasi di dalam area tabel (.fi-ta-content).'
+            );
+
+            $this->assertSame(
+                [],
+                $metrics['overflows'],
+                'Elemen judul, kartu ringkasan, atau kontainer tabel melebar keluar viewport ponsel: '
+                    .json_encode($metrics['overflows'], JSON_UNESCAPED_UNICODE)
+            );
+        });
+    }
 }
