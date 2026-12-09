@@ -98,13 +98,15 @@ class SharedTableControlsTest extends TestCase
         Filament::setCurrentPanel('app');
 
         foreach ([
-            [ListCarePlans::class, 'status', 'published', $plan],
-            [ManagerListCareRecords::class, 'status', 'submitted', $record],
-            [ManagerListGrowthObservations::class, 'status', 'submitted', $observation],
-        ] as [$page, $filter, $value, $model]) {
+            [ListCarePlans::class, 'status', 'published', 'Pemangkasan cabang kering', $plan],
+            [ManagerListCareRecords::class, 'status', 'submitted', $fieldStaff->name, $record],
+            [ManagerListGrowthObservations::class, 'status', 'submitted', $fieldStaff->name, $observation],
+        ] as [$page, $filter, $value, $matchingSearch, $model]) {
             $component = Livewire::test($page)
                 ->assertCanSeeTableRecords([$model])
                 ->filterTable($filter, $value)
+                ->searchTable($matchingSearch)
+                ->assertCanSeeTableRecords([$model])
                 ->searchTable('no-match-hap83')
                 ->assertCanNotSeeTableRecords([$model])
                 ->callTableAction('reset')
@@ -121,12 +123,14 @@ class SharedTableControlsTest extends TestCase
         Filament::setCurrentPanel('petugas');
 
         foreach ([
-            [FieldStaffListCareRecords::class, 'status', 'submitted', $record],
-            [FieldStaffListGrowthObservations::class, 'status', 'submitted', $observation],
-        ] as [$page, $filter, $value, $model]) {
+            [FieldStaffListCareRecords::class, 'status', 'submitted', 'Penyiraman dan pembersihan gulma', $record],
+            [FieldStaffListGrowthObservations::class, 'status', 'submitted', $tree->code, $observation],
+        ] as [$page, $filter, $value, $matchingSearch, $model]) {
             $component = Livewire::test($page)
                 ->assertCanSeeTableRecords([$model])
                 ->filterTable($filter, $value)
+                ->searchTable($matchingSearch)
+                ->assertCanSeeTableRecords([$model])
                 ->searchTable('no-match-hap83')
                 ->assertCanNotSeeTableRecords([$model])
                 ->callTableAction('reset')

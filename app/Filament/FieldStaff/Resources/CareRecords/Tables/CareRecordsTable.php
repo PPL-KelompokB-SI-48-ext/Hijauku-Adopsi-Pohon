@@ -45,6 +45,7 @@ class CareRecordsTable
                 TextColumn::make('action')
                     ->label('Tindakan (Ringkas)')
                     ->limit(60)
+                    ->searchable()
                     ->wrap(),
 
                 TextColumn::make('plan.planned_on')

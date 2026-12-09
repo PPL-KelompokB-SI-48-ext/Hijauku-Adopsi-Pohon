@@ -64,6 +64,7 @@ class CarePlansTable
                 TextColumn::make('action')
                     ->label('Tindakan (Ringkas)')
                     ->limit(60)
+                    ->searchable()
                     ->wrap(),
 
                 TextColumn::make('assignment_info')
