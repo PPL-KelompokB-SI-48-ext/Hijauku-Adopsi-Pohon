@@ -47,6 +47,13 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Verify deployment readiness gate
+        run: |
+          sh -n deploy/release.sh
+          sh -n deploy/ha-runtime.sh
+          sh -n deploy/status.sh
+          sh deploy/verify-http-probe.sh
+
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
