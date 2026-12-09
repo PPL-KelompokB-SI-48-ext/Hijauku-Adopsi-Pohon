@@ -5,6 +5,7 @@ namespace App\Filament\Manager\Resources\CareRecords\Tables;
 use App\Actions\CareRecords\CorrectCareRecord;
 use App\Actions\CareRecords\ReturnCareRecord;
 use App\Actions\CareRecords\VerifyCareRecord;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\CareRecord;
 use App\Models\Tree;
 use App\Models\User;
@@ -87,13 +88,15 @@ class CareRecordsTable
                     ->preload(),
 
                 SelectFilter::make('status')
-                    ->label('Semua Status')
+                    ->label('Status')
+                    ->placeholder('Semua Status')
                     ->options([
                         'submitted' => 'Diajukan',
                         'verified' => 'Terverifikasi',
                         'returned' => 'Dikembalikan',
                         'draft' => 'Draf',
-                    ]),
+                    ])
+                    ->native(false),
             ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
@@ -337,9 +340,15 @@ class CareRecordsTable
                             ->send();
                     }),
             ])
+            ->searchPlaceholder('Cari pohon atau pelaksana...')
+            ->headerActions([
+                ResetTableControls::make(),
+            ])
             ->emptyStateHeading('Belum ada realisasi perawatan')
             ->emptyStateDescription('Bukti perawatan pohon yang dicatat oleh petugas akan muncul di sini untuk diverifikasi.')
             ->emptyStateIcon('heroicon-o-clipboard-document-check')
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->defaultSort('performed_on', 'desc');
     }
 }

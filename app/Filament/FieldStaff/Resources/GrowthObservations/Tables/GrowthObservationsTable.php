@@ -3,6 +3,7 @@
 namespace App\Filament\FieldStaff\Resources\GrowthObservations\Tables;
 
 use App\Filament\Manager\Resources\GrowthObservations\Tables\GrowthObservationsTable as ManagerGrowthObservationsTable;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\GrowthObservation;
 use App\Models\Tree;
 use Filament\Actions\ViewAction;
@@ -99,7 +100,8 @@ class GrowthObservationsTable
                 SelectFilter::make('condition')
                     ->label('Kondisi')
                     ->placeholder('Semua Kondisi')
-                    ->options(GrowthObservation::conditionOptions()),
+                    ->options(GrowthObservation::conditionOptions())
+                    ->native(false),
 
                 SelectFilter::make('status')
                     ->label('Status')
@@ -109,7 +111,8 @@ class GrowthObservationsTable
                         'verified' => 'Terverifikasi',
                         'returned' => 'Dikembalikan',
                         'draft' => 'Draf',
-                    ]),
+                    ])
+                    ->native(false),
             ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
@@ -180,10 +183,15 @@ class GrowthObservationsTable
                             ->content(fn (GrowthObservation $record): HtmlString => ManagerGrowthObservationsTable::renderAuditTrail($record)),
                     ]),
             ])
+            ->searchPlaceholder('Cari pohon...')
+            ->headerActions([
+                ResetTableControls::make(),
+            ])
             ->emptyStateHeading('Belum ada pengamatan pertumbuhan')
             ->emptyStateDescription('Catat pengukuran tinggi, diameter batang, dan kondisi fisik pohon secara berkala.')
             ->emptyStateIcon('heroicon-o-arrow-trending-up')
             ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->defaultSort('observed_on', 'desc');
     }
 }

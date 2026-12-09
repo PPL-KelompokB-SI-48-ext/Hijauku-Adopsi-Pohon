@@ -5,6 +5,7 @@ namespace App\Filament\Manager\Resources\GrowthObservations\Tables;
 use App\Actions\GrowthObservations\CorrectGrowthObservation;
 use App\Actions\GrowthObservations\ReturnGrowthObservation;
 use App\Actions\GrowthObservations\VerifyGrowthObservation;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\GrowthObservation;
 use App\Models\Tree;
 use App\Models\User;
@@ -97,12 +98,14 @@ class GrowthObservationsTable
                         'verified' => 'Terverifikasi',
                         'returned' => 'Dikembalikan',
                         'draft' => 'Draf',
-                    ]),
+                    ])
+                    ->native(false),
 
                 SelectFilter::make('condition')
                     ->label('Kondisi')
                     ->placeholder('Semua Kondisi')
-                    ->options(GrowthObservation::conditionOptions()),
+                    ->options(GrowthObservation::conditionOptions())
+                    ->native(false),
 
                 SelectFilter::make('tree_id')
                     ->label('Pohon')
@@ -319,10 +322,15 @@ class GrowthObservationsTable
                             ->send();
                     }),
             ])
+            ->searchPlaceholder('Cari pohon atau pengamat...')
+            ->headerActions([
+                ResetTableControls::make(),
+            ])
             ->emptyStateHeading('Belum ada pengamatan pertumbuhan')
             ->emptyStateDescription('Pengamatan terukur yang dicatat oleh petugas lapangan akan muncul di sini untuk diverifikasi.')
             ->emptyStateIcon('heroicon-o-arrow-trending-up')
             ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->defaultSort('observed_on', 'desc');
     }
 

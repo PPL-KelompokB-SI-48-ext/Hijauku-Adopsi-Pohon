@@ -190,8 +190,9 @@ class GrowthObservationVerificationTest extends DuskTestCase
                     }
                 }
 
-                const tableScrollContained = Array.from(document.querySelectorAll('.fi-ta-content'))
-                    .every((el) => {
+                const tableContentCtn = Array.from(document.querySelectorAll('.fi-ta-content-ctn'));
+                const tableScrollContained = tableContentCtn.length > 0
+                    && tableContentCtn.every((el) => {
                         const style = getComputedStyle(el);
                         const rect = el.getBoundingClientRect();
 
@@ -203,6 +204,7 @@ class GrowthObservationVerificationTest extends DuskTestCase
                     viewportWidth,
                     docScrollWidth: document.documentElement.scrollWidth,
                     overflows,
+                    tableContentCtnCount: tableContentCtn.length,
                     tableScrollContained,
                 };
             JS)[0];
@@ -213,9 +215,10 @@ class GrowthObservationVerificationTest extends DuskTestCase
                 'Dokumen melebar melebihi viewport ponsel.'
             );
 
+            $this->assertGreaterThan(0, $metrics['tableContentCtnCount']);
             $this->assertTrue(
                 $metrics['tableScrollContained'],
-                'Gulir horizontal tabel harus dibatasi di dalam area tabel (.fi-ta-content).'
+                'Gulir horizontal tabel harus dibatasi di dalam area tabel (.fi-ta-content-ctn).'
             );
 
             $this->assertSame(

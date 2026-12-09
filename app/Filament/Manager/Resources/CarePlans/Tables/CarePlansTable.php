@@ -5,6 +5,7 @@ namespace App\Filament\Manager\Resources\CarePlans\Tables;
 use App\Actions\CarePlans\CancelCarePlan;
 use App\Actions\CarePlans\CorrectCarePlan;
 use App\Actions\CarePlans\UpdateCarePlanPriority;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\CarePlan;
 use App\Models\Site;
 use App\Models\Tree;
@@ -133,16 +134,19 @@ class CarePlansTable
                         'normal' => 'Normal',
                         'high' => 'Tinggi',
                         'urgent' => 'Mendesak',
-                    ]),
+                    ])
+                    ->native(false),
 
                 SelectFilter::make('status')
-                    ->label('Semua Status')
+                    ->label('Status')
+                    ->placeholder('Semua Status')
                     ->options([
                         'draft' => 'Draf',
                         'published' => 'Terbit',
                         'completed' => 'Selesai',
                         'cancelled' => 'Dibatalkan',
-                    ]),
+                    ])
+                    ->native(false),
             ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
@@ -313,9 +317,15 @@ class CarePlansTable
                     ->iconButton()
                     ->tooltip('Aksi lainnya'),
             ])
+            ->searchPlaceholder('Cari pohon atau tindakan...')
+            ->headerActions([
+                ResetTableControls::make(),
+            ])
             ->emptyStateHeading('Belum ada rencana perawatan')
             ->emptyStateDescription('Susun rencana perawatan pohon berkala sebelum dieksekusi di lapangan.')
             ->emptyStateIcon('heroicon-o-calendar-days')
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->defaultSort('planned_on', 'desc');
     }
 }
