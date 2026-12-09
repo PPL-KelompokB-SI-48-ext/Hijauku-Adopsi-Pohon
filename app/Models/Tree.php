@@ -150,4 +150,30 @@ class Tree extends Model
             ->whereIn('status', ['draft', 'submitted'])
             ->exists();
     }
+
+    /**
+     * Pengamatan pertumbuhan terverifikasi paling baru untuk pohon ini.
+     */
+    public function latestVerifiedObservation(): HasOne
+    {
+        return $this->hasOne(GrowthObservation::class)
+            ->ofMany(
+                ['observed_on' => 'max', 'id' => 'max'],
+                fn (Builder $query): Builder => $query->where('status', 'verified')
+            );
+    }
+
+    /**
+     * Pohon yang lebih dari N hari (default 30 hari) belum memiliki pengamatan terverifikasi.
+     */
+    public function scopeUnmonitored(Builder $query, int $days = 30): Builder
+    {
+        $cutoffDate = now()->subDays($days)->toDateString();
+
+        return $query->whereDoesntHave('growthObservations', function (Builder $observationQuery) use ($cutoffDate): void {
+            $observationQuery
+                ->where('status', 'verified')
+                ->whereDate('observed_on', '>=', $cutoffDate);
+        });
+    }
 }

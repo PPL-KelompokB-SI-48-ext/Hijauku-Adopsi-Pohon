@@ -3,6 +3,7 @@
 namespace App\Filament\FieldStaff\Resources\CareRecords\Tables;
 
 use App\Actions\CareRecords\ResubmitCareRecord;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\CareRecord;
 use App\Models\FieldAssignment;
 use App\Models\Tree;
@@ -44,6 +45,7 @@ class CareRecordsTable
                 TextColumn::make('action')
                     ->label('Tindakan (Ringkas)')
                     ->limit(60)
+                    ->searchable()
                     ->wrap(),
 
                 TextColumn::make('plan.planned_on')
@@ -114,7 +116,8 @@ class CareRecordsTable
                         'verified' => 'Terverifikasi',
                         'returned' => 'Dikembalikan',
                         'draft' => 'Draf',
-                    ]),
+                    ])
+                    ->native(false),
             ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
@@ -299,6 +302,7 @@ class CareRecordsTable
                             ->disk('private')
                             ->directory('care-records/photos')
                             ->visibility('private')
+                            ->preventFilePathTampering()
                             ->image()
                             ->maxSize(5120)
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -326,9 +330,15 @@ class CareRecordsTable
                             ->send();
                     }),
             ])
+            ->searchPlaceholder('Cari pohon atau tindakan...')
+            ->headerActions([
+                ResetTableControls::make(),
+            ])
             ->emptyStateHeading('Belum ada realisasi perawatan')
             ->emptyStateDescription('Catat tindakan perawatan yang sudah Anda laksanakan di lapangan.')
             ->emptyStateIcon('heroicon-o-clipboard-document-check')
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->defaultSort('performed_on', 'desc');
     }
 }
