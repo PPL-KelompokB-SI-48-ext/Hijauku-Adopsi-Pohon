@@ -35,6 +35,13 @@ class Activity extends Model
         return $this->hasMany(ActivityRegistration::class);
     }
 
+    public function occupiedSeatsCount(): int
+    {
+        return $this->registrations()
+            ->whereIn('status', ActivityRegistration::OCCUPIED_STATUSES)
+            ->count();
+    }
+
     public function fieldAssignments(): HasMany
     {
         return $this->hasMany(FieldAssignment::class);

@@ -4,6 +4,7 @@ namespace App\Filament\Citizen\Resources\Activities\Tables;
 
 use App\Actions\Activities\RegisterForActivity;
 use App\Models\Activity;
+use App\Models\ActivityRegistration;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -52,16 +53,16 @@ class ActivitiesTable
                         if ($record->quota === null) {
                             return 'Tanpa batas kuota';
                         }
-                        $registered = $record->registrations()->where('status', 'registered')->count();
-                        return "{$registered} / {$record->quota} Peserta";
+                        $occupied = $record->occupiedSeatsCount();
+                        return "{$occupied} / {$record->quota} Peserta";
                     })
                     ->badge()
                     ->color(function (Activity $record): string {
                         if ($record->quota === null) {
                             return 'gray';
                         }
-                        $registered = $record->registrations()->where('status', 'registered')->count();
-                        return $registered >= $record->quota ? 'danger' : 'success';
+                        $occupied = $record->occupiedSeatsCount();
+                        return $occupied >= $record->quota ? 'danger' : 'success';
                     }),
             ])
             ->actions([
@@ -72,6 +73,9 @@ class ActivitiesTable
                             return 'Daftar Kegiatan';
                         }
                         $reg = $record->registrations()->where('user_id', $user->getKey())->first();
+                        if ($reg && $reg->status === 'attended') {
+                            return 'Sudah Hadir';
+                        }
                         if ($reg && $reg->status === 'registered') {
                             return 'Sudah Terdaftar';
                         }
@@ -84,7 +88,7 @@ class ActivitiesTable
                             return 'primary';
                         }
                         $reg = $record->registrations()->where('user_id', $user->getKey())->first();
-                        if ($reg && $reg->status === 'registered') {
+                        if ($reg && in_array($reg->status, ActivityRegistration::OCCUPIED_STATUSES, true)) {
                             return 'gray';
                         }
                         return 'success';
@@ -95,15 +99,12 @@ class ActivitiesTable
                             return true;
                         }
                         $reg = $record->registrations()->where('user_id', $user->getKey())->first();
-                        if ($reg && $reg->status === 'registered') {
+                        if ($reg && in_array($reg->status, ActivityRegistration::OCCUPIED_STATUSES, true)) {
                             return true;
                         }
-                        // Jika kuota penuh
-                        if ($record->quota !== null) {
-                            $registered = $record->registrations()->where('status', 'registered')->count();
-                            if ($registered >= $record->quota) {
-                                return true;
-                            }
+                        // Jika kuota penuh (termasuk peserta yang sudah hadir)
+                        if ($record->quota !== null && $record->occupiedSeatsCount() >= $record->quota) {
+                            return true;
                         }
                         return false;
                     })

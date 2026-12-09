@@ -57,20 +57,8 @@ class RegisterForActivity
                     ]);
                 }
 
-                // Jika pendaftaran sebelumnya dibatalkan, apakah diizinkan daftar ulang jika kuota tersedia?
-                // Cek kuota sebelum mengaktifkan kembali
-                if ($lockedActivity->quota !== null) {
-                    $currentActiveCount = ActivityRegistration::query()
-                        ->where('activity_id', $lockedActivity->getKey())
-                        ->where('status', 'registered')
-                        ->count();
-
-                    if ($currentActiveCount >= $lockedActivity->quota) {
-                        throw ValidationException::withMessages([
-                            'quota' => 'Pendaftaran ditolak karena kuota kegiatan sudah penuh.',
-                        ]);
-                    }
-                }
+                // Jika pendaftaran sebelumnya dibatalkan, izinkan daftar ulang bila kursi masih tersedia
+                $this->ensureQuotaAvailable($lockedActivity);
 
                 $existing->forceFill([
                     'status' => 'registered',
@@ -94,18 +82,7 @@ class RegisterForActivity
             }
 
             // Kriteria 2: Pendaftaran ditolak bila kuota penuh (race-safe via row lock)
-            if ($lockedActivity->quota !== null) {
-                $currentActiveCount = ActivityRegistration::query()
-                    ->where('activity_id', $lockedActivity->getKey())
-                    ->where('status', 'registered')
-                    ->count();
-
-                if ($currentActiveCount >= $lockedActivity->quota) {
-                    throw ValidationException::withMessages([
-                        'quota' => 'Pendaftaran ditolak karena kuota kegiatan sudah penuh.',
-                    ]);
-                }
-            }
+            $this->ensureQuotaAvailable($lockedActivity);
 
             // Kriteria 3: Pendaftar tercatat dengan waktu
             $registration = new ActivityRegistration([
@@ -130,5 +107,18 @@ class RegisterForActivity
 
             return $registration;
         });
+    }
+
+    private function ensureQuotaAvailable(Activity $lockedActivity): void
+    {
+        if ($lockedActivity->quota === null) {
+            return;
+        }
+
+        if ($lockedActivity->occupiedSeatsCount() >= $lockedActivity->quota) {
+            throw ValidationException::withMessages([
+                'quota' => 'Pendaftaran ditolak karena kuota kegiatan sudah penuh.',
+            ]);
+        }
     }
 }

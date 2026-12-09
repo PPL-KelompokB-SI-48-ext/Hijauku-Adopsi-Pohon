@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class ActivityRegistration extends Model
 {
+    /** @var list<string> */
+    public const OCCUPIED_STATUSES = ['registered', 'attended'];
+
     protected $fillable = ['activity_id', 'user_id', 'status', 'attended_at'];
 
     protected function casts(): array
