@@ -23,6 +23,8 @@ class AdoptionTablePaginationTest extends DuskTestCase
         $sourceTree = Tree::query()
             ->where('code', 'POHON-DEMO-001')
             ->firstOrFail();
+        $requestRowsAtFifty = min(AdoptionRequest::query()->count() + 21, 50);
+        $agreementRowsAtFifty = min(AdoptionAgreement::query()->count() + 21, 50);
 
         foreach (range(1, 21) as $index) {
             $tree = Tree::query()->create([
@@ -57,7 +59,10 @@ class AdoptionTablePaginationTest extends DuskTestCase
             ]);
         }
 
-        $this->browse(function (Browser $browser): void {
+        $this->browse(function (Browser $browser) use (
+            $requestRowsAtFifty,
+            $agreementRowsAtFifty,
+        ): void {
             $browser->visit('/login')
                 ->type('input[type="email"]', 'pengelola@hijauku.test')
                 ->type('input[type="password"]', (string) env('DEMO_PASSWORD', 'demo-hijauku'))
@@ -65,9 +70,9 @@ class AdoptionTablePaginationTest extends DuskTestCase
                 ->waitForLocation('/app');
 
             foreach ([
-                '/app/adoption-requests',
-                '/app/adoption-agreements',
-            ] as $path) {
+                ['/app/adoption-requests', $requestRowsAtFifty],
+                ['/app/adoption-agreements', $agreementRowsAtFifty],
+            ] as [$path, $rowsAtFifty]) {
                 $browser->visit($path)
                     ->waitUntil("document.querySelectorAll('.fi-ta tbody tr').length === 20", 15)
                     ->waitUntil(
@@ -76,22 +81,22 @@ class AdoptionTablePaginationTest extends DuskTestCase
                     )
                     ->assertMissing('.fi-ta select option[value="10"]');
 
-                $browser->script(
-                    "const select = Array.from(document.querySelectorAll('select')).find(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage');"
-                    ."if (select) { select.value = '50'; select.dispatchEvent(new Event('change', { bubbles: true })); }"
+                $browser->select(
+                    'label.fi-pagination-records-per-page-select:not(.fi-compact) select[wire\\:model\\.live="tableRecordsPerPage"]',
+                    '50'
                 );
 
                 $browser->waitUntil(
                     "Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').length > 0 && Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').every(element => element.value === '50')",
                     15
                 )
-                    ->waitUntil("document.querySelectorAll('.fi-ta tbody tr').length === 21", 15)
+                    ->waitUntil("document.querySelectorAll('.fi-ta tbody tr').length === {$rowsAtFifty}", 15)
                     ->refresh()
                     ->waitUntil(
                         "Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').length > 0 && Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').every(element => element.value === '50')",
                         15
                     )
-                    ->waitUntil("document.querySelectorAll('.fi-ta tbody tr').length === 21", 15);
+                    ->waitUntil("document.querySelectorAll('.fi-ta tbody tr').length === {$rowsAtFifty}", 15);
             }
         });
     }
