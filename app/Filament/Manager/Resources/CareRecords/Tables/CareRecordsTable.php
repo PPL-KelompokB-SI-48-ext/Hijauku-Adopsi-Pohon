@@ -5,6 +5,7 @@ namespace App\Filament\Manager\Resources\CareRecords\Tables;
 use App\Actions\CareRecords\CorrectCareRecord;
 use App\Actions\CareRecords\ReturnCareRecord;
 use App\Actions\CareRecords\VerifyCareRecord;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\CareRecord;
 use App\Models\Tree;
 use App\Models\User;
@@ -87,13 +88,15 @@ class CareRecordsTable
                     ->preload(),
 
                 SelectFilter::make('status')
-                    ->label('Semua Status')
+                    ->label('Status')
+                    ->placeholder('Semua Status')
                     ->options([
                         'submitted' => 'Diajukan',
                         'verified' => 'Terverifikasi',
                         'returned' => 'Dikembalikan',
                         'draft' => 'Draf',
-                    ]),
+                    ])
+                    ->native(false),
             ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
@@ -144,6 +147,14 @@ class CareRecordsTable
                             ->disabled()
                             ->columnSpanFull()
                             ->visible(fn (CareRecord $record): bool => ! empty($record->photo_path)),
+
+                        Placeholder::make('photo_download')
+                            ->label('Bukti Foto Privat')
+                            ->columnSpanFull()
+                            ->visible(fn (CareRecord $record): bool => ! empty($record->photo_path))
+                            ->content(fn (CareRecord $record): HtmlString => new HtmlString(
+                                '<a href="'.e(route('care-records.photo', $record)).'" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">Unduh Bukti Foto</a>'
+                            )),
 
                         TextInput::make('status_info')
                             ->label('Status Saat Ini')
@@ -329,9 +340,15 @@ class CareRecordsTable
                             ->send();
                     }),
             ])
+            ->searchPlaceholder('Cari pohon atau pelaksana...')
+            ->headerActions([
+                ResetTableControls::make(),
+            ])
             ->emptyStateHeading('Belum ada realisasi perawatan')
             ->emptyStateDescription('Bukti perawatan pohon yang dicatat oleh petugas akan muncul di sini untuk diverifikasi.')
             ->emptyStateIcon('heroicon-o-clipboard-document-check')
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->defaultSort('performed_on', 'desc');
     }
 }

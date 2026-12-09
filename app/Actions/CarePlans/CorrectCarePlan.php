@@ -3,6 +3,7 @@
 namespace App\Actions\CarePlans;
 
 use App\Models\CarePlan;
+use App\Models\FieldAssignment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -32,6 +33,10 @@ class CorrectCarePlan
             ]);
         }
 
+        if (array_key_exists('assignment_id', $attributes) && ($attributes['assignment_id'] === '' || $attributes['assignment_id'] === null)) {
+            $attributes['assignment_id'] = null;
+        }
+
         $data = Validator::make($attributes, [
             'tree_id' => ['sometimes', 'integer', 'exists:trees,id'],
             'assignment_id' => ['nullable', 'integer', 'exists:field_assignments,id'],
@@ -48,6 +53,37 @@ class CorrectCarePlan
         ])->validate();
 
         return DB::transaction(function () use ($actor, $plan, $data): CarePlan {
+            $lockedPlan = CarePlan::query()
+                ->whereKey($plan->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (in_array($lockedPlan->status, ['cancelled', 'completed'], true)) {
+                throw ValidationException::withMessages([
+                    'status' => match ($lockedPlan->status) {
+                        'cancelled' => 'Rencana yang sudah dibatalkan tidak dapat dikoreksi.',
+                        'completed' => 'Rencana yang sudah selesai tidak dapat dikoreksi.',
+                        default => 'Koreksi tidak diizinkan pada status ini.',
+                    },
+                ]);
+            }
+
+            $targetTreeId = array_key_exists('tree_id', $data)
+                ? (int) $data['tree_id']
+                : (int) $lockedPlan->tree_id;
+            $targetAssignmentId = array_key_exists('assignment_id', $data)
+                ? $data['assignment_id']
+                : $lockedPlan->assignment_id;
+
+            if (! empty($targetAssignmentId)) {
+                $assignment = FieldAssignment::query()->find($targetAssignmentId);
+                if ($assignment && $assignment->tree_id !== null && (int) $assignment->tree_id !== $targetTreeId) {
+                    throw ValidationException::withMessages([
+                        'assignment_id' => 'Penugasan lapangan tidak sesuai dengan pohon yang dipilih.',
+                    ]);
+                }
+            }
+
             $trackableFields = ['tree_id', 'assignment_id', 'planned_on', 'action', 'priority'];
             $changes = [];
 
@@ -56,7 +92,7 @@ class CorrectCarePlan
                     continue;
                 }
 
-                $oldValue = $plan->getAttribute($field);
+                $oldValue = $lockedPlan->getAttribute($field);
                 $newValue = $data[$field];
 
                 // Normalize date comparison
@@ -74,21 +110,21 @@ class CorrectCarePlan
                 }
             }
 
-            $plan->fill($data)->save();
+            $lockedPlan->fill($data)->save();
 
             if (! empty($changes)) {
-                $plan->activityLogs()->create([
+                $lockedPlan->activityLogs()->create([
                     'actor_id' => $actor->getKey(),
                     'action' => 'care_plan.corrected',
-                    'from_status' => $plan->status,
-                    'to_status' => $plan->status,
+                    'from_status' => $lockedPlan->status,
+                    'to_status' => $lockedPlan->status,
                     'metadata' => [
                         'changes' => $changes,
                     ],
                 ]);
             }
 
-            return $plan;
+            return $lockedPlan;
         });
     }
 }

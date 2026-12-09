@@ -19,6 +19,8 @@ use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -388,5 +390,64 @@ class CareRecordCorrectionTest extends TestCase
         $fresh = $record->fresh();
         $this->assertSame('submitted', $fresh->status);
         $this->assertSame('Pemangkasan dahan bawah dan pembersihan seluruh bekas potongan ranting.', $fresh->action);
+    }
+
+    public function test_resubmit_preserves_old_photo_when_not_replaced_and_updates_when_new_photo_uploaded(): void
+    {
+        Storage::fake('private');
+
+        $staff = $this->fieldStaff();
+        $manager = $this->manager();
+        $tree = $this->createTree('PH-RESUBMIT-05');
+
+        $oldPhoto = UploadedFile::fake()->create('bukti-awal.jpg', 120, 'image/jpeg');
+        $oldPath = $oldPhoto->store('care-records/photos', 'private');
+
+        $record = CareRecord::query()->create([
+            'tree_id' => $tree->id,
+            'performed_by' => $staff->id,
+            'performed_on' => '2026-11-12',
+            'action' => 'Pemangkasan dahan awal.',
+            'photo_path' => $oldPath,
+            'status' => 'returned',
+            'verified_by' => $manager->id,
+            'review_note' => 'Perjelas deskripsi tindakan.',
+        ]);
+
+        $this->actingAs($staff);
+        Filament::setCurrentPanel('petugas');
+
+        // 1. Revisi tanpa mengganti foto -> foto lama tetap tersedia
+        Livewire::test(ListCareRecords::class)
+            ->callTableAction('resubmit', $record, [
+                'action' => 'Pemangkasan dahan awal sudah dirapikan tanpa ganti foto.',
+                'performed_on' => '2026-11-12',
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $record->refresh();
+        $this->assertSame('submitted', $record->status);
+        $this->assertSame($oldPath, $record->photo_path);
+        Storage::disk('private')->assertExists($oldPath);
+
+        // 2. Kembalikan lagi, lalu revisi dengan mengunggah foto pengganti
+        $record->status = 'returned';
+        $record->save();
+
+        $newPhoto = UploadedFile::fake()->create('bukti-pengganti.png', 160, 'image/png');
+
+        Livewire::test(ListCareRecords::class)
+            ->callTableAction('resubmit', $record, [
+                'action' => 'Pemangkasan dahan dengan bukti foto terbaru.',
+                'performed_on' => '2026-11-13',
+                'photo' => $newPhoto,
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $record->refresh();
+        $this->assertSame('submitted', $record->status);
+        $this->assertNotSame($oldPath, $record->photo_path);
+        $this->assertNotNull($record->photo_path);
+        Storage::disk('private')->assertExists($record->photo_path);
     }
 }

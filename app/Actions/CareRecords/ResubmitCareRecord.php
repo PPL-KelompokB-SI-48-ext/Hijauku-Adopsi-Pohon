@@ -2,6 +2,7 @@
 
 namespace App\Actions\CareRecords;
 
+use App\Actions\CareRecords\Concerns\ValidatesCareRecordPhoto;
 use App\Models\CareRecord;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -12,6 +13,8 @@ use Illuminate\Validation\ValidationException;
 
 class ResubmitCareRecord
 {
+    use ValidatesCareRecordPhoto;
+
     /**
      * Ajukan ulang realisasi perawatan oleh petugas setelah melakukan perbaikan sesuai catatan pengelola.
      * Mengubah status dari 'returned' menjadi 'submitted'.
@@ -38,7 +41,15 @@ class ResubmitCareRecord
             $attributes['action'] = trim($attributes['action']);
         }
 
-        $data = Validator::make($attributes, [
+        $photoInput = $attributes['photo'] ?? null;
+        $hasUploadedFile = $photoInput instanceof UploadedFile;
+
+        $validationAttributes = $attributes;
+        if (! $hasUploadedFile) {
+            unset($validationAttributes['photo']);
+        }
+
+        $data = Validator::make($validationAttributes, [
             'action' => ['required', 'string', 'min:3', 'max:1000'],
             'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'performed_on' => ['sometimes', 'date_format:Y-m-d'],
@@ -46,22 +57,20 @@ class ResubmitCareRecord
             'action.required' => 'Deskripsi tindakan perbaikan wajib diisi.',
             'action.min' => 'Deskripsi tindakan minimal 3 karakter.',
             'action.max' => 'Deskripsi tindakan maksimal 1000 karakter.',
+            'photo.file' => 'Bukti foto tidak valid.',
             'photo.mimes' => 'Bukti foto harus berformat JPG, PNG, atau WebP.',
             'photo.max' => 'Ukuran foto maksimal 5 MB.',
         ])->validate();
 
-        return DB::transaction(function () use ($actor, $record, $data, $attributes): CareRecord {
-            $photoPath = $record->photo_path;
+        $resolvedPhotoPath = $this->resolvePhotoPath($photoInput, $record->photo_path, $record->getKey());
+        $hasNewPhoto = $resolvedPhotoPath !== $record->photo_path;
 
-            if (isset($attributes['photo']) && $attributes['photo'] instanceof UploadedFile) {
-                $photoPath = $attributes['photo']->store('care-records/photos', 'private');
-            }
-
+        return DB::transaction(function () use ($actor, $record, $data, $resolvedPhotoPath, $hasNewPhoto): CareRecord {
             $fromStatus = $record->status;
 
             $record->status = 'submitted';
             $record->action = $data['action'];
-            $record->photo_path = $photoPath;
+            $record->photo_path = $resolvedPhotoPath;
             if (isset($data['performed_on'])) {
                 $record->performed_on = $data['performed_on'];
             }
@@ -74,7 +83,7 @@ class ResubmitCareRecord
                 'to_status' => 'submitted',
                 'metadata' => [
                     'previous_review_note' => $record->review_note,
-                    'has_new_photo' => isset($attributes['photo']) && $attributes['photo'] instanceof UploadedFile,
+                    'has_new_photo' => $hasNewPhoto,
                 ],
             ]);
 
