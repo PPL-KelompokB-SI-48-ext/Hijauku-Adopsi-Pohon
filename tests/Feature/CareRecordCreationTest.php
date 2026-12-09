@@ -414,12 +414,12 @@ class CareRecordCreationTest extends TestCase
 
         foreach (['verified', 'returned', 'draft'] as $fakeStatus) {
             $record = app(CreateCareRecord::class)->handle($staff, [
-                'tree_id'      => $tree->id,
-                'plan_id'      => null,
+                'tree_id' => $tree->id,
+                'plan_id' => null,
                 'performed_on' => '2026-11-18',
-                'action'       => "Percobaan status palsu: {$fakeStatus}.",
-                'photo'        => null,
-                'status'       => $fakeStatus, // input palsu — harus diabaikan
+                'action' => "Percobaan status palsu: {$fakeStatus}.",
+                'photo' => null,
+                'status' => $fakeStatus, // input palsu — harus diabaikan
             ]);
 
             $this->assertSame(
@@ -429,11 +429,108 @@ class CareRecordCreationTest extends TestCase
             );
 
             $this->assertDatabaseHas('care_records', [
-                'id'     => $record->id,
+                'id' => $record->id,
                 'status' => 'submitted',
             ]);
 
             $record->forceDelete();
         }
+    }
+
+    public function test_livewire_form_uploads_valid_png_photo_to_private_disk_and_rejects_invalid_format_or_size(): void
+    {
+        Storage::fake('private');
+
+        $staff = $this->fieldStaff();
+        $tree = $this->createTree('PH-071');
+        $this->createAssignment($staff, $tree);
+        $this->openFieldStaffPanelAs($staff);
+
+        // 1. Unggah PNG valid melalui form Livewire
+        $validPng = UploadedFile::fake()->create('bukti-valid.png', 150, 'image/png');
+
+        Livewire::test(CreateCareRecordPage::class)
+            ->fillForm([
+                'tree_id' => $tree->id,
+                'performed_on' => now()->toDateString(),
+                'action' => 'Penyiraman pagi dengan bukti foto PNG.',
+                'photo' => $validPng,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $record = CareRecord::query()->where('tree_id', $tree->id)->firstOrFail();
+        $this->assertNotNull($record->photo_path);
+        $this->assertStringStartsWith('care-records/photos/', $record->photo_path);
+        Storage::disk('private')->assertExists($record->photo_path);
+
+        // 2. Format PDF ditolak pada form Livewire
+        $invalidPdf = UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf');
+
+        Livewire::test(CreateCareRecordPage::class)
+            ->fillForm([
+                'tree_id' => $tree->id,
+                'performed_on' => now()->toDateString(),
+                'action' => 'Percobaan unggah PDF.',
+                'photo' => $invalidPdf,
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['photo']);
+
+        // 3. Ukuran > 5 MB ditolak pada form Livewire
+        $oversizedImage = UploadedFile::fake()->create('terlalu-besar.jpg', 6000, 'image/jpeg');
+
+        Livewire::test(CreateCareRecordPage::class)
+            ->fillForm([
+                'tree_id' => $tree->id,
+                'performed_on' => now()->toDateString(),
+                'action' => 'Percobaan unggah melebihi batas 5 MB.',
+                'photo' => $oversizedImage,
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['photo']);
+    }
+
+    public function test_private_photo_download_enforces_authorization_and_prevents_path_reuse(): void
+    {
+        Storage::fake('private');
+
+        $owner = $this->fieldStaff();
+        $otherStaff = $this->fieldStaff();
+        $manager = $this->manager();
+        $citizen = User::factory()->create([
+            'role' => UserRole::Citizen,
+            'is_active' => true,
+        ]);
+
+        $treeA = $this->createTree('PH-072A');
+        $treeB = $this->createTree('PH-072B');
+        $this->createAssignment($owner, $treeA);
+        $this->createAssignment($otherStaff, $treeB);
+
+        $record = app(CreateCareRecord::class)->handle($owner, [
+            'tree_id' => $treeA->id,
+            'performed_on' => now()->toDateString(),
+            'action' => 'Pemupukan dengan bukti privat.',
+            'photo' => UploadedFile::fake()->create('privat.webp', 150, 'image/webp'),
+        ]);
+
+        $url = route('care-records.photo', $record);
+
+        $this->get($url)->assertRedirect('/login');
+        $this->actingAs($otherStaff)->get($url)->assertForbidden();
+        $this->actingAs($citizen)->get($url)->assertForbidden();
+        $this->actingAs($owner)->get($url)->assertOk();
+        $this->actingAs($manager)->get($url)->assertOk();
+
+        // Petugas lain tidak boleh memakai ulang path foto milik owner
+        $this->expectException(ValidationException::class);
+
+        app(CreateCareRecord::class)->handle($otherStaff, [
+            'tree_id' => $treeB->id,
+            'performed_on' => now()->toDateString(),
+            'action' => 'Mencoba memakai ulang foto petugas lain.',
+            'photo' => $record->photo_path,
+        ]);
     }
 }

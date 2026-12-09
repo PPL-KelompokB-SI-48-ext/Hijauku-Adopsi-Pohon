@@ -566,6 +566,11 @@
     .hijauku-user-context {
         display: none;
     }
+
+    .fi-wi-stats-overview-stat-value {
+        font-size: 1.5rem;
+        line-height: 2rem;
+    }
 }
 
 @media (max-width: 1023px) {
@@ -590,6 +595,31 @@
 .fi-ta-content {
     max-width: 100%;
     overflow-x: auto;
+}
+
+.fi-section.fi-section-not-contained:not(.fi-aside) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.fi-section.fi-section-not-contained:not(.fi-aside) > .fi-section-header,
+.fi-section.fi-section-not-contained:not(.fi-aside) > .fi-section-content-ctn {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.fi-section .fi-section-header-text-ctn {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.fi-wi-stats-overview-stat,
+.fi-wi-stats-overview-stat-content,
+.fi-wi-stats-overview-stat-value,
+.fi-wi-stats-overview-stat-description {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
 }
 
 .fi-page.fi-resource-plots .fi-ta-header-ctn .fi-input-wrp {
