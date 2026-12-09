@@ -457,6 +457,54 @@ class ActivityCloseAndCancelTest extends TestCase
         $this->assertSame('cancelled', $activity2->status);
     }
 
+    public function test_stale_cancel_after_close_does_not_overwrite_completed_status_or_add_cancel_audit(): void
+    {
+        $manager = $this->manager();
+        $site = $this->site($manager);
+        $citizen = User::factory()->create([
+            'role' => UserRole::Citizen,
+            'is_active' => true,
+        ]);
+
+        $activity = Activity::query()->create([
+            'site_id' => $site->getKey(),
+            'title' => 'Kegiatan Uji Konkurensi Tutup dan Batal',
+            'kind' => 'care',
+            'starts_at' => now()->subDay(),
+            'ends_at' => now()->subDay()->addHours(2),
+            'quota' => 10,
+            'status' => 'open',
+        ]);
+
+        $registration = ActivityRegistration::query()->create([
+            'activity_id' => $activity->getKey(),
+            'user_id' => $citizen->getKey(),
+            'status' => 'registered',
+        ]);
+
+        // Simulasikan dua pembacaan record lama sebelum aksi pertama selesai
+        $staleForClose = Activity::query()->findOrFail($activity->getKey());
+        $staleForCancel = Activity::query()->findOrFail($activity->getKey());
+
+        app(CloseActivity::class)->handle($manager, $staleForClose, [
+            'reason' => 'Kegiatan telah selesai dilaksanakan dengan baik.',
+        ]);
+
+        try {
+            app(CancelActivity::class)->handle($manager, $staleForCancel, [
+                'reason' => 'Pembatalan dari tampilan lama setelah selesai.',
+            ]);
+            $this->fail('Expected ValidationException when cancelling a closed activity from stale state.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('status', $exception->errors());
+        }
+
+        $this->assertSame('completed', $activity->fresh()->status);
+        $this->assertSame('registered', $registration->fresh()->status);
+        $this->assertSame(1, $activity->activityLogs()->where('action', 'activity.completed')->count());
+        $this->assertSame(0, $activity->activityLogs()->where('action', 'activity.cancelled')->count());
+    }
+
     private function manager(): User
     {
         return User::factory()->create([

@@ -394,6 +394,44 @@ class ActivityAttendanceTest extends TestCase
         $this->assertNull($registration->fresh()->attended_at);
     }
 
+    public function test_stale_duplicate_record_attendance_does_not_create_second_success_audit(): void
+    {
+        $manager = $this->manager();
+        $citizen = $this->citizen();
+        $activity = $this->openActivity(title: 'Kegiatan Uji Pengiriman Ulang Hadir');
+
+        $registration = ActivityRegistration::query()->create([
+            'activity_id' => $activity->getKey(),
+            'user_id' => $citizen->getKey(),
+            'status' => 'registered',
+        ]);
+
+        // Simulasikan dua pembacaan record lama sebelum aksi hadir pertama selesai
+        $staleFirst = ActivityRegistration::query()->findOrFail($registration->getKey());
+        $staleSecond = ActivityRegistration::query()->findOrFail($registration->getKey());
+
+        app(RecordAttendance::class)->handle($manager, $staleFirst, [
+            'notes' => 'Hadir tepat waktu.',
+        ]);
+
+        try {
+            app(RecordAttendance::class)->handle($manager, $staleSecond, [
+                'notes' => 'Pengiriman ulang aksi hadir dari tampilan lama.',
+            ]);
+            $this->fail('Expected ValidationException when recording attendance twice from stale state.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('registration', $exception->errors());
+        }
+
+        $this->assertSame('attended', $registration->fresh()->status);
+        $this->assertSame(
+            1,
+            $activity->activityLogs()
+                ->where('action', 'activity_registration.attendance_recorded')
+                ->count()
+        );
+    }
+
     private function manager(): User
     {
         return User::factory()->create([
