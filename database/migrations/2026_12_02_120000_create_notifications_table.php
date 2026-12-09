@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    private const OWNERSHIP_TABLE = 'notifications_migration_ownership';
+
     public function up(): void
     {
         if (Schema::hasTable('notifications')) {
@@ -21,10 +23,22 @@ return new class extends Migration
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
         });
+
+        if (! Schema::hasTable(self::OWNERSHIP_TABLE)) {
+            Schema::create(self::OWNERSHIP_TABLE, function (Blueprint $table) {
+                $table->id();
+            });
+        }
     }
 
     public function down(): void
     {
+        if (! Schema::hasTable(self::OWNERSHIP_TABLE)) {
+            return;
+        }
+
+        Schema::dropIfExists(self::OWNERSHIP_TABLE);
+
         if (! Schema::hasTable('notifications') || DB::table('notifications')->exists()) {
             return;
         }

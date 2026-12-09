@@ -288,9 +288,40 @@ class FieldAssignmentUpdateTest extends TestCase
         $this->assertCount(1, $staffA->notifications()->get());
     }
 
-    public function test_notifications_migration_and_rollback_preserve_preexisting_table_and_data(): void
+    public function test_notifications_migration_and_rollback_handle_all_three_table_conditions(): void
     {
         $migration = require base_path('database/migrations/2026_12_02_120000_create_notifications_table.php');
+
+        // Kondisi 1: Tabel tidak ada -> up() membuat tabel, down() menghapusnya saat kosong
+        Schema::dropIfExists('notifications_migration_ownership');
+        Schema::dropIfExists('notifications');
+        $this->assertFalse(Schema::hasTable('notifications'));
+
+        $migration->up();
+        $this->assertTrue(Schema::hasTable('notifications'));
+
+        $migration->down();
+        $this->assertFalse(Schema::hasTable('notifications'));
+
+        // Kondisi 2: Tabel sudah ada tetapi kosong -> up() melewati, down() tetap mempertahankan tabel
+        Schema::create('notifications', function ($table): void {
+            $table->uuid('id')->primary();
+            $table->string('type');
+            $table->morphs('notifiable');
+            $table->text('data');
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+        });
+        $this->assertTrue(Schema::hasTable('notifications'));
+        $this->assertSame(0, DB::table('notifications')->count());
+
+        $migration->up();
+        $this->assertTrue(Schema::hasTable('notifications'));
+
+        $migration->down();
+        $this->assertTrue(Schema::hasTable('notifications'));
+
+        // Kondisi 3: Tabel sudah ada dan berisi data -> up() melewati, down() mempertahankan tabel beserta datanya
         $staff = $this->fieldStaff('Petugas Notifikasi');
         $existingId = (string) Str::uuid();
 
@@ -304,7 +335,6 @@ class FieldAssignmentUpdateTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        // Saat tabel sudah ada, up() maupun down() tidak boleh menghapus tabel atau datanya
         $migration->up();
         $this->assertTrue(Schema::hasTable('notifications'));
         $this->assertDatabaseHas('notifications', ['id' => $existingId]);
@@ -312,19 +342,6 @@ class FieldAssignmentUpdateTest extends TestCase
         $migration->down();
         $this->assertTrue(Schema::hasTable('notifications'));
         $this->assertDatabaseHas('notifications', ['id' => $existingId]);
-
-        // Saat tabel kosong dan dibuat oleh migration ini, down() dapat menghapusnya dengan aman
-        Schema::dropIfExists('notifications');
-        $this->assertFalse(Schema::hasTable('notifications'));
-
-        $migration->up();
-        $this->assertTrue(Schema::hasTable('notifications'));
-
-        $migration->down();
-        $this->assertFalse(Schema::hasTable('notifications'));
-
-        // Pulihkan tabel untuk kebersihan transaksi RefreshDatabase
-        $migration->up();
     }
 
     private function openManagerPanelAs(User $manager): void
