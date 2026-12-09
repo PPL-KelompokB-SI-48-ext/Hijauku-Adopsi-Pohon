@@ -2,6 +2,7 @@
 
 namespace App\Actions\Activities;
 
+use App\Models\Activity;
 use App\Models\ActivityRegistration;
 use App\Models\User;
 use Carbon\Carbon;
@@ -21,33 +22,6 @@ class RecordAttendance
     {
         Gate::forUser($actor)->authorize('recordAttendance', $registration);
 
-        // Kriteria 1: Hanya pendaftar yang bisa ditandai hadir
-        if ($registration->status === 'cancelled') {
-            throw ValidationException::withMessages([
-                'registration' => 'Pendaftaran yang telah dibatalkan tidak dapat ditandai hadir.',
-            ]);
-        }
-
-        if ($registration->status === 'attended') {
-            throw ValidationException::withMessages([
-                'registration' => 'Peserta sudah ditandai hadir sebelumnya.',
-            ]);
-        }
-
-        if ($registration->status !== 'registered') {
-            throw ValidationException::withMessages([
-                'registration' => 'Hanya pendaftar berstatus terdaftar yang dapat ditandai hadir.',
-            ]);
-        }
-
-        // Pastikan kegiatan tidak dibatalkan
-        $activity = $registration->activity;
-        if ($activity && $activity->status === 'cancelled') {
-            throw ValidationException::withMessages([
-                'activity' => 'Kehadiran tidak dapat dicatat untuk kegiatan yang telah dibatalkan.',
-            ]);
-        }
-
         $validated = Validator::make($attributes, [
             'attended_at' => ['nullable', 'date', 'before_or_equal:now'],
             'notes' => ['nullable', 'string', 'max:500'],
@@ -61,34 +35,72 @@ class RecordAttendance
             : now();
 
         return DB::transaction(function () use ($actor, $registration, $attendedAt, $validated): ActivityRegistration {
-            $fromStatus = $registration->status;
+            // Urutan kunci konsisten: kunci kegiatan terlebih dahulu, lalu pendaftaran peserta
+            $lockedActivity = $registration->activity_id
+                ? Activity::query()->lockForUpdate()->findOrFail($registration->activity_id)
+                : null;
+
+            /** @var ActivityRegistration $lockedRegistration */
+            $lockedRegistration = ActivityRegistration::query()
+                ->with('user')
+                ->lockForUpdate()
+                ->findOrFail($registration->getKey());
+
+            Gate::forUser($actor)->authorize('recordAttendance', $lockedRegistration);
+
+            // Kriteria 1: Hanya pendaftar yang bisa ditandai hadir
+            if ($lockedRegistration->status === 'cancelled') {
+                throw ValidationException::withMessages([
+                    'registration' => 'Pendaftaran yang telah dibatalkan tidak dapat ditandai hadir.',
+                ]);
+            }
+
+            if ($lockedRegistration->status === 'attended') {
+                throw ValidationException::withMessages([
+                    'registration' => 'Peserta sudah ditandai hadir sebelumnya.',
+                ]);
+            }
+
+            if ($lockedRegistration->status !== 'registered') {
+                throw ValidationException::withMessages([
+                    'registration' => 'Hanya pendaftar berstatus terdaftar yang dapat ditandai hadir.',
+                ]);
+            }
+
+            // Pastikan kegiatan tidak dibatalkan
+            if ($lockedActivity && $lockedActivity->status === 'cancelled') {
+                throw ValidationException::withMessages([
+                    'activity' => 'Kehadiran tidak dapat dicatat untuk kegiatan yang telah dibatalkan.',
+                ]);
+            }
+
+            $fromStatus = $lockedRegistration->status;
 
             // Kriteria 2: Waktu kehadiran tercatat
-            $registration->forceFill([
+            $lockedRegistration->forceFill([
                 'status' => 'attended',
                 'attended_at' => $attendedAt,
             ]);
-            $registration->save();
+            $lockedRegistration->save();
 
             // Jejak perubahan dicatat ke activity_logs
-            $activity = $registration->activity;
-            if ($activity) {
-                $activity->activityLogs()->create([
+            if ($lockedActivity) {
+                $lockedActivity->activityLogs()->create([
                     'actor_id' => $actor->getKey(),
                     'action' => 'activity_registration.attendance_recorded',
                     'from_status' => $fromStatus,
                     'to_status' => 'attended',
                     'metadata' => array_filter([
-                        'registration_id' => $registration->getKey(),
-                        'user_id' => $registration->user_id,
-                        'user_name' => $registration->user?->name,
+                        'registration_id' => $lockedRegistration->getKey(),
+                        'user_id' => $lockedRegistration->user_id,
+                        'user_name' => $lockedRegistration->user?->name,
                         'attended_at' => $attendedAt->toIso8601String(),
                         'notes' => $validated['notes'] ?? null,
                     ]),
                 ]);
             }
 
-            return $registration;
+            return $lockedRegistration;
         });
     }
 }

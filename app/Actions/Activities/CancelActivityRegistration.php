@@ -83,10 +83,48 @@ class CancelActivityRegistration
 
         // Kriteria 3: Kuota kembali tersedia setelah penarikan (race-safe via row lock)
         return DB::transaction(function () use ($actor, $registration, $activity, $reason): ActivityRegistration {
+            // Urutan kunci konsisten: kunci kegiatan terlebih dahulu, lalu pendaftaran peserta
             /** @var Activity $lockedActivity */
             $lockedActivity = Activity::query()
                 ->lockForUpdate()
                 ->findOrFail($activity->getKey());
+
+            /** @var ActivityRegistration $lockedRegistration */
+            $lockedRegistration = ActivityRegistration::query()
+                ->lockForUpdate()
+                ->findOrFail($registration->getKey());
+
+            Gate::forUser($actor)->authorize('cancel', $lockedRegistration);
+
+            if ($lockedRegistration->status === 'cancelled') {
+                throw ValidationException::withMessages([
+                    'registration' => 'Pendaftaran ini sudah dibatalkan sebelumnya.',
+                ]);
+            }
+
+            if ($lockedRegistration->status === 'attended') {
+                throw ValidationException::withMessages([
+                    'registration' => 'Pendaftaran tidak dapat ditarik karena Anda sudah tercatat hadir pada kegiatan ini.',
+                ]);
+            }
+
+            if ($lockedRegistration->status !== 'registered') {
+                throw ValidationException::withMessages([
+                    'registration' => 'Hanya pendaftaran aktif yang dapat ditarik.',
+                ]);
+            }
+
+            if ($lockedActivity->status === 'cancelled') {
+                throw ValidationException::withMessages([
+                    'activity' => 'Kegiatan telah dibatalkan oleh pihak pengelola.',
+                ]);
+            }
+
+            if ($lockedActivity->status === 'completed') {
+                throw ValidationException::withMessages([
+                    'activity' => 'Kegiatan telah selesai dilaksanakan.',
+                ]);
+            }
 
             // Validasi ulang starts_at di dalam transaksi penguncian baris
             if ($lockedActivity->starts_at->lte(now())) {
@@ -95,12 +133,12 @@ class CancelActivityRegistration
                 ]);
             }
 
-            $fromStatus = $registration->status;
+            $fromStatus = $lockedRegistration->status;
 
-            $registration->forceFill([
+            $lockedRegistration->forceFill([
                 'status' => 'cancelled',
             ]);
-            $registration->save();
+            $lockedRegistration->save();
 
             // Jejak perubahan dicatat ke activity_logs
             $lockedActivity->activityLogs()->create([
@@ -109,14 +147,14 @@ class CancelActivityRegistration
                 'from_status' => $fromStatus,
                 'to_status' => 'cancelled',
                 'metadata' => array_filter([
-                    'registration_id' => $registration->getKey(),
+                    'registration_id' => $lockedRegistration->getKey(),
                     'user_id' => $actor->getKey(),
                     'user_name' => $actor->name,
                     'reason' => $reason,
                 ]),
             ]);
 
-            return $registration;
+            return $lockedRegistration;
         });
     }
 }

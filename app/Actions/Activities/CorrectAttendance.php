@@ -2,6 +2,7 @@
 
 namespace App\Actions\Activities;
 
+use App\Models\Activity;
 use App\Models\ActivityRegistration;
 use App\Models\User;
 use Carbon\Carbon;
@@ -21,13 +22,6 @@ class CorrectAttendance
     {
         Gate::forUser($actor)->authorize('correctAttendance', $registration);
 
-        // Kriteria 3: Status kehadiran bisa dikoreksi
-        if ($registration->status !== 'attended') {
-            throw ValidationException::withMessages([
-                'registration' => 'Hanya pendaftaran yang berstatus hadir yang dapat dikoreksi kehadirannya.',
-            ]);
-        }
-
         $validated = Validator::make($attributes, [
             'status' => ['required', 'string', 'in:registered,attended'],
             'reason' => ['required', 'string', 'min:5', 'max:500'],
@@ -42,36 +36,56 @@ class CorrectAttendance
             'attended_at.before_or_equal' => 'Waktu kehadiran tidak boleh melebihi waktu sekarang.',
         ])->validate();
 
-        $fromStatus = $registration->status;
         $toStatus = $validated['status'];
-        $previousAttendedAt = $registration->attended_at;
 
-        $newAttendedAt = null;
-        if ($toStatus === 'attended') {
-            $newAttendedAt = ! empty($validated['attended_at'])
-                ? Carbon::parse($validated['attended_at'])
-                : $previousAttendedAt;
-        }
+        return DB::transaction(function () use ($actor, $registration, $toStatus, $validated): ActivityRegistration {
+            // Urutan kunci konsisten: kunci kegiatan terlebih dahulu, lalu pendaftaran peserta
+            $lockedActivity = $registration->activity_id
+                ? Activity::query()->lockForUpdate()->findOrFail($registration->activity_id)
+                : null;
 
-        return DB::transaction(function () use ($actor, $registration, $fromStatus, $toStatus, $previousAttendedAt, $newAttendedAt, $validated): ActivityRegistration {
-            $registration->forceFill([
+            /** @var ActivityRegistration $lockedRegistration */
+            $lockedRegistration = ActivityRegistration::query()
+                ->with('user')
+                ->lockForUpdate()
+                ->findOrFail($registration->getKey());
+
+            Gate::forUser($actor)->authorize('correctAttendance', $lockedRegistration);
+
+            // Kriteria 3: Status kehadiran bisa dikoreksi
+            if ($lockedRegistration->status !== 'attended') {
+                throw ValidationException::withMessages([
+                    'registration' => 'Hanya pendaftaran yang berstatus hadir yang dapat dikoreksi kehadirannya.',
+                ]);
+            }
+
+            $fromStatus = $lockedRegistration->status;
+            $previousAttendedAt = $lockedRegistration->attended_at;
+
+            $newAttendedAt = null;
+            if ($toStatus === 'attended') {
+                $newAttendedAt = ! empty($validated['attended_at'])
+                    ? Carbon::parse($validated['attended_at'])
+                    : $previousAttendedAt;
+            }
+
+            $lockedRegistration->forceFill([
                 'status' => $toStatus,
                 'attended_at' => $newAttendedAt,
             ]);
-            $registration->save();
+            $lockedRegistration->save();
 
             // Jejak perubahan dicatat ke activity_logs
-            $activity = $registration->activity;
-            if ($activity) {
-                $activity->activityLogs()->create([
+            if ($lockedActivity) {
+                $lockedActivity->activityLogs()->create([
                     'actor_id' => $actor->getKey(),
                     'action' => 'activity_registration.attendance_corrected',
                     'from_status' => $fromStatus,
                     'to_status' => $toStatus,
                     'metadata' => array_filter([
-                        'registration_id' => $registration->getKey(),
-                        'user_id' => $registration->user_id,
-                        'user_name' => $registration->user?->name,
+                        'registration_id' => $lockedRegistration->getKey(),
+                        'user_id' => $lockedRegistration->user_id,
+                        'user_name' => $lockedRegistration->user?->name,
                         'reason' => $validated['reason'],
                         'previous_attended_at' => $previousAttendedAt?->toIso8601String(),
                         'new_attended_at' => $newAttendedAt?->toIso8601String(),
@@ -79,7 +93,7 @@ class CorrectAttendance
                 ]);
             }
 
-            return $registration;
+            return $lockedRegistration;
         });
     }
 }
