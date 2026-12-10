@@ -77,6 +77,16 @@ class AdoptionTablePaginationTest extends TestCase
             $table = $component->instance()->getTable();
             $this->assertSame([20, 50], $table->getPaginationPageOptions());
             $this->assertSame(20, $table->getDefaultPaginationPageOption());
+
+            $sessionKey = $component->instance()->getTablePerPageSessionKey();
+
+            $component->set('tableRecordsPerPage', 50)
+                ->assertSet('tableRecordsPerPage', 50)
+                ->assertCanSeeTableRecords($records);
+
+            Livewire::test($page)
+                ->assertSet('tableRecordsPerPage', 50)
+                ->assertCanSeeTableRecords($records);
         }
     }
 }
