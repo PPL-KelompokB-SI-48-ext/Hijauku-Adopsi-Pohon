@@ -3,6 +3,7 @@
 namespace App\Actions\Trees;
 
 use App\Enums\TreeCondition;
+use App\Models\FieldAssignment;
 use App\Models\Plot;
 use App\Models\Tree;
 use App\Models\User;
@@ -100,9 +101,26 @@ class UpdateTree
             }
 
             if (isset($validated['plot_id']) && (int) $validated['plot_id'] !== (int) $lockedTree->plot_id) {
+                $currentPlot = Plot::query()->findOrFail($lockedTree->plot_id);
                 $targetPlot = Plot::query()
                     ->lockForUpdate()
                     ->findOrFail($validated['plot_id']);
+
+                if ((int) $targetPlot->site_id !== (int) $currentPlot->site_id) {
+                    $hasConflictingActiveAssignment = $lockedTree->fieldAssignments()
+                        ->whereIn('status', [
+                            FieldAssignment::STATUS_ASSIGNED,
+                            FieldAssignment::STATUS_CONFIRMED,
+                        ])
+                        ->whereHas('activity', fn ($query) => $query->where('site_id', '!=', $targetPlot->site_id))
+                        ->exists();
+
+                    if ($hasConflictingActiveAssignment) {
+                        throw ValidationException::withMessages([
+                            'plot_id' => 'Pohon tidak dapat dipindahkan ke lokasi lain karena masih memiliki penugasan lapangan aktif pada lokasi kegiatan saat ini.',
+                        ]);
+                    }
+                }
 
                 if ($targetPlot->status !== 'open') {
                     throw ValidationException::withMessages([

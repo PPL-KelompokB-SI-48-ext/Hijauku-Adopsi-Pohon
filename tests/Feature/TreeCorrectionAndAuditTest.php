@@ -7,10 +7,14 @@ use App\Enums\TreeCondition;
 use App\Enums\UserRole;
 use App\Filament\Manager\Resources\Trees\Pages\EditTree;
 use App\Filament\Manager\Resources\Trees\Pages\ListTrees;
+use App\Models\Activity;
 use App\Models\ActivityLog;
 use App\Models\AdoptionRequest;
 use App\Models\CarePlan;
+use App\Models\FieldAssignment;
 use App\Models\Plot;
+use App\Models\Program;
+use App\Models\Site;
 use App\Models\Tree;
 use App\Models\TreeSpecies;
 use App\Models\User;
@@ -246,5 +250,155 @@ class TreeCorrectionAndAuditTest extends TestCase
         $log = $tree->activityLogs()->with('actor')->latest('id')->firstOrFail();
         $this->assertSame('Pengelola Audit', $log->actor?->name);
         $this->assertSame('Koreksi kondisi melalui antarmuka pengelola.', $log->metadata['reason'] ?? null);
+    }
+
+    public function test_cross_site_plot_correction_is_rejected_while_tree_has_active_field_assignment(): void
+    {
+        $manager = $this->manager();
+        $staff = $this->fieldStaff();
+        $program = Program::factory()->create(['status' => 'active']);
+
+        $siteA = Site::factory()->create(['program_id' => $program->getKey(), 'name' => 'Lokasi A']);
+        $siteB = Site::factory()->create(['program_id' => $program->getKey(), 'name' => 'Lokasi B']);
+
+        $plotA = Plot::factory()->create(['site_id' => $siteA->getKey(), 'code' => 'QA-A1', 'capacity' => 10, 'status' => 'open']);
+        $plotB = Plot::factory()->create(['site_id' => $siteB->getKey(), 'code' => 'QA-B1-cross', 'capacity' => 10, 'status' => 'open']);
+
+        $tree = Tree::factory()->create(['plot_id' => $plotA->getKey(), 'code' => 'M09-CROSS-01']);
+
+        $activityA = Activity::create([
+            'site_id' => $siteA->getKey(),
+            'title' => 'Kegiatan Lokasi A',
+            'kind' => 'care',
+            'starts_at' => now()->addDay(),
+            'ends_at' => now()->addDay()->addHours(2),
+            'quota' => 10,
+            'status' => 'open',
+        ]);
+
+        FieldAssignment::create([
+            'activity_id' => $activityA->getKey(),
+            'tree_id' => $tree->getKey(),
+            'assignee_id' => $staff->getKey(),
+            'due_at' => now()->addDays(2),
+            'status' => FieldAssignment::STATUS_ASSIGNED,
+        ]);
+
+        // 1. Tolak di level action
+        try {
+            app(UpdateTree::class)->handle($manager, $tree, [
+                'plot_id' => $plotB->getKey(),
+                'reason' => 'Coba pindah lintas lokasi saat penugasan masih aktif.',
+            ]);
+            $this->fail('Perpindahan lintas lokasi seharusnya ditolak selama penugasan masih aktif.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('plot_id', $e->errors());
+            $this->assertSame($plotA->getKey(), $tree->fresh()->plot_id);
+        }
+
+        // 2. Tolak juga melalui form EditTree Livewire
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('app');
+
+        Livewire::test(EditTree::class, ['record' => $tree->getKey()])
+            ->fillForm([
+                'plot_id' => $plotB->getKey(),
+                'reason' => 'Coba pindah lintas lokasi dari UI.',
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['plot_id']);
+
+        $this->assertSame($plotA->getKey(), $tree->fresh()->plot_id);
+    }
+
+    public function test_same_site_plot_and_non_location_corrections_are_allowed_with_active_assignment(): void
+    {
+        $manager = $this->manager();
+        $staff = $this->fieldStaff();
+        $program = Program::factory()->create(['status' => 'active']);
+        $siteA = Site::factory()->create(['program_id' => $program->getKey(), 'name' => 'Lokasi A']);
+
+        $plotA1 = Plot::factory()->create(['site_id' => $siteA->getKey(), 'code' => 'QA-A1', 'capacity' => 10, 'status' => 'open']);
+        $plotA2 = Plot::factory()->create(['site_id' => $siteA->getKey(), 'code' => 'QA-A2', 'capacity' => 10, 'status' => 'open']);
+
+        $tree = Tree::factory()->create([
+            'plot_id' => $plotA1->getKey(),
+            'code' => 'M09-SAME-01',
+            'initial_condition' => TreeCondition::Baik->value,
+        ]);
+
+        $activityA = Activity::create([
+            'site_id' => $siteA->getKey(),
+            'title' => 'Kegiatan Lokasi A',
+            'kind' => 'care',
+            'starts_at' => now()->addDay(),
+            'ends_at' => now()->addDay()->addHours(2),
+            'quota' => 10,
+            'status' => 'open',
+        ]);
+
+        FieldAssignment::create([
+            'activity_id' => $activityA->getKey(),
+            'tree_id' => $tree->getKey(),
+            'assignee_id' => $staff->getKey(),
+            'due_at' => now()->addDays(2),
+            'status' => FieldAssignment::STATUS_CONFIRMED,
+        ]);
+
+        // 1. Pindah petak dalam lokasi yang sama tetap diizinkan
+        $moved = app(UpdateTree::class)->handle($manager, $tree, [
+            'plot_id' => $plotA2->getKey(),
+            'reason' => 'Penyesuaian petak dalam lokasi yang sama.',
+        ]);
+        $this->assertSame($plotA2->getKey(), $moved->fresh()->plot_id);
+
+        // 2. Edit nonlokasi tetap diizinkan
+        $edited = app(UpdateTree::class)->handle($manager, $tree->fresh(), [
+            'initial_condition' => TreeCondition::Cukup->value,
+            'reason' => 'Pembaruan kondisi awal tanpa mengubah lokasi.',
+        ]);
+        $this->assertSame(TreeCondition::Cukup->value, $edited->fresh()->initial_condition);
+    }
+
+    public function test_cross_site_plot_correction_is_allowed_for_completed_assignment_without_altering_history(): void
+    {
+        $manager = $this->manager();
+        $staff = $this->fieldStaff();
+        $program = Program::factory()->create(['status' => 'active']);
+
+        $siteA = Site::factory()->create(['program_id' => $program->getKey(), 'name' => 'Lokasi A']);
+        $siteB = Site::factory()->create(['program_id' => $program->getKey(), 'name' => 'Lokasi B']);
+
+        $plotA = Plot::factory()->create(['site_id' => $siteA->getKey(), 'code' => 'QA-A1', 'capacity' => 10, 'status' => 'open']);
+        $plotB = Plot::factory()->create(['site_id' => $siteB->getKey(), 'code' => 'QA-B1', 'capacity' => 10, 'status' => 'open']);
+
+        $tree = Tree::factory()->create(['plot_id' => $plotA->getKey(), 'code' => 'M09-DONE-01']);
+
+        $activityA = Activity::create([
+            'site_id' => $siteA->getKey(),
+            'title' => 'Kegiatan Lokasi A',
+            'kind' => 'care',
+            'starts_at' => now()->addDay(),
+            'ends_at' => now()->addDay()->addHours(2),
+            'quota' => 10,
+            'status' => 'open',
+        ]);
+
+        $completedAssignment = FieldAssignment::create([
+            'activity_id' => $activityA->getKey(),
+            'tree_id' => $tree->getKey(),
+            'assignee_id' => $staff->getKey(),
+            'due_at' => now()->subDay(),
+            'status' => FieldAssignment::STATUS_COMPLETED,
+        ]);
+
+        $updated = app(UpdateTree::class)->handle($manager, $tree, [
+            'plot_id' => $plotB->getKey(),
+            'reason' => 'Pindah lokasi setelah tugas sebelumnya selesai.',
+        ]);
+
+        $this->assertSame($plotB->getKey(), $updated->fresh()->plot_id);
+        $this->assertSame(FieldAssignment::STATUS_COMPLETED, $completedAssignment->fresh()->status);
+        $this->assertSame($activityA->getKey(), $completedAssignment->fresh()->activity_id);
     }
 }
