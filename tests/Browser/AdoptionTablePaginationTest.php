@@ -7,6 +7,7 @@ use App\Models\AdoptionRequest;
 use App\Models\Tree;
 use App\Models\User;
 use Illuminate\Support\Str;
+use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 class AdoptionTablePaginationTest extends DuskTestCase
@@ -57,5 +58,16 @@ class AdoptionTablePaginationTest extends DuskTestCase
                 'updated_at' => $createdAt,
             ]);
         }
+
+        $this->browse(function (Browser $browser) use (
+            $requestRowsAtFifty,
+            $agreementRowsAtFifty,
+        ): void {
+            $browser->visit('/login')
+                ->type('input[type="email"]', 'pengelola@hijauku.test')
+                ->type('input[type="password"]', (string) env('DEMO_PASSWORD', 'demo-hijauku'))
+                ->click('form button[type="submit"]')
+                ->waitForLocation('/app');
+        });
     }
 }
