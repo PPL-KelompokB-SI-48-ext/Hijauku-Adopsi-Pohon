@@ -74,7 +74,12 @@ class AdoptionTablePaginationTest extends DuskTestCase
                 ['/app/adoption-agreements', $agreementRowsAtFifty],
             ] as [$path, $rowsAtFifty]) {
                 $browser->visit($path)
-                    ->waitUntil("document.querySelectorAll('.fi-ta tbody tr').length === 20", 15);
+                    ->waitUntil("document.querySelectorAll('.fi-ta tbody tr').length === 20", 15)
+                    ->waitUntil(
+                        "Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').length > 0 && Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').every(element => element.value === '20')",
+                        15
+                    )
+                    ->assertMissing('.fi-ta select option[value="10"]');
             }
         });
     }
