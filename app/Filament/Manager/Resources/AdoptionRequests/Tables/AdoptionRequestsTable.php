@@ -134,7 +134,6 @@ class AdoptionRequestsTable
             ])
             ->emptyStateHeading('Belum ada permohonan adopsi')
             ->emptyStateDescription('Permohonan adopsi dari warga akan muncul di halaman ini.')
-            ->defaultPaginationPageOption(20)
             ->defaultSort('created_at', 'desc');
     }
 }
