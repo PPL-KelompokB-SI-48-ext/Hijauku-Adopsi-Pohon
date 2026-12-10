@@ -34,6 +34,17 @@ class AdoptionTablePaginationTest extends TestCase
             ]);
 
             $createdAt = now()->startOfDay()->addSeconds($index);
+            $request = AdoptionRequest::query()->create([
+                'tree_id' => $tree->getKey(),
+                'requester_id' => $citizen->getKey(),
+                'reviewer_id' => $manager->getKey(),
+                'reason' => 'Permohonan uji paginasi '.$index,
+                'status' => 'approved',
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
+
+            $requests[] = $request;
         }
     }
 }
