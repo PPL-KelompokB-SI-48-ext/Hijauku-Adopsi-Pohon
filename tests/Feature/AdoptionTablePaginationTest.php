@@ -7,6 +7,7 @@ use App\Models\AdoptionRequest;
 use App\Models\Tree;
 use App\Models\User;
 use Database\Seeders\DemoWorkspaceSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -57,5 +58,8 @@ class AdoptionTablePaginationTest extends TestCase
                 'updated_at' => $createdAt,
             ]);
         }
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('app');
     }
 }
