@@ -80,6 +80,11 @@ class AdoptionTablePaginationTest extends DuskTestCase
                         15
                     )
                     ->assertMissing('.fi-ta select option[value="10"]');
+
+                $browser->select(
+                    'label.fi-pagination-records-per-page-select:not(.fi-compact) select[wire\\:model\\.live="tableRecordsPerPage"]',
+                    '50'
+                );
             }
         });
     }
