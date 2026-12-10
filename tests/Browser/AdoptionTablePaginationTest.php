@@ -68,6 +68,13 @@ class AdoptionTablePaginationTest extends DuskTestCase
                 ->type('input[type="password"]', (string) env('DEMO_PASSWORD', 'demo-hijauku'))
                 ->click('form button[type="submit"]')
                 ->waitForLocation('/app');
+
+            foreach ([
+                ['/app/adoption-requests', $requestRowsAtFifty],
+                ['/app/adoption-agreements', $agreementRowsAtFifty],
+            ] as [$path, $rowsAtFifty]) {
+                $browser->visit($path);
+            }
         });
     }
 }
