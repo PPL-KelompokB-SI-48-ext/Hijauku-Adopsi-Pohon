@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\AdoptionAgreement;
+use App\Models\AdoptionRequest;
 use App\Models\Tree;
 use App\Models\User;
 use Database\Seeders\DemoWorkspaceSeeder;
@@ -19,5 +21,7 @@ class AdoptionTablePaginationTest extends TestCase
         $manager = User::query()->where('email', 'pengelola@hijauku.test')->sole();
         $citizen = User::query()->where('email', 'warga@hijauku.test')->sole();
         $sourceTree = Tree::query()->where('code', 'POHON-DEMO-001')->sole();
+        $requests = [];
+        $agreements = [];
     }
 }
