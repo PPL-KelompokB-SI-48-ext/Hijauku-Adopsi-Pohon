@@ -85,6 +85,12 @@ class AdoptionTablePaginationTest extends DuskTestCase
                     'label.fi-pagination-records-per-page-select:not(.fi-compact) select[wire\\:model\\.live="tableRecordsPerPage"]',
                     '50'
                 );
+
+                $browser->waitUntil(
+                    "Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').length > 0 && Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').every(element => element.value === '50')",
+                    15
+                )
+                    ->waitUntil("document.querySelectorAll('.fi-ta tbody tr').length === {$rowsAtFifty}", 15);
             }
         });
     }
