@@ -69,6 +69,10 @@ class AdoptionTablePaginationTest extends TestCase
             [ListAdoptionRequests::class, $requests],
             [ListAdoptionAgreements::class, $agreements],
         ] as [$page, $records]) {
+            $component = Livewire::test($page)
+                ->assertSet('tableRecordsPerPage', 20)
+                ->assertCanSeeTableRecords(array_slice($records, 1))
+                ->assertCanNotSeeTableRecords([$records[0]]);
         }
     }
 }
