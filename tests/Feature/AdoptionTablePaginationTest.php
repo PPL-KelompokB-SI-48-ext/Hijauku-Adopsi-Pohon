@@ -73,6 +73,10 @@ class AdoptionTablePaginationTest extends TestCase
                 ->assertSet('tableRecordsPerPage', 20)
                 ->assertCanSeeTableRecords(array_slice($records, 1))
                 ->assertCanNotSeeTableRecords([$records[0]]);
+
+            $table = $component->instance()->getTable();
+            $this->assertSame([20, 50], $table->getPaginationPageOptions());
+            $this->assertSame(20, $table->getDefaultPaginationPageOption());
         }
     }
 }
