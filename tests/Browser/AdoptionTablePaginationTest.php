@@ -6,6 +6,7 @@ use App\Models\AdoptionAgreement;
 use App\Models\AdoptionRequest;
 use App\Models\Tree;
 use App\Models\User;
+use Illuminate\Support\Str;
 use Tests\DuskTestCase;
 
 class AdoptionTablePaginationTest extends DuskTestCase
@@ -23,5 +24,17 @@ class AdoptionTablePaginationTest extends DuskTestCase
             ->firstOrFail();
         $requestRowsAtFifty = min(AdoptionRequest::query()->count() + 21, 50);
         $agreementRowsAtFifty = min(AdoptionAgreement::query()->count() + 21, 50);
+
+        foreach (range(1, 21) as $index) {
+            $tree = Tree::query()->create([
+                'species_id' => $sourceTree->species_id,
+                'plot_id' => $sourceTree->plot_id,
+                'batch_id' => null,
+                'code' => 'DUSK-HAP83-'.Str::upper(Str::random(8)),
+                'initial_condition' => $sourceTree->initial_condition,
+            ]);
+
+            $createdAt = now()->startOfDay()->addSeconds($index);
+        }
     }
 }
