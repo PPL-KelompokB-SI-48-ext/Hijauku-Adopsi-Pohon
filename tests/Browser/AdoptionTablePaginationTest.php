@@ -44,6 +44,18 @@ class AdoptionTablePaginationTest extends DuskTestCase
                 'created_at' => $createdAt,
                 'updated_at' => $createdAt,
             ]);
+
+            AdoptionAgreement::query()->create([
+                'request_id' => $request->getKey(),
+                'tree_id' => $tree->getKey(),
+                'adopter_id' => $citizen->getKey(),
+                'terms' => 'Ketentuan uji paginasi.',
+                'starts_on' => '2026-12-01',
+                'ends_on' => '2026-12-31',
+                'status' => 'active',
+                'created_at' => $createdAt,
+                'updated_at' => $createdAt,
+            ]);
         }
     }
 }
