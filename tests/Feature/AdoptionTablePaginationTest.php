@@ -23,5 +23,17 @@ class AdoptionTablePaginationTest extends TestCase
         $sourceTree = Tree::query()->where('code', 'POHON-DEMO-001')->sole();
         $requests = [];
         $agreements = [];
+
+        foreach (range(1, 21) as $index) {
+            $tree = Tree::query()->create([
+                'species_id' => $sourceTree->species_id,
+                'plot_id' => $sourceTree->plot_id,
+                'batch_id' => null,
+                'code' => 'HAP83-PAGINATION-'.$index,
+                'initial_condition' => $sourceTree->initial_condition,
+            ]);
+
+            $createdAt = now()->startOfDay()->addSeconds($index);
+        }
     }
 }
