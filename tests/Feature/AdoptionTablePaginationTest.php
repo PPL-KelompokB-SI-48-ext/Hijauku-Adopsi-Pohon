@@ -87,6 +87,13 @@ class AdoptionTablePaginationTest extends TestCase
             Livewire::test($page)
                 ->assertSet('tableRecordsPerPage', 50)
                 ->assertCanSeeTableRecords($records);
+
+            session()->put($sessionKey, 10);
+
+            Livewire::test($page)
+                ->assertSet('tableRecordsPerPage', 20)
+                ->assertCanSeeTableRecords(array_slice($records, 1))
+                ->assertCanNotSeeTableRecords([$records[0]]);
         }
     }
 }
