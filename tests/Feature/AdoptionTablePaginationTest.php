@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Manager\Resources\AdoptionAgreements\Pages\ListAdoptionAgreements;
+use App\Filament\Manager\Resources\AdoptionRequests\Pages\ListAdoptionRequests;
 use App\Models\AdoptionAgreement;
 use App\Models\AdoptionRequest;
 use App\Models\Tree;
@@ -9,6 +11,7 @@ use App\Models\User;
 use Database\Seeders\DemoWorkspaceSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AdoptionTablePaginationTest extends TestCase
@@ -61,5 +64,11 @@ class AdoptionTablePaginationTest extends TestCase
 
         $this->actingAs($manager);
         Filament::setCurrentPanel('app');
+
+        foreach ([
+            [ListAdoptionRequests::class, $requests],
+            [ListAdoptionAgreements::class, $agreements],
+        ] as [$page, $records]) {
+        }
     }
 }
