@@ -73,7 +73,8 @@ class AdoptionTablePaginationTest extends DuskTestCase
                 ['/app/adoption-requests', $requestRowsAtFifty],
                 ['/app/adoption-agreements', $agreementRowsAtFifty],
             ] as [$path, $rowsAtFifty]) {
-                $browser->visit($path);
+                $browser->visit($path)
+                    ->waitUntil("document.querySelectorAll('.fi-ta tbody tr').length === 20", 15);
             }
         });
     }
