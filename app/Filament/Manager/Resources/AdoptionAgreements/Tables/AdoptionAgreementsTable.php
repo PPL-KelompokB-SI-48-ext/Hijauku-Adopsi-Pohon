@@ -104,6 +104,8 @@ class AdoptionAgreementsTable
                 'Buat kesepakatan dari permohonan adopsi yang telah disetujui.'
             )
             ->emptyStateIcon('heroicon-o-document-text')
+            ->paginated([10, 20, 50])
+            ->defaultPaginationPageOption(20)
             ->defaultSort('created_at', 'desc');
     }
 }
