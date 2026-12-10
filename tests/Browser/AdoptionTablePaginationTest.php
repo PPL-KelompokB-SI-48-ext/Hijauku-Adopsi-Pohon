@@ -90,6 +90,12 @@ class AdoptionTablePaginationTest extends DuskTestCase
                     "Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').length > 0 && Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').every(element => element.value === '50')",
                     15
                 )
+                    ->waitUntil("document.querySelectorAll('.fi-ta tbody tr').length === {$rowsAtFifty}", 15)
+                    ->refresh()
+                    ->waitUntil(
+                        "Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').length > 0 && Array.from(document.querySelectorAll('select')).filter(element => element.getAttribute('wire:model.live') === 'tableRecordsPerPage').every(element => element.value === '50')",
+                        15
+                    )
                     ->waitUntil("document.querySelectorAll('.fi-ta tbody tr').length === {$rowsAtFifty}", 15);
             }
         });
