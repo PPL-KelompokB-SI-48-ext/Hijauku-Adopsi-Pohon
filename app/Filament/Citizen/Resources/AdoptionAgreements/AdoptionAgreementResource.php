@@ -65,6 +65,8 @@ class AdoptionAgreementResource extends Resource
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'awaiting_acceptance' => 'Menunggu Persetujuan',
                         'active' => 'Aktif',
+                        'completed' => 'Selesai',
+                        'terminated' => 'Dihentikan',
                         default => $state,
                     })
                     ->color(fn (string $state): string => match ($state) {
@@ -100,7 +102,17 @@ class AdoptionAgreementResource extends Resource
                                 ->success()
                                 ->send();
                         } catch (ValidationException $exception) {
-                            throw $exception;
+                            $message = collect($exception->errors())->flatten()->first();
+
+                            if (! is_string($message)) {
+                                throw $exception;
+                            }
+
+                            Notification::make()
+                                ->title('Kesepakatan tidak dapat diterima')
+                                ->body($message)
+                                ->danger()
+                                ->send();
                         }
                     }),
             ]);

@@ -47,7 +47,7 @@ Panel gate bukan pengganti Policy. Model baru harus memiliki Policy sebelum Reso
 - Kehadiran M08 direncanakan untuk pengelola pada HAP-29. `ActivityRegistrationPolicy::viewAny()` pada scaffold masih membatasi daftar ke warga; implementasi HAP-29 harus menyesuaikan izin/query yang diperlukan dan menguji manager serta batas record. Panel manager saja tidak mengizinkan daftar secara otomatis.
 - Permohonan adopsi: warga dapat membuat dan melihat miliknya; aksi review hanya pengelola dan pelaku tidak boleh meninjau permohonannya sendiri.
 - Kesepakatan: warga hanya melihat miliknya; aksi accept hanya pemilik kesepakatan berstatus awaiting_acceptance.
-- Laporan masalah: warga/petugas dapat membuat serta membaca laporannya sendiri.
+- Laporan masalah: warga dan petugas dapat membuat serta membaca laporannya sendiri; petugas yang ditugaskan juga dapat mengakses laporan penanganannya.
 - Rencana perawatan: petugas hanya dapat membaca rencana dari assignment miliknya.
 - Realisasi dan pengamatan: petugas dapat membuat dan membaca kirimannya sendiri; verifikasi hanya pengelola yang bukan pengirim.
 
@@ -101,6 +101,8 @@ Rancangan awal mengusulkan PostgreSQL 18. Untuk starter Sprint 0, PM menetapkan 
 **Sudah tersedia di `main`:** fondasi Laravel/Filament, tiga panel dan gate role, Policy dasar, model/migration awal, seeder demo, beranda publik, serta modul Sprint 1 yang sudah diterima. M01-M02 ada di PR sebelumnya dan PR #20; M04-M05 masuk melalui PR #24; M07-M08 melalui PR #30; M10-M11 melalui PR #28; M13-M14 melalui PR #29. Lima PR anggota tersebut sudah merged dan pemeriksaan CI `main` terbaru lulus. Rincian tampilan per modul dan batas frame Stitch ada di `docs/ui-design.md`.
 
 **Belum masuk `main`:** M03 HJK-007/HJK-008 (HAP-13/HAP-14) sudah selesai dan CI pada branch Yoga lulus, tetapi menunggu PR integrasi Sprint 2 sesuai jadwal. HJK-009/HAP-15 belum dikerjakan. M06, M09, M12, dan M15 juga masih dikerjakan di Sprint 2. Jangan membaca status Jira Done pada branch pribadi sebagai bukti bahwa perubahan sudah ada di `main`.
+
+**M12 HJK-034-HJK-036 pada branch `arif`:** warga dan petugas dapat mengirim laporan untuk pohon yang menjadi hak aksesnya, dengan foto privat dan tingkat penanganan wajib. Pengelola dapat menolak laporan dengan alasan, atau memilih petugas lapangan aktif untuk mengubah status `submitted` menjadi `in_progress`. Petugas yang ditugaskan dapat mengisi catatan penyelesaian dan mengubah status menjadi `resolved`. Actor, transisi, waktu, alasan/catatan, dan penugasan tercatat melalui `activity_logs`; pelapor tetap dapat melihat status dan catatan. Perubahan ini belum masuk `main`.
 
 **Belum dianggap selesai:** story Sprint 2 yang masih In Progress/To Do, tes UAT lintas modul setelah integrasi PR, pemeriksaan deploy dan dokumentasi rilis. Pekerjaan tambahan seperti filter ownership, upload bukti privat, dashboard berisi metrik, dan notifikasi hanya dikerjakan jika acceptance story mencakupnya. Fitur tidak dianggap selesai hanya karena tabel/model atau shell panel tersedia.
 

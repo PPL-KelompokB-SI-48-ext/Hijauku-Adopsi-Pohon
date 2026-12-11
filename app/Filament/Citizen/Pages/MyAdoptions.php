@@ -6,6 +6,7 @@ use App\Actions\Adoptions\AcceptAdoptionAgreementAction;
 use App\Actions\Adoptions\WithdrawAdoptionRequestAction;
 use App\Models\AdoptionAgreement;
 use App\Models\AdoptionRequest;
+use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Tables\Columns\TextColumn;
@@ -14,9 +15,12 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use BackedEnum;
 use UnitEnum;
 
 class MyAdoptions extends Page implements HasTable
@@ -27,13 +31,17 @@ class MyAdoptions extends Page implements HasTable
 
     protected static ?string $navigationLabel = 'Adopsi Saya';
 
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHeart;
+
     protected static string|UnitEnum|null $navigationGroup = 'Adopsi';
 
     protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.citizen.pages.my-adoptions';
 
-    public string $activeTab = 'agreements';
+    public string $activeTab = 'requests';
+
+    public ?string $acceptanceError = null;
 
     public function getTitle(): string
     {
@@ -52,8 +60,43 @@ class MyAdoptions extends Page implements HasTable
     public function getSubheading(): ?string
     {
         return $this->activeTab === 'agreements'
-            ? 'Perjanjian komitmen adopsi pohon resmi dengan pengelola yang siap disepakati dan dipantau.'
+            ? 'Kesepakatan komitmen adopsi pohon Anda dengan pengelola program Hijauku.'
             : 'Pantau permohonan adopsi pohon Anda dalam satu halaman.';
+    }
+
+    protected function getViewData(): array
+    {
+        $citizen = auth()->user();
+
+        abort_unless($citizen instanceof User, 403);
+
+        $requestSummary = AdoptionRequest::query()
+            ->where('requester_id', $citizen->getKey())
+            ->selectRaw(
+                'COUNT(*) AS total, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS submitted',
+                ['submitted']
+            )
+            ->first();
+
+        $agreementSummary = AdoptionAgreement::query()
+            ->where('adopter_id', $citizen->getKey())
+            ->selectRaw(
+                'COUNT(*) AS total, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS awaiting_acceptance, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS active',
+                ['awaiting_acceptance', 'active']
+            )
+            ->first();
+
+        return [
+            'requestCount' => (int) ($requestSummary?->total ?? 0),
+            'submittedRequestCount' => (int) ($requestSummary?->submitted ?? 0),
+            'agreementCount' => (int) ($agreementSummary?->total ?? 0),
+            'pendingAgreementCount' => (int) ($agreementSummary?->awaiting_acceptance ?? 0),
+            'activeAgreementCount' => (int) ($agreementSummary?->active ?? 0),
+            'accountLabel' => filled($citizen->email_verified_at)
+                ? 'Akun Terverifikasi: '.$citizen->name
+                : 'Akun: '.$citizen->name,
+            'isAccountVerified' => filled($citizen->email_verified_at),
+        ];
     }
 
     protected function getHeaderActions(): array
@@ -74,6 +117,7 @@ class MyAdoptions extends Page implements HasTable
         }
 
         $this->activeTab = $tab;
+        $this->acceptanceError = null;
 
         $this->resetTable();
     }
@@ -262,10 +306,22 @@ class MyAdoptions extends Page implements HasTable
                 ->visible(fn (AdoptionAgreement $record): bool => $record->status === 'awaiting_acceptance'
                     && auth()->user()->can('accept', $record))
                 ->action(function (AdoptionAgreement $record): void {
-                    app(AcceptAdoptionAgreementAction::class)
-                        ->handle(auth()->user(), $record);
+                    $this->acceptanceError = null;
 
-                    $this->resetTable();
+                    try {
+                        app(AcceptAdoptionAgreementAction::class)
+                            ->handle(auth()->user(), $record);
+
+                        $this->resetTable();
+                    } catch (ValidationException $exception) {
+                        $message = collect($exception->errors())->flatten()->first();
+
+                        if (! is_string($message)) {
+                            throw $exception;
+                        }
+
+                        $this->acceptanceError = $message;
+                    }
                 }),
         ];
     }

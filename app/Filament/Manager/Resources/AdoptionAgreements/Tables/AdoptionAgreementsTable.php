@@ -42,7 +42,7 @@ class AdoptionAgreementsTable
                     ->label('Status Kesepakatan')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'awaiting_acceptance' => 'Menunggu Warga',
+                        'awaiting_acceptance' => 'Menunggu Persetujuan Warga',
                         'active' => 'Aktif',
                         'completed' => 'Selesai',
                         'terminated' => 'Dihentikan',
@@ -61,7 +61,7 @@ class AdoptionAgreementsTable
                     ->label('Status Kesepakatan')
                     ->placeholder('Semua Status')
                     ->options([
-                        'awaiting_acceptance' => 'Menunggu Warga',
+                        'awaiting_acceptance' => 'Menunggu Persetujuan Warga',
                         'active' => 'Aktif',
                         'completed' => 'Selesai',
                         'terminated' => 'Dihentikan',

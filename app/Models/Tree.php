@@ -51,6 +51,11 @@ class Tree extends Model
         return $this->hasMany(TreeAdoptionAllocation::class);
     }
 
+    public function fieldAssignments(): HasMany
+    {
+        return $this->hasMany(FieldAssignment::class);
+    }
+
     public function issues(): HasMany
     {
         return $this->hasMany(TreeIssue::class);
@@ -69,11 +74,6 @@ class Tree extends Model
     public function growthObservations(): HasMany
     {
         return $this->hasMany(GrowthObservation::class);
-    }
-
-    public function fieldAssignments(): HasMany
-    {
-        return $this->hasMany(FieldAssignment::class);
     }
 
     public function activityLogs(): MorphMany
@@ -149,6 +149,28 @@ class Tree extends Model
             ->where('requester_id', $user->getKey())
             ->whereIn('status', ['draft', 'submitted'])
             ->exists();
+    }
+
+    public function scopeReportableBy(Builder $query, User $reporter): Builder
+    {
+        if ($reporter->isCitizen()) {
+            return $query->whereHas('adoptionAllocations', function (Builder $allocation) use ($reporter): void {
+                $allocation
+                    ->where('status', 'active')
+                    ->whereHas('agreement', fn (Builder $agreement) => $agreement
+                        ->where('adopter_id', $reporter->getKey())
+                        ->where('status', 'active'));
+            });
+        }
+
+        if ($reporter->isFieldStaff()) {
+            return $query->whereHas(
+                'fieldAssignments',
+                fn (Builder $assignment) => $assignment->where('assignee_id', $reporter->getKey())
+            );
+        }
+
+        return $query->whereIn('trees.id', []);
     }
 
     /**

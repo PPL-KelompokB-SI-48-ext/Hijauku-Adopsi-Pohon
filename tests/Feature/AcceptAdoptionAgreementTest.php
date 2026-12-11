@@ -25,7 +25,9 @@ class AcceptAdoptionAgreementTest extends TestCase
 
     public function test_citizen_can_accept_their_own_agreement(): void
     {
-        $agreement = $this->agreement();
+        $this->travelTo('2026-11-20 12:00:00');
+
+        $agreement = $this->agreement('2026-11-01', '2026-11-20');
         $citizen = User::query()->findOrFail($agreement->adopter_id);
         $allocation = $agreement->allocation()->firstOrFail();
         $reservedAt = $allocation->reserved_at?->toDateTimeString();
@@ -62,6 +64,67 @@ class AcceptAdoptionAgreementTest extends TestCase
             'from_status' => 'awaiting_acceptance',
             'to_status' => 'active',
         ]);
+    }
+
+    public function test_citizen_cannot_accept_an_expired_agreement(): void
+    {
+        $this->travelTo('2026-11-20 12:00:00');
+
+        $agreement = $this->agreement('2026-11-01', '2026-11-19');
+        $citizen = User::query()->findOrFail($agreement->adopter_id);
+
+        try {
+            app(AcceptAdoptionAgreementAction::class)->handle($citizen, $agreement);
+        } catch (ValidationException $exception) {
+            $this->assertSame(
+                ['Masa kesepakatan telah berakhir dan tidak dapat diterima.'],
+                $exception->errors()['agreement']
+            );
+
+            $this->assertSame('awaiting_acceptance', $agreement->fresh()->status);
+            $this->assertNull($agreement->fresh()->accepted_at);
+            $this->assertDatabaseHas('tree_adoption_allocations', [
+                'agreement_id' => $agreement->id,
+                'status' => 'awaiting_acceptance',
+            ]);
+            $this->assertDatabaseMissing('activity_logs', [
+                'subject_type' => AdoptionAgreement::class,
+                'subject_id' => $agreement->id,
+                'action' => 'adoption_agreement.accepted',
+            ]);
+
+            return;
+        }
+
+        $this->fail('Kesepakatan yang periodenya telah berakhir tidak boleh diterima.');
+    }
+
+    public function test_citizen_cannot_accept_an_agreement_before_its_start_date(): void
+    {
+        $this->travelTo('2026-11-20 12:00:00');
+
+        $agreement = $this->agreement('2026-11-21', '2027-11-20');
+        $citizen = User::query()->findOrFail($agreement->adopter_id);
+
+        try {
+            app(AcceptAdoptionAgreementAction::class)->handle($citizen, $agreement);
+        } catch (ValidationException $exception) {
+            $this->assertSame(
+                ['Periode kesepakatan belum dimulai dan belum dapat diterima.'],
+                $exception->errors()['agreement']
+            );
+
+            $this->assertSame('awaiting_acceptance', $agreement->fresh()->status);
+            $this->assertNull($agreement->fresh()->accepted_at);
+            $this->assertDatabaseHas('tree_adoption_allocations', [
+                'agreement_id' => $agreement->id,
+                'status' => 'awaiting_acceptance',
+            ]);
+
+            return;
+        }
+
+        $this->fail('Kesepakatan yang periodenya belum dimulai tidak boleh diterima.');
     }
 
     public function test_other_citizen_cannot_accept_the_agreement(): void
@@ -109,6 +172,8 @@ class AcceptAdoptionAgreementTest extends TestCase
 
     public function test_agreement_cannot_be_accepted_twice(): void
     {
+        $this->travelTo('2026-11-20 12:00:00');
+
         $agreement = $this->agreement();
         $citizen = User::query()->findOrFail($agreement->adopter_id);
 
@@ -189,8 +254,10 @@ class AcceptAdoptionAgreementTest extends TestCase
         $this->fail('Penerimaan kesepakatan seharusnya ditolak.');
     }
 
-    private function agreement(): AdoptionAgreement
-    {
+    private function agreement(
+        string $startsOn = '2026-11-20',
+        string $endsOn = '2027-11-20'
+    ): AdoptionAgreement {
         $citizen = User::factory()->create([
             'role' => UserRole::Citizen,
             'is_active' => true,
@@ -203,19 +270,21 @@ class AcceptAdoptionAgreementTest extends TestCase
             'status' => 'approved',
         ]);
 
-        return $this->createAgreement($request);
+        return $this->createAgreement($request, $startsOn, $endsOn);
     }
 
     private function createAgreement(
-        AdoptionRequest $request
+        AdoptionRequest $request,
+        string $startsOn,
+        string $endsOn
     ): AdoptionAgreement {
         $agreement = AdoptionAgreement::query()->create([
             'request_id' => $request->id,
             'tree_id' => $request->tree_id,
             'adopter_id' => $request->requester_id,
             'terms' => 'Pengadopsi wajib merawat pohon secara rutin.',
-            'starts_on' => '2026-11-20',
-            'ends_on' => '2027-11-20',
+            'starts_on' => $startsOn,
+            'ends_on' => $endsOn,
             'status' => 'awaiting_acceptance',
         ]);
 
