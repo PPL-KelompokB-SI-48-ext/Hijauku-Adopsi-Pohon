@@ -3,12 +3,15 @@
 namespace App\Filament\Citizen\Resources\Registrations\Tables;
 
 use App\Actions\Activities\CancelActivityRegistration;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\ActivityRegistration;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class RegistrationsTable
@@ -55,7 +58,22 @@ class RegistrationsTable
                     ->placeholder('-')
                     ->sortable(),
             ])
-            ->actions([
+            ->filters([
+                SelectFilter::make('status')
+                    ->label('Status')
+                    ->placeholder('Semua Status')
+                    ->options([
+                        'registered' => 'Terdaftar',
+                        'attended' => 'Hadir',
+                        'cancelled' => 'Dibatalkan',
+                    ])
+                    ->native(false),
+            ], layout: FiltersLayout::AboveContent)
+            ->deferFilters(false)
+            ->searchPlaceholder('Cari pendaftaran...')
+            ->headerActions([ResetTableControls::make()])
+            ->recordActionsColumnLabel('Aksi')
+            ->recordActions([
                 Action::make('cancelRegistration')
                     ->label('Tarik Pendaftaran')
                     ->icon('heroicon-o-x-circle')
@@ -89,6 +107,8 @@ class RegistrationsTable
                             ->send();
                     }),
             ])
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->emptyStateHeading('Belum ada pendaftaran kegiatan')
             ->emptyStateDescription('Anda belum mendaftar pada kegiatan lapangan manapun.')
             ->emptyStateIcon('heroicon-o-ticket')

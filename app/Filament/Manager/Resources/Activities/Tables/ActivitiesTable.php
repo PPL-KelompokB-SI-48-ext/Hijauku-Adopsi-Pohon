@@ -6,6 +6,7 @@ use App\Actions\Activities\CancelActivity;
 use App\Actions\Activities\CloseActivity;
 use App\Actions\Activities\OpenActivity;
 use App\Actions\Activities\UpdateActivityQuota;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\Activity;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -15,6 +16,8 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ActivitiesTable
@@ -74,7 +77,33 @@ class ActivitiesTable
                         default => 'info',
                     }),
             ])
-            ->actions([
+            ->filters([
+                SelectFilter::make('status')
+                    ->label('Status')
+                    ->placeholder('Semua Status')
+                    ->options([
+                        'draft' => 'Draf',
+                        'open' => 'Terbuka',
+                        'completed' => 'Selesai',
+                        'cancelled' => 'Dibatalkan',
+                    ])
+                    ->native(false),
+                SelectFilter::make('kind')
+                    ->label('Jenis')
+                    ->placeholder('Semua Jenis')
+                    ->options([
+                        'care' => 'Perawatan',
+                        'planting' => 'Penanaman',
+                        'maintenance' => 'Pemeliharaan',
+                        'socialization' => 'Sosialisasi',
+                    ])
+                    ->native(false),
+            ], layout: FiltersLayout::AboveContent)
+            ->deferFilters(false)
+            ->searchPlaceholder('Cari kegiatan...')
+            ->headerActions([ResetTableControls::make()])
+            ->recordActionsColumnLabel('Aksi')
+            ->recordActions([
                 ActionGroup::make([
                     Action::make('open')
                         ->label('Buka Kegiatan')
@@ -251,6 +280,8 @@ class ActivitiesTable
                     ->icon('heroicon-m-ellipsis-horizontal')
                     ->tooltip('Aksi Kegiatan'),
             ])
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->emptyStateHeading('Belum ada kegiatan lapangan')
             ->emptyStateDescription('Tambahkan kegiatan lapangan baru untuk mulai menjadwalkan aksi di lokasi.')
             ->emptyStateIcon('heroicon-o-calendar-days')

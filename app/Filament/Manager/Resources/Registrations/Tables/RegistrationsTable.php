@@ -4,6 +4,7 @@ namespace App\Filament\Manager\Resources\Registrations\Tables;
 
 use App\Actions\Activities\CorrectAttendance;
 use App\Actions\Activities\RecordAttendance;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\ActivityRegistration;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -13,6 +14,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
@@ -65,18 +67,26 @@ class RegistrationsTable
             ->filters([
                 SelectFilter::make('activity_id')
                     ->label('Kegiatan')
+                    ->placeholder('Semua Kegiatan')
                     ->relationship('activity', 'title')
                     ->searchable()
-                    ->preload(),
+                    ->preload()
+                    ->native(false),
                 SelectFilter::make('status')
                     ->label('Status Kehadiran')
+                    ->placeholder('Semua Status')
                     ->options([
                         'registered' => 'Terdaftar (Belum Hadir)',
                         'attended' => 'Hadir',
                         'cancelled' => 'Dibatalkan',
-                    ]),
-            ])
-            ->actions([
+                    ])
+                    ->native(false),
+            ], layout: FiltersLayout::AboveContent)
+            ->deferFilters(false)
+            ->searchPlaceholder('Cari peserta atau kegiatan...')
+            ->headerActions([ResetTableControls::make()])
+            ->recordActionsColumnLabel('Aksi')
+            ->recordActions([
                 ActionGroup::make([
                     Action::make('recordAttendance')
                         ->label('Tandai Hadir')
@@ -178,6 +188,8 @@ class RegistrationsTable
                     ->icon('heroicon-m-ellipsis-horizontal')
                     ->tooltip('Aksi Presensi'),
             ])
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->emptyStateHeading('Belum ada data pendaftaran/kehadiran')
             ->emptyStateDescription('Peserta yang mendaftar pada kegiatan lapangan akan tampil di sini.')
             ->emptyStateIcon('heroicon-o-clipboard-document-check')

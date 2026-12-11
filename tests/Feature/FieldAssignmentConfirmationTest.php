@@ -6,6 +6,7 @@ use App\Actions\FieldAssignments\ConfirmFieldAssignment;
 use App\Actions\FieldAssignments\RejectFieldAssignment;
 use App\Enums\UserRole;
 use App\Filament\FieldStaff\Resources\FieldAssignments\Pages\ListFieldAssignments as FieldStaffListFieldAssignments;
+use App\Filament\FieldStaff\Widgets\MyAssignmentsOverviewWidget;
 use App\Filament\Manager\Resources\FieldAssignments\Pages\ListFieldAssignments as ManagerListFieldAssignments;
 use App\Models\Activity;
 use App\Models\ActivityLog;
@@ -225,6 +226,34 @@ class FieldAssignmentConfirmationTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
         app(ConfirmFieldAssignment::class)->handle($staff, $assignment);
+    }
+
+    public function test_field_staff_overview_widget_and_table_filters_work_for_own_assignments(): void
+    {
+        $manager = $this->manager();
+        $staffA = $this->fieldStaff('Petugas Ringkasan');
+        $staffB = $this->fieldStaff('Petugas Lain');
+        $site = $this->site($manager);
+        $activity = $this->activity($site);
+        $tree = $this->tree($site);
+
+        $assigned = $this->assignment($activity, $tree, $staffA, FieldAssignment::STATUS_ASSIGNED);
+        $confirmed = $this->assignment($activity, $tree, $staffA, FieldAssignment::STATUS_CONFIRMED);
+        $this->assignment($activity, $tree, $staffB, FieldAssignment::STATUS_ASSIGNED);
+
+        $this->openFieldStaffPanelAs($staffA);
+
+        Livewire::test(MyAssignmentsOverviewWidget::class)
+            ->assertSee('Total Tugas Saya')
+            ->assertSee('2')
+            ->assertSee('Menunggu Konfirmasi')
+            ->assertSee('1');
+
+        Livewire::test(FieldStaffListFieldAssignments::class)
+            ->assertTableFilterExists('status')
+            ->filterTable('status', FieldAssignment::STATUS_CONFIRMED)
+            ->assertCanSeeTableRecords([$confirmed])
+            ->assertCanNotSeeTableRecords([$assigned]);
     }
 
     private function openFieldStaffPanelAs(User $staff): void

@@ -505,6 +505,42 @@ class ActivityCloseAndCancelTest extends TestCase
         $this->assertSame(0, $activity->activityLogs()->where('action', 'activity.cancelled')->count());
     }
 
+    public function test_manager_activities_table_supports_status_and_kind_filters(): void
+    {
+        $manager = $this->manager();
+        $site = $this->site($manager);
+
+        $openCare = Activity::query()->create([
+            'site_id' => $site->getKey(),
+            'title' => 'Perawatan Terbuka',
+            'kind' => 'care',
+            'starts_at' => now()->addDay(),
+            'ends_at' => now()->addDay()->addHours(2),
+            'quota' => 10,
+            'status' => 'open',
+        ]);
+
+        $completedPlanting = Activity::query()->create([
+            'site_id' => $site->getKey(),
+            'title' => 'Penanaman Selesai',
+            'kind' => 'planting',
+            'starts_at' => now()->subDay(),
+            'ends_at' => now()->subDay()->addHours(2),
+            'quota' => 15,
+            'status' => 'completed',
+        ]);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('app');
+
+        Livewire::test(ListActivities::class)
+            ->assertTableFilterExists('status')
+            ->assertTableFilterExists('kind')
+            ->filterTable('status', 'open')
+            ->assertCanSeeTableRecords([$openCare])
+            ->assertCanNotSeeTableRecords([$completedPlanting]);
+    }
+
     private function manager(): User
     {
         return User::factory()->create([

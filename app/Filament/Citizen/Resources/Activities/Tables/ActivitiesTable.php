@@ -3,12 +3,15 @@
 namespace App\Filament\Citizen\Resources\Activities\Tables;
 
 use App\Actions\Activities\RegisterForActivity;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\Activity;
 use App\Models\ActivityRegistration;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ActivitiesTable
@@ -65,7 +68,23 @@ class ActivitiesTable
                         return $occupied >= $record->quota ? 'danger' : 'success';
                     }),
             ])
-            ->actions([
+            ->filters([
+                SelectFilter::make('kind')
+                    ->label('Jenis')
+                    ->placeholder('Semua Jenis')
+                    ->options([
+                        'care' => 'Perawatan',
+                        'planting' => 'Penanaman',
+                        'maintenance' => 'Pemeliharaan',
+                        'socialization' => 'Sosialisasi',
+                    ])
+                    ->native(false),
+            ], layout: FiltersLayout::AboveContent)
+            ->deferFilters(false)
+            ->searchPlaceholder('Cari kegiatan...')
+            ->headerActions([ResetTableControls::make()])
+            ->recordActionsColumnLabel('Aksi')
+            ->recordActions([
                 Action::make('register')
                     ->label(function (Activity $record): string {
                         $user = auth()->user();
@@ -125,6 +144,8 @@ class ActivitiesTable
                             ->send();
                     }),
             ])
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->emptyStateHeading('Belum ada kegiatan yang tersedia')
             ->emptyStateDescription('Saat ini belum ada agenda kegiatan lapangan terbuka untuk pendaftaran.')
             ->emptyStateIcon('heroicon-o-calendar-days')
