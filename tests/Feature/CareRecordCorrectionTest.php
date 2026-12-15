@@ -188,6 +188,12 @@ class CareRecordCorrectionTest extends TestCase
         $manager = $this->manager();
         $record = $this->createVerifiedRecord($staff, $manager);
 
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('app');
+
+        Livewire::test(ManagerListCareRecords::class)
+            ->assertTableActionVisible('return', $record);
+
         $returned = app(ReturnCareRecord::class)->handle($manager, $record, [
             'review_note' => 'Ditemukan bukti fisik pohon belum dipangkas, verifikasi dicabut dan dikembalikan ke petugas.',
         ]);
