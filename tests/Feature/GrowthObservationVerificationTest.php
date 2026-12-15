@@ -207,6 +207,21 @@ class GrowthObservationVerificationTest extends TestCase
         }
     }
 
+    public function test_manager_return_action_is_visible_for_submitted_not_verified_observations(): void
+    {
+        $manager = $this->manager();
+        $staff = $this->fieldStaff();
+        $tree = $this->createTree('PH-V50-RETURN-UI');
+        $submitted = $this->createObservation($staff, $tree, now()->toDateString());
+        $verified = $this->createObservation($staff, $tree, now()->subDay()->toDateString(), 'verified');
+
+        $this->openManagerPanelAs($manager);
+
+        Livewire::test(ManagerListGrowthObservations::class)
+            ->assertTableActionVisible('return', $submitted)
+            ->assertTableActionHidden('return', $verified);
+    }
+
     public function test_manager_can_return_submitted_observation_with_mandatory_reason(): void
     {
         $manager = $this->manager();
