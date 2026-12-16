@@ -133,52 +133,6 @@
         padding: 0;
     }
 
-    .m11-table-content .fi-ta-header-toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 10px !important;
-        padding: 8px 10px !important;
-    }
-
-    .m11-table-content .fi-ta-header-cell {
-        padding: 11px 12px !important;
-        font-size: 10px !important;
-        font-weight: 600;
-        letter-spacing: .035em;
-    }
-
-    .m11-table-content .fi-ta-cell {
-        padding: 12px 14px !important;
-        font-size: 13px !important;
-        line-height: 1.5;
-    }
-
-    .m11-table-content .fi-ta-cell span,
-    .m11-table-content .fi-ta-cell a,
-    .m11-table-content .fi-ta-cell p {
-        font-size: 13px !important;
-    }
-
-    .m11-table-content .fi-ta-cell .fi-badge {
-        font-size: 12px !important;
-    }
-
-    .m11-table-content .fi-input-wrp,
-    .m11-table-content input,
-    .m11-table-content select {
-        min-height: 40px !important;
-        font-size: 12px !important;
-    }
-
-    .m11-table-content .fi-ta-content {
-        overflow-x: auto;
-    }
-
-    .m11-table-content table {
-        min-width: 860px;
-    }
-
     .m11-information {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -297,18 +251,6 @@
             justify-content: flex-start;
             padding: 0 8px;
             font-size: 11px;
-        }
-
-        .m11-table-content {
-            padding: 0;
-        }
-
-        .m11-table-content .fi-ta-header-toolbar {
-            align-items: stretch;
-        }
-
-        .m11-table-content .fi-ta-header-toolbar > * {
-            max-width: 100%;
         }
 
         .m11-information {
