@@ -63,6 +63,8 @@ Playwright membuka 31 halaman pada server, termasuk 3 dasbor, 26 menu, beranda d
 
 ## Demo lima menit
 
+[Buka presentasi tujuh slide](presentasi-sprint-2.pdf). Beranda diambil dari uji lokal dan tangkapan layar panel memakai akun demo server, dengan data contoh pada saat pengujian.
+
 Siapkan tiga profil peramban, masing-masing sudah masuk lewat [halaman masuk](https://hijauku.genfity.my.id/login). Gunakan akun demo dari koordinator. Tutup pengelola sandi, notifikasi dan tab pribadi sebelum merekam.
 
 | Waktu | Pembicara dan langkah |

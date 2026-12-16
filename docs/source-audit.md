@@ -1,6 +1,12 @@
 # Audit sumber dan status proyek
 
-## Pemeriksaan terbaru Sprint 2, 26 November 2026
+## Integrasi Sprint 2, 16 Desember 2026
+
+Pemeriksaan 16 Desember 2026. Seluruh 45 cerita pengguna dari lima epik sudah Done di Jira. Sprint 1 mencakup 30 cerita dan Sprint 2 mencakup 15 cerita. HAP-67 dan HAP-68 sudah diverifikasi setelah integrasi. Hasil rilis dan pemeriksaan akhir dicatat terpisah di [HAP-69](https://myogaadi1234567.atlassian.net/browse/HAP-69) dan [HAP-73](https://myogaadi1234567.atlassian.net/browse/HAP-73).
+
+Lihat [bukti tiap modul dan demonstrasi](review-sprint-2.md). CI [26bcf38](https://github.com/PPL-KelompokB-SI-48-ext/Hijauku-Adopsi-Pohon/actions/runs/49840851846) dan [rilis](https://github.com/PPL-KelompokB-SI-48-ext/Hijauku-Adopsi-Pohon/actions/runs/49841902018) lulus. Catatan di bawah mengikuti tanggal pemeriksaannya masing-masing.
+
+## Riwayat Sprint 2, 26 November 2026
 
 Jira: HAP-13/HJK-007 dan HAP-14/HJK-008 sudah Done setelah acceptance, tes, CI pada commit terbaru, dan pemeriksaan PM. HAP-15/HJK-009 tetap To Do. HAP-14 memiliki original estimate 6 jam, remaining estimate 0, dan tidak memiliki work log; jam aktual tidak dicatat.
 
