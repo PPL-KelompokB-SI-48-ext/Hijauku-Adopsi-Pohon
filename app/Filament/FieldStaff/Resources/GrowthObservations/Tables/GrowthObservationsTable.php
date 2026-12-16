@@ -2,8 +2,8 @@
 
 namespace App\Filament\FieldStaff\Resources\GrowthObservations\Tables;
 
-use App\Filament\Manager\Resources\GrowthObservations\Tables\GrowthObservationsTable as ManagerGrowthObservationsTable;
 use App\Filament\Shared\Actions\ResetTableControls;
+use App\Filament\Shared\Tables\GrowthObservationAuditTrail;
 use App\Models\GrowthObservation;
 use App\Models\Tree;
 use Filament\Actions\ViewAction;
@@ -180,7 +180,7 @@ class GrowthObservationsTable
                         Placeholder::make('audit_trail')
                             ->label('Riwayat Audit Pengamatan')
                             ->columnSpanFull()
-                            ->content(fn (GrowthObservation $record): HtmlString => ManagerGrowthObservationsTable::renderAuditTrail($record)),
+                            ->content(fn (GrowthObservation $record): HtmlString => GrowthObservationAuditTrail::render($record)),
                     ]),
             ])
             ->searchPlaceholder('Cari pohon...')
