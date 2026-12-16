@@ -2,6 +2,8 @@
 
 namespace App\Filament\FieldStaff\Resources\Trees\Tables;
 
+use App\Filament\Shared\Tables\ListControls;
+use App\Filament\Shared\Tables\TreeConditionColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -9,7 +11,8 @@ class TreesTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari kode atau jenis pohon...')
+            ->filters([ListControls::speciesFilter(), ListControls::plotFilter()])
             ->columns([
                 TextColumn::make('code')
                     ->label('Kode Pohon')
@@ -28,9 +31,7 @@ class TreesTable
                     ->sortable()
                     ->default('-'),
 
-                TextColumn::make('initial_condition')
-                    ->label('Kondisi Awal')
-                    ->default('-'),
+                TreeConditionColumn::make(),
 
                 TextColumn::make('planted_on')
                     ->label('Tanggal Tanam')

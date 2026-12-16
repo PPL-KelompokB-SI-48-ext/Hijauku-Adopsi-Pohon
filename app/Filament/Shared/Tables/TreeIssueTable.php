@@ -10,10 +10,32 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class TreeIssueTable
 {
+    public static function tableFilters(): array
+    {
+        return [
+            SelectFilter::make('status')
+                ->label('Status')
+                ->placeholder('Semua Status')
+                ->options([
+                    'submitted' => 'Dilaporkan',
+                    'in_progress' => 'Ditangani',
+                    'rejected' => 'Ditolak',
+                    'resolved' => 'Selesai',
+                ])
+                ->native(false),
+            SelectFilter::make('severity')
+                ->label('Tingkat Penanganan')
+                ->placeholder('Semua Tingkat')
+                ->options(TreeIssue::SEVERITY_OPTIONS)
+                ->native(false),
+        ];
+    }
+
     public static function viewAction(): ViewAction
     {
         return ViewAction::make('view')
@@ -42,7 +64,9 @@ class TreeIssueTable
 
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari kode pohon...')
+            ->filters(self::tableFilters())
+            ->recordActionsColumnLabel('Aksi')
             ->columns([
                 TextColumn::make('tree.code')
                     ->label('Kode Pohon')
@@ -127,7 +151,6 @@ class TreeIssueTable
                     ->visible(fn (TreeIssue $record): bool => auth()->user()?->can('downloadEvidence', $record) ?? false),
             ])
             ->defaultSort('created_at', 'desc')
-            ->paginated([10, 20, 50])
             ->defaultPaginationPageOption(20)
             ->emptyStateHeading('Belum ada laporan masalah pohon')
             ->emptyStateDescription('Laporan yang Anda kirim akan tampil di sini.');

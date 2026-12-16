@@ -3,6 +3,7 @@
 namespace App\Filament\FieldStaff\Resources\PlantingBatches\Tables;
 
 use App\Actions\PlantingBatches\AssignTreesToPlantingBatch;
+use App\Filament\Shared\Tables\ListControls;
 use App\Models\PlantingBatch;
 use App\Models\Tree;
 use App\Models\User;
@@ -19,7 +20,8 @@ class PlantingBatchesTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari kelompok atau petak...')
+            ->filters([ListControls::plotFilter()])
             ->columns(self::tableColumns())
             ->recordActionsColumnLabel('Aksi')
             ->recordActions(self::tableRecordActions())

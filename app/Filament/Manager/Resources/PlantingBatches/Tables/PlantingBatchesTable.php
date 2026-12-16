@@ -3,6 +3,7 @@
 namespace App\Filament\Manager\Resources\PlantingBatches\Tables;
 
 use App\Actions\PlantingBatches\DeletePlantingBatch;
+use App\Filament\Shared\Tables\ListControls;
 use App\Models\PlantingBatch;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -20,7 +21,8 @@ class PlantingBatchesTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari kelompok atau petak...')
+            ->filters([ListControls::plotFilter()])
             ->columns([
                 TextColumn::make('code')
                     ->label('Kode Kelompok')
@@ -161,4 +163,3 @@ class PlantingBatchesTable
             ]);
     }
 }
-

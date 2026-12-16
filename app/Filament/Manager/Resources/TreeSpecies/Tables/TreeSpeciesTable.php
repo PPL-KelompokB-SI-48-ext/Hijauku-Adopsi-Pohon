@@ -4,6 +4,7 @@ namespace App\Filament\Manager\Resources\TreeSpecies\Tables;
 
 use App\Actions\TreeSpecies\DeactivateTreeSpecies;
 use App\Actions\TreeSpecies\DeleteTreeSpecies;
+use App\Filament\Shared\Tables\ListControls;
 use App\Models\TreeSpecies;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -13,6 +14,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Validation\ValidationException;
 
@@ -20,7 +22,14 @@ class TreeSpeciesTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari jenis pohon...')
+            ->filters([
+                SelectFilter::make('is_active')
+                    ->label('Status')
+                    ->placeholder('Semua Status')
+                    ->options([1 => 'Aktif', 0 => 'Nonaktif'])
+                    ->native(false),
+            ])
             ->columns([
                 TextColumn::make('name')
                     ->label('Nama Jenis Pohon')
