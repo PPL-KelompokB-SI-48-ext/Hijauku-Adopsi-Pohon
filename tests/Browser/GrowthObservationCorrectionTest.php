@@ -47,7 +47,7 @@ class GrowthObservationCorrectionTest extends DuskTestCase
 
         $reason = 'Penyesuaian tinggi pohon berdasarkan pengukuran ulang di lapangan.';
 
-        $this->browse(function (Browser $browser) use ($manager, $tree, $reason): void {
+        $this->browse(function (Browser $browser) use ($manager, $staff, $tree, $reason): void {
             $browser->resize(1440, 900);
             $browser->driver->manage()->deleteAllCookies();
 
@@ -102,6 +102,30 @@ class GrowthObservationCorrectionTest extends DuskTestCase
             // Responsif mobile
             $browser->resize(390, 844)
                 ->assertScript('document.documentElement.scrollWidth <= window.innerWidth');
+
+            // Petugas yang memiliki pengamatan melihat riwayat yang sama, tanpa aksi koreksi.
+            $browser->driver->manage()->deleteAllCookies();
+            $browser->loginAs($staff)
+                ->visit('/petugas/growth-observations')
+                ->waitForText($tree->code, 15);
+
+            $staffRows = array_values(array_filter(
+                $browser->elements('table tbody tr'),
+                fn ($row) => str_contains($row->getText(), $tree->code),
+            ));
+
+            $this->assertNotEmpty($staffRows, 'Baris pengamatan milik petugas tidak ditemukan.');
+            $this->assertSame([], $staffRows[0]->findElements(
+                WebDriverBy::xpath('.//button[contains(., "Koreksi")]')
+            ));
+
+            $staffRows[0]->findElement(
+                WebDriverBy::xpath('.//button[contains(., "Lihat")]')
+            )->click();
+
+            $browser->waitForText('Riwayat Audit Pengamatan', 10)
+                ->assertSee('Koreksi Data Tercatat')
+                ->assertSee($reason);
         });
 
         $observation->refresh();

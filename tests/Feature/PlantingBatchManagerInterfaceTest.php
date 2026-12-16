@@ -98,6 +98,46 @@ class PlantingBatchManagerInterfaceTest extends TestCase
         ]);
     }
 
+    public function test_manager_can_keep_existing_code_but_cannot_use_another_batch_code_in_same_plot(): void
+    {
+        $manager = $this->manager();
+        $plot = Plot::factory()->create();
+        $batch = PlantingBatch::factory()->create([
+            'plot_id' => $plot->id,
+            'code' => 'BATCH-OWN',
+        ]);
+        PlantingBatch::factory()->create([
+            'plot_id' => $plot->id,
+            'code' => 'BATCH-DUPLICATE',
+        ]);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('app');
+
+        Livewire::test(EditPlantingBatch::class, ['record' => $batch->id])
+            ->fillForm([
+                'code' => 'BATCH-OWN',
+                'notes' => 'Catatan diperbarui tanpa mengubah kode.',
+                'reason' => 'Memperbarui catatan lapangan.',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        Livewire::test(EditPlantingBatch::class, ['record' => $batch->id])
+            ->fillForm([
+                'code' => 'BATCH-DUPLICATE',
+                'reason' => 'Koreksi kode kelompok penanaman.',
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['code' => 'unique']);
+
+        $this->assertDatabaseHas('planting_batches', [
+            'id' => $batch->id,
+            'code' => 'BATCH-OWN',
+            'notes' => 'Catatan diperbarui tanpa mengubah kode.',
+        ]);
+    }
+
     public function test_update_fails_without_reason_on_edit_page(): void
     {
         $manager = $this->manager();
@@ -205,4 +245,3 @@ class PlantingBatchManagerInterfaceTest extends TestCase
         $this->assertTrue(in_array($responseCitizen->status(), [403, 302]));
     }
 }
-

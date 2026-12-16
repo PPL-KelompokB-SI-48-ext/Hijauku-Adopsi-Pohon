@@ -345,29 +345,41 @@ class CareRecordCreationTest extends TestCase
         $this->assertNotContains($record->id, $visibleToB->all());
     }
 
-    public function test_care_record_list_scoped_to_authenticated_field_staff(): void
+    public function test_care_record_list_separates_tree_filter_options_from_performer_scope(): void
     {
-        Storage::fake('private');
-
         $staffA = $this->fieldStaff();
         $staffB = $this->fieldStaff();
-        $tree = $this->createTree('PH-050');
-        $this->createAssignment($staffA, $tree);
+        $sharedTree = $this->createTree('PH-050');
+        $otherTree = $this->createTree('PH-051');
+        $this->createAssignment($staffA, $sharedTree);
+        $this->createAssignment($staffB, $sharedTree);
+        $this->createAssignment($staffA, $otherTree);
 
-        // Buat record oleh staffA langsung via model (bypass action untuk isolasi test)
-        $record = CareRecord::query()->create([
-            'tree_id' => $tree->id,
+        $recordA = CareRecord::query()->create([
+            'tree_id' => $sharedTree->id,
             'performed_by' => $staffA->id,
             'performed_on' => '2026-11-10',
-            'action' => 'Penyiraman intensif.',
+            'action' => 'Penyiraman oleh petugas A.',
+            'status' => 'draft',
+        ]);
+        $recordB = CareRecord::query()->create([
+            'tree_id' => $sharedTree->id,
+            'performed_by' => $staffB->id,
+            'performed_on' => '2026-11-11',
+            'action' => 'Penyiraman oleh petugas B.',
             'status' => 'draft',
         ]);
 
-        // staffB login ke panel petugas; harus tidak melihat record staffA
         $this->openFieldStaffPanelAs($staffB);
 
-        Livewire::test(ListCareRecords::class)
-            ->assertCanNotSeeTableRecords([$record]);
+        $list = Livewire::test(ListCareRecords::class)
+            ->filterTable('tree_id', $sharedTree->id)
+            ->assertCanSeeTableRecords([$recordB])
+            ->assertCanNotSeeTableRecords([$recordA]);
+
+        $options = $list->instance()->getTable()->getFilter('tree_id')->getOptions();
+        $this->assertArrayHasKey($sharedTree->id, $options);
+        $this->assertArrayNotHasKey($otherTree->id, $options);
     }
 
     public function test_manager_cannot_see_field_staff_records_on_petugas_panel(): void

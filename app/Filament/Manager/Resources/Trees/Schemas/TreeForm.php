@@ -51,46 +51,7 @@ class TreeForm
                     ])
                     ->columnSpanFull(),
 
-                Select::make('plot_id')
-                    ->label('Petak Tanam')
-                    ->options(fn () => Plot::query()
-                        ->orderBy('code')
-                        ->pluck('code', 'id'))
-                    ->required()
-                    ->searchable()
-                    ->preload()
-                    ->live()
-                    ->afterStateUpdated(fn ($set) => $set('batch_id', null))
-                    ->rules([
-                        fn (?Tree $record) => function (string $attribute, $value, \Closure $fail) use ($record): void {
-                            if (! $record || (int) $value === (int) $record->plot_id) {
-                                return;
-                            }
-
-                            $currentPlot = Plot::find($record->plot_id);
-                            $targetPlot = Plot::find($value);
-
-                            if (! $currentPlot || ! $targetPlot || (int) $targetPlot->site_id === (int) $currentPlot->site_id) {
-                                return;
-                            }
-
-                            $hasConflictingActiveAssignment = $record->fieldAssignments()
-                                ->whereIn('status', [
-                                    FieldAssignment::STATUS_ASSIGNED,
-                                    FieldAssignment::STATUS_CONFIRMED,
-                                ])
-                                ->whereHas('activity', fn ($query) => $query->where('site_id', '!=', $targetPlot->site_id))
-                                ->exists();
-
-                            if ($hasConflictingActiveAssignment) {
-                                $fail('Pohon tidak dapat dipindahkan ke lokasi lain karena masih memiliki penugasan lapangan aktif pada lokasi kegiatan saat ini.');
-                            }
-                        },
-                    ])
-                    ->validationMessages([
-                        'required' => 'Petak tanam wajib dipilih.',
-                    ])
-                    ->columnSpanFull(),
+                self::plotField(),
 
                 Select::make('batch_id')
                     ->label('Kelompok Penanaman (Opsional)')
@@ -152,5 +113,48 @@ class TreeForm
                     ->columnSpanFull(),
             ]);
     }
-}
 
+    private static function plotField(): Select
+    {
+        return Select::make('plot_id')
+            ->label('Petak Tanam')
+            ->options(fn () => Plot::query()
+                ->orderBy('code')
+                ->pluck('code', 'id'))
+            ->required()
+            ->searchable()
+            ->preload()
+            ->live()
+            ->afterStateUpdated(fn ($set) => $set('batch_id', null))
+            ->rules([
+                fn (?Tree $record) => function (string $attribute, $value, \Closure $fail) use ($record): void {
+                    if (! $record || (int) $value === (int) $record->plot_id) {
+                        return;
+                    }
+
+                    $currentPlot = Plot::find($record->plot_id);
+                    $targetPlot = Plot::find($value);
+
+                    if (! $currentPlot || ! $targetPlot || (int) $targetPlot->site_id === (int) $currentPlot->site_id) {
+                        return;
+                    }
+
+                    $hasConflictingActiveAssignment = $record->fieldAssignments()
+                        ->whereIn('status', [
+                            FieldAssignment::STATUS_ASSIGNED,
+                            FieldAssignment::STATUS_CONFIRMED,
+                        ])
+                        ->whereHas('activity', fn ($query) => $query->where('site_id', '!=', $targetPlot->site_id))
+                        ->exists();
+
+                    if ($hasConflictingActiveAssignment) {
+                        $fail('Pohon tidak dapat dipindahkan ke lokasi lain karena masih memiliki penugasan lapangan aktif pada lokasi kegiatan saat ini.');
+                    }
+                },
+            ])
+            ->validationMessages([
+                'required' => 'Petak tanam wajib dipilih.',
+            ])
+            ->columnSpanFull();
+    }
+}
