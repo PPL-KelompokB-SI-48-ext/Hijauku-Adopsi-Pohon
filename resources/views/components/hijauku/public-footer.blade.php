@@ -1,7 +1,14 @@
-<footer class="mt-auto border-t border-slate-200 bg-white">
-    <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
-        <a href="{{ route('home') }}" aria-label="Beranda Hijauku"><x-hijauku.brand class="!h-8" /></a>
-        <span>Adopsi dan pemeliharaan pohon komunitas</span>
-        <a class="font-medium hover:text-green-800" href="{{ route('home') }}">Beranda</a>
+<footer class="mt-auto bg-white">
+    <div class="mx-auto flex max-w-7xl flex-col gap-5 px-6 py-8 text-[13px] text-slate-600 md:flex-row md:items-center md:justify-between lg:px-12">
+        <div class="flex flex-wrap items-center gap-4">
+            <a href="{{ route('home') }}" aria-label="Beranda Hijauku"><x-hijauku.brand class="!h-7" /></a>
+            <span>© {{ now()->year }} Hijauku. Hak cipta dilindungi.</span>
+        </div>
+        <nav aria-label="Navigasi bawah" class="flex flex-wrap gap-5 font-medium">
+            <a href="{{ route('home') }}">Beranda</a>
+            <a href="{{ route('home') }}#katalog">Katalog Pohon</a>
+            <a href="{{ route('home') }}#langkah">Cara Adopsi</a>
+            <a href="{{ route('home') }}#kegiatan">Kegiatan Warga</a>
+        </nav>
     </div>
 </footer>

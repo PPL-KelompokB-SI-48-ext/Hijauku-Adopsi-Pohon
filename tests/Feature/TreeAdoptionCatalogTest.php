@@ -111,6 +111,10 @@ class TreeAdoptionCatalogTest extends TestCase
         ]);
         $this->createAllocation($activeTree, $otherCitizen, 'active');
 
+        $plot->site->program()->update(['status' => 'active']);
+        $this->get('/')->assertOk()->assertSee('Trembesi Katalog')
+            ->assertSee('2 pohon')->assertDontSee('KAT-ACTV-01')->assertDontSee('KAT-WAIT-01');
+
         $this->actingAs($citizen);
         Filament::setCurrentPanel('warga');
 

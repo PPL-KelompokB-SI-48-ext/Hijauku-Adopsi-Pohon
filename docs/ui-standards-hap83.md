@@ -32,11 +32,7 @@ HAP-86 (M10-M12), HAP-87 (M13-M15) terkait audit HAP-69. Pemilik modul
 menerapkan standar ini pada komponen masing-masing; HAP-77-82 tetap
 menangani temuan fungsional. Tidak mengambil alih branch anggota.
 
-Guest dapat membaca beranda dan login. CTA menggunakan nama tujuan
-sebenarnya, bukan menyamarkan anchor sebagai katalog. Warga terautentikasi
-dapat menuju pengajuan adopsi dan kegiatan yang tersedia. Katalog/detail
-publik menunggu integrasi M06 dan keputusan field yang boleh dipublikasi
-(HAP-84); jangan membuka policy inventaris untuk guest.
+HAP-69 memperbarui beranda mengikuti Frame 21. Pengunjung dapat melihat jumlah pohon, lokasi program aktif, ketersediaan per jenis dan tanggal kegiatan terbuka terdekat. Detail per pohon dan pengajuan tetap melalui panel warga. Koordinat, alamat, bukti dan catatan internal tetap privat.
 
 Mockup tersimpan M01-M15 menjadi acuan visual; frame Stitch 16-25 belum
 terverifikasi. Tidak menyatakan pixel-perfect atau seluruh UAT selesai.

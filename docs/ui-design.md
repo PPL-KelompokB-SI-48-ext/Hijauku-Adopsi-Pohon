@@ -15,7 +15,7 @@ Arahan yang terlihat di kanvas Stitch menetapkan batas berikut:
 
 | Area | Implementasi sekarang | Batas saat ini |
 | --- | --- | --- |
-| Beranda publik | `resources/views/home.blade.php` memakai identitas hijau, headline Frame 21, ilustrasi pohon, CTA, dan alur tiga langkah | Belum tersambung ke katalog, hitungan, atau data pohon. Angka dan daftar pada frame Stitch tidak boleh disajikan sebagai fakta produksi sebelum sumber datanya tersedia. |
+| Beranda publik | Frame 21, ilustrasi SVG, langkah partisipasi, katalog per jenis, tanggal kegiatan dan tautan sesuai peran | Nama jenis dan hitungan tersedia berasal dari petak terbuka di program aktif. Detail per pohon tetap di panel warga. Lihat HAP-69. |
 | M01, Pengelola | `main` menyediakan daftar, pembuatan draf, aktivasi, dan pengarsipan program untuk HJK-001-HJK-003. Daftar memakai status dan aksi sesuai alur program. | Aktivasi hanya muncul pada draf dan meminta alasan. Pengarsipan hanya muncul pada program selesai dan tidak menghapus lokasi/pohon. Edit dan hapus tidak termasuk acceptance saat ini. |
 | M02, Pengelola | HAP-10-HAP-12 sudah masuk `main` melalui PR #20. Toolbar pencarian/filter dan tabel mengikuti bagian utama frame **M02 - Lokasi Tanam**. | Frame menampilkan kontrol filter lanjutan yang belum punya perilaku pada acceptance, jadi belum dibuat. Kode lokasi contoh tidak tersedia di skema; halaman memakai ID database sebenarnya. |
 | M03, Pengelola dan Petugas | HJK-007/HAP-13 dan HJK-008/HAP-14 sudah selesai pada branch `yoga`; tes Feature, Dusk, dan CI terbaru lulus. Daftar petak mengikuti frame **M03 - Petak Tanam**. | Belum masuk `main` karena PR Sprint 2 dijadwalkan saat integrasi. HJK-009/HAP-15 masih To Do. Frame hanya menyediakan daftar; form dan detail memakai pola Filament bersama. |
@@ -163,7 +163,7 @@ Render yang dipakai pada presentasi tersedia di `docs/assets/mockups/`, dengan l
 
 ## Batas scope dan penerimaan
 
-- Beranda publik adalah template; ia tidak boleh mengklaim jumlah pohon/lokasi dari contoh visual sebagai data aktual.
+- Beranda memakai hitungan aktual. Jangan memakai contoh angka, foto profil, atau klaim verifikasi dari mockup.
 - Pekerjaan layar setelah starter harus menunjuk ke HJK story aktif. Detail interaksi M16-M18 menunggu keputusan scope dan tidak masuk implementasi sekarang.
 - Satu layar diterima ketika tampilan, akses role, query kepemilikan, validasi, status kosong/error, dan acceptance criteria story selaras.
 - Perubahan besar pada alur Stitch atau desain memerlukan pembaruan story/acceptance criteria dan catatan PR; perubahan arsitektur lintas modul dicatat sebagai ADR.
