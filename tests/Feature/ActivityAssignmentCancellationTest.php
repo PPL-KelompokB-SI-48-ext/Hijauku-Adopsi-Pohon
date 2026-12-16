@@ -9,16 +9,19 @@ use App\Actions\FieldAssignments\RejectFieldAssignment;
 use App\Actions\FieldAssignments\UpdateFieldAssignment;
 use App\Actions\Trees\UpdateTree;
 use App\Enums\UserRole;
+use App\Filament\Manager\Resources\Activities\Pages\ListActivities;
 use App\Models\Activity;
 use App\Models\ActivityRegistration;
 use App\Models\FieldAssignment;
 use App\Models\Plot;
 use App\Models\Tree;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -123,6 +126,48 @@ class ActivityAssignmentCancellationTest extends TestCase
         $this->assertSame(0, $assignment->activityLogs()->count());
         $this->assertSame(0, $activity->activityLogs()->count());
         $this->assertSame(0, $staff->notifications()->count());
+    }
+
+    public function test_compatible_recovery_pauses_new_cancellation_without_reviving_cancelled_assignments(): void
+    {
+        [$manager, $staff, $activity, $tree] = $this->fixtures();
+        $live = $activity->replicate();
+        $live->title = 'Kegiatan aktif saat pemulihan';
+        $live->save();
+        $cancelledAssignment = $this->assign($activity, $tree, $staff, 'assigned');
+        $liveAssignment = $this->assign($live, $tree, $staff, 'assigned');
+        $reason = 'Kegiatan batal karena cuaca.';
+
+        config(['hijauku.activity_cancellation_enabled' => true]);
+        app(CancelActivity::class)->handle($manager, $activity, ['reason' => $reason]);
+        $noticeCount = $staff->notifications()->count();
+
+        config(['hijauku.activity_cancellation_enabled' => false]);
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('app');
+        Livewire::test(ListActivities::class)->assertTableActionHidden('cancel', $live);
+        $this->rejectsField(fn () => app(CancelActivity::class)->handle($manager, $live, ['reason' => $reason]), 'reason');
+        $this->rejectsField(fn () => app(ConfirmFieldAssignment::class)->handle($staff, $cancelledAssignment), 'status');
+        $this->rejectsField(fn () => app(UpdateFieldAssignment::class)->handle($manager, $cancelledAssignment, [
+            'activity_id' => $live->id,
+            'tree_id' => $tree->id,
+            'assignee_id' => $staff->id,
+            'due_at' => now()->addDay()->toDateTimeString(),
+            'reason' => 'Uji pemindahan jadwal.',
+        ]), 'status');
+        $this->assertSame('open', $live->refresh()->status);
+        $this->assertSame(0, $live->activityLogs()->count());
+        $this->assertSame('assigned', $liveAssignment->refresh()->status);
+        $this->assertSame('cancelled', $cancelledAssignment->refresh()->status);
+        $this->assertSame($reason, $cancelledAssignment->activityLogs()->sole()->metadata['reason']);
+        $this->assertSame($noticeCount, $staff->notifications()->count());
+        app(ConfirmFieldAssignment::class)->handle($staff, $liveAssignment);
+        $this->assertSame('confirmed', $liveAssignment->refresh()->status);
+
+        config(['hijauku.activity_cancellation_enabled' => true]);
+        Livewire::test(ListActivities::class)->assertTableActionVisible('cancel', $live);
+        app(CancelActivity::class)->handle($manager, $live, ['reason' => $reason]);
+        $this->assertSame('cancelled', $liveAssignment->refresh()->status);
     }
 
     private function rejectsField(callable $attempt, string $field): void
