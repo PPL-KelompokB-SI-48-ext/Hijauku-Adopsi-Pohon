@@ -37,9 +37,10 @@ class FieldAssignmentUpdatedNotification extends Notification
         $activityTitle = $this->assignment->activity?->title ?? 'Kegiatan lapangan';
         $treeCode = $this->assignment->tree?->code ?? '-';
 
+        $cancelled = $this->toStatus === FieldAssignment::STATUS_CANCELLED;
         $title = $this->reassigned
             ? 'Penugasan Dialihkan ke Petugas Lain'
-            : 'Perubahan Status/Detail Penugasan';
+            : ($cancelled ? 'Penugasan Dibatalkan' : 'Perubahan Status/Detail Penugasan');
 
         $body = $this->reassigned
             ? sprintf(
@@ -52,9 +53,10 @@ class FieldAssignmentUpdatedNotification extends Notification
                 $this->reason,
             )
             : sprintf(
-                'Penugasan pohon %s pada "%s" diperbarui oleh %s (status: %s -> %s). Alasan: %s',
+                'Penugasan pohon %s pada "%s" %s oleh %s (status: %s -> %s). Alasan: %s',
                 $treeCode,
                 $activityTitle,
+                $cancelled ? 'dibatalkan' : 'diperbarui',
                 $this->actor->name,
                 $this->fromStatus,
                 $this->toStatus,

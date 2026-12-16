@@ -63,16 +63,23 @@ class CreateFieldAssignment
         }
 
         // AC 1: Petugas hanya bisa ditugaskan pada pohon di lokasi kegiatan
-        $activity = Activity::query()->findOrFail($data['activity_id']);
         $tree = Tree::query()->with('plot')->findOrFail($data['tree_id']);
 
-        if (! $tree->plot || (int) $tree->plot->site_id !== (int) $activity->site_id) {
-            throw ValidationException::withMessages([
-                'tree_id' => 'Pohon yang dipilih harus berada di lokasi kegiatan yang sama.',
-            ]);
-        }
+        return DB::transaction(function () use ($actor, $data, $dueAt, $tree, $assignee): FieldAssignment {
+            $activity = Activity::query()->lockForUpdate()->findOrFail($data['activity_id']);
 
-        return DB::transaction(function () use ($actor, $data, $dueAt, $activity, $tree, $assignee): FieldAssignment {
+            if ($activity->status === 'cancelled') {
+                throw ValidationException::withMessages([
+                    'activity_id' => 'Kegiatan yang sudah dibatalkan tidak dapat menerima penugasan.',
+                ]);
+            }
+
+            if (! $tree->plot || (int) $tree->plot->site_id !== (int) $activity->site_id) {
+                throw ValidationException::withMessages([
+                    'tree_id' => 'Pohon yang dipilih harus berada di lokasi kegiatan yang sama.',
+                ]);
+            }
+
             $assignment = new FieldAssignment();
             $assignment->fill([
                 'activity_id' => $activity->getKey(),

@@ -117,6 +117,7 @@ class FieldAssignmentsTable
                 FieldAssignment::STATUS_CONFIRMED => 'Dikonfirmasi',
                 FieldAssignment::STATUS_REJECTED => 'Ditolak',
                 FieldAssignment::STATUS_COMPLETED => 'Selesai',
+                FieldAssignment::STATUS_CANCELLED => 'Dibatalkan',
                 default => ucfirst(str_replace('_', ' ', $state)),
             })
             ->color(fn (string $state): string => match ($state) {
@@ -136,6 +137,7 @@ class FieldAssignmentsTable
 
                 return match ($record->status) {
                     FieldAssignment::STATUS_CONFIRMED => 'Dikonfirmasi '.$timestamp,
+                    FieldAssignment::STATUS_CANCELLED => 'Dibatalkan '.$timestamp,
                     FieldAssignment::STATUS_REJECTED => 'Ditolak '.$timestamp
                         .(isset($log->metadata['reason']) ? ' - '.Str::limit((string) $log->metadata['reason'], 40) : ''),
                     default => null,
@@ -157,6 +159,7 @@ class FieldAssignmentsTable
                     FieldAssignment::STATUS_CONFIRMED => 'Dikonfirmasi',
                     FieldAssignment::STATUS_REJECTED => 'Ditolak',
                     FieldAssignment::STATUS_COMPLETED => 'Selesai',
+                    FieldAssignment::STATUS_CANCELLED => 'Dibatalkan',
                 ])
                 ->native(false),
         ];
@@ -205,6 +208,7 @@ class FieldAssignmentsTable
                             FieldAssignment::STATUS_CONFIRMED => 'Dikonfirmasi',
                             FieldAssignment::STATUS_REJECTED => 'Ditolak (dikembalikan ke pengelola)',
                             FieldAssignment::STATUS_COMPLETED => 'Selesai',
+                            FieldAssignment::STATUS_CANCELLED => 'Dibatalkan',
                             default => $record->status,
                         };
 
@@ -235,7 +239,8 @@ class FieldAssignmentsTable
             ->color('success')
             ->icon(Heroicon::OutlinedCheckCircle)
             ->authorize('confirm')
-            ->visible(fn (FieldAssignment $record): bool => $record->status === FieldAssignment::STATUS_ASSIGNED)
+            ->visible(fn (FieldAssignment $record): bool => $record->status === FieldAssignment::STATUS_ASSIGNED
+                && $record->activity?->status !== 'cancelled')
             ->requiresConfirmation()
             ->modalHeading('Konfirmasi Penerimaan Tugas')
             ->modalDescription('Dengan mengonfirmasi, Anda menyatakan siap melaksanakan penugasan ini sebelum tenggat waktu.')
@@ -267,7 +272,8 @@ class FieldAssignmentsTable
             ->color('danger')
             ->icon(Heroicon::OutlinedXCircle)
             ->authorize('reject')
-            ->visible(fn (FieldAssignment $record): bool => $record->status === FieldAssignment::STATUS_ASSIGNED)
+            ->visible(fn (FieldAssignment $record): bool => $record->status === FieldAssignment::STATUS_ASSIGNED
+                && $record->activity?->status !== 'cancelled')
             ->requiresConfirmation()
             ->modalHeading('Tolak Penugasan')
             ->modalDescription('Penugasan yang ditolak akan dikembalikan ke pengelola beserta alasan penolakan Anda.')
@@ -298,6 +304,7 @@ class FieldAssignmentsTable
             ->first(fn (ActivityLog $log): bool => in_array($log->action, [
                 'field_assignment.confirmed',
                 'field_assignment.rejected',
+                'field_assignment.cancelled',
             ], true));
     }
 }
