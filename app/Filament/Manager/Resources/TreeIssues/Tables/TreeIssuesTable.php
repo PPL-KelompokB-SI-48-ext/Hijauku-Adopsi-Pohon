@@ -14,7 +14,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class TreeIssuesTable
@@ -23,16 +22,15 @@ class TreeIssuesTable
     {
         return $table
             ->columns(self::tableColumns())
-            ->filters(self::tableFilters(), layout: FiltersLayout::AboveContent)
+            ->filters(TreeIssueTable::tableFilters(), layout: FiltersLayout::AboveContent)
             ->filtersFormColumns(2)
             ->filtersFormWidth('2xl')
             ->deferFilters(false)
             ->searchPlaceholder('Cari pohon/pelapor...')
-            ->headerActions([ResetTableControls::make()->label('Reset')])
+            ->headerActions([ResetTableControls::make()])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions(self::tableRecordActions())
             ->defaultSort('created_at', 'desc')
-            ->paginated([10, 20, 50])
             ->defaultPaginationPageOption(20)
             ->emptyStateHeading('Belum ada laporan masalah pohon')
             ->emptyStateDescription('Laporan warga dan petugas akan muncul di halaman ini.');
@@ -80,27 +78,6 @@ class TreeIssuesTable
                     default => 'gray',
                 })
                 ->description(fn (TreeIssue $record): ?string => $record->assignee?->name),
-        ];
-    }
-
-    private static function tableFilters(): array
-    {
-        return [
-            SelectFilter::make('status')
-                ->label('Status')
-                ->placeholder('Semua Status')
-                ->options([
-                    'submitted' => 'Dilaporkan',
-                    'in_progress' => 'Ditangani',
-                    'rejected' => 'Ditolak',
-                    'resolved' => 'Selesai',
-                ])
-                ->native(false),
-            SelectFilter::make('severity')
-                ->label('Tingkat Penanganan')
-                ->placeholder('Semua Tingkat')
-                ->options(TreeIssue::SEVERITY_OPTIONS)
-                ->native(false),
         ];
     }
 

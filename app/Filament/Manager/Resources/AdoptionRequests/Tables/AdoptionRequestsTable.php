@@ -3,6 +3,7 @@
 namespace App\Filament\Manager\Resources\AdoptionRequests\Tables;
 
 use App\Actions\Adoptions\DecideAdoptionRequestAction;
+use App\Filament\Shared\Tables\ListControls;
 use App\Models\AdoptionRequest;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -15,7 +16,7 @@ class AdoptionRequestsTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari pemohon atau kode pohon...')
             ->columns([
                 TextColumn::make('requester.name')
                     ->label('Nama Pemohon')
@@ -67,11 +68,14 @@ class AdoptionRequestsTable
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->label('Filter Status')
+                    ->label('Status')
+                    ->placeholder('Semua Status')
+                    ->native(false)
                     ->options([
                         'submitted' => 'Menunggu Keputusan',
                         'approved' => 'Disetujui',
                         'rejected' => 'Ditolak',
+                        'withdrawn' => 'Ditarik',
                     ]),
             ])
             ->recordActionsColumnLabel('Aksi')

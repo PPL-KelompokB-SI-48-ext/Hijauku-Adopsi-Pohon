@@ -3,12 +3,12 @@
 namespace App\Filament\Manager\Resources\AdoptionAgreements\Tables;
 
 use App\Actions\Adoptions\TerminateAdoptionAgreementAction;
+use App\Filament\Shared\Tables\ListControls;
 use App\Models\AdoptionAgreement;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
@@ -16,7 +16,7 @@ class AdoptionAgreementsTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari pengadopsi atau kode pohon...')
             ->columns([
                 TextColumn::make('tree.code')
                     ->label('Pohon')
@@ -67,8 +67,7 @@ class AdoptionAgreementsTable
                         'terminated' => 'Dihentikan',
                     ])
                     ->native(false),
-            ], layout: FiltersLayout::AboveContent)
-            ->deferFilters(false)
+            ])
             ->recordActions([
                 Action::make('terminate')
                     ->label('Akhiri Kesepakatan')

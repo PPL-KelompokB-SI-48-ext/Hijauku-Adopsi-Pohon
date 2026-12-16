@@ -20,6 +20,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\HtmlString;
@@ -30,7 +31,8 @@ class CareRecordsTable
     {
         return $table
             ->columns(self::columns())
-            ->filters(self::filters())
+            ->filters(self::filters(), layout: FiltersLayout::AboveContent)
+            ->deferFilters(false)
             ->recordActionsColumnLabel('Aksi')
             ->recordActions(self::recordActions())
             ->searchPlaceholder('Cari pohon atau pelaksana...')

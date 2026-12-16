@@ -2,7 +2,8 @@
 
 namespace App\Filament\Manager\Resources\Trees\Tables;
 
-use App\Enums\TreeCondition;
+use App\Filament\Shared\Tables\ListControls;
+use App\Filament\Shared\Tables\TreeConditionColumn;
 use App\Models\Tree;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -16,7 +17,8 @@ class TreesTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari kode atau jenis pohon...')
+            ->filters([ListControls::speciesFilter(), ListControls::plotFilter()])
             ->columns([
                 TextColumn::make('code')
                     ->label('Kode Pohon')
@@ -42,18 +44,7 @@ class TreesTable
                     ->default('-')
                     ->toggleable(),
 
-                TextColumn::make('initial_condition')
-                    ->label('Kondisi Awal')
-                    ->badge()
-                    ->formatStateUsing(fn (?string $state): string => $state
-                        ? (TreeCondition::tryFrom($state)?->getLabel() ?? ucfirst(str_replace('_', ' ', $state)))
-                        : '-')
-                    ->color(fn (?string $state): string => match ($state) {
-                        TreeCondition::SangatBaik->value, TreeCondition::Baik->value => 'success',
-                        TreeCondition::Cukup->value => 'warning',
-                        TreeCondition::KurangBaik->value => 'danger',
-                        default => 'gray',
-                    }),
+                TreeConditionColumn::make(),
 
                 TextColumn::make('planted_on')
                     ->label('Tanggal Tanam')
@@ -148,4 +139,3 @@ class TreesTable
             ->defaultSort('code');
     }
 }
-

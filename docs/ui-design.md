@@ -1,5 +1,11 @@
 # Panduan desain antarmuka Hijauku
 
+## Pola daftar di tiga panel
+
+Cari data lewat kotak pencarian. Pilih filter untuk langsung mempersempit hasil. **Atur Ulang** menghapus pencarian dan filter. Gunakan `ListControls::apply()` pada tabel baru yang memerlukan pola ini. Jika tabel punya aksi tambahan di bagian atas, sertakan `ResetTableControls::make()` saat menyusun aksi tersebut.
+
+Daftar menampilkan 20 baris dan bisa diubah ke 50. Pada lebar di bawah 640 px, Filament menyusun tiap baris ke bawah dengan label kolom. Di layar yang lebar, kolom aksi tetap di kanan saat tabel digeser. Gunakan **Edit** atau **Hapus** hanya jika aturan modul dan hak akses mengizinkan. Untuk data yang sudah tercatat dalam riwayat, gunakan koreksi atau perubahan status yang disediakan modul.
+
 ## Sumber desain
 
 Referensi utama adalah [Hijauku Admin UI Batch 01 di Stitch](https://stitch.google.com/projects/162416937856577753). Proyek yang diperiksa berisi 25 frame untuk beranda publik dan alur tiga peran. Frame 21 berjudul **Beranda Publik**; frame 24 memperlihatkan **Kesepakatan Saya (Warga, M11)**.
@@ -48,7 +54,7 @@ Shell mengikuti ukuran, warna, font, dan identitas utama pada frame, tetapi belu
 
 Pada M01, toolbar kini menyediakan pencarian dan filter status. Tabel menampilkan kolom yang dipakai requirement. Aksi tetap dibatasi pada transisi program yang diterima di Jira, jadi tombol lihat/edit pada contoh frame tidak ditambahkan. Data contoh di frame juga tidak menggantikan data database aplikasi.
 
-Pada M02, tabel memakai pencarian, filter program, pagination 20, dan aksi yang dibutuhkan story. Ikon lokasi, lencana program, serta chip koordinat sudah diberi treatment yang mendekati frame. Kontrol **Filter Lanjutan** belum dibuat karena belum ada kriteria Jira yang menjelaskan filter tambahan tersebut. Daftar pada ponsel dapat digulir mendatar agar kolom tidak saling menimpa. Form dan modal detail/edit belum punya frame Stitch sendiri, jadi tidak diklaim 1:1.
+Pada M02, tabel memakai pencarian, filter program, pagination 20, dan aksi yang dibutuhkan story. Ikon lokasi, lencana program, serta chip koordinat sudah diberi treatment yang mendekati frame. Kontrol **Filter Lanjutan** belum dibuat karena belum ada kriteria Jira yang menjelaskan filter tambahan tersebut. Di ponsel, tiap lokasi ditampilkan dengan label dan aksi di bawah isinya. Form dan modal detail/edit belum punya frame Stitch sendiri, jadi tidak diklaim 1:1.
 
 Untuk setiap story baru, periksa layar pada ukuran desktop dan ponsel, termasuk drawer sidebar, tabel, form, status kosong, dan pesan validasi. Tes satu layar tidak membuktikan seluruh aplikasi sudah responsif atau identik. Catat bukti visual per frame pada PR saat layar tersebut dikerjakan.
 
@@ -124,7 +130,7 @@ Frame pengelola M09-M11 juga ada pada proposal. Frame 16 adalah login; 17-19 das
 - Aksi **Lihat** tersedia pada daftar warga, petugas, dan pengelola. Modal read-only menampilkan uraian lengkap serta catatan tindak lanjut atau alasan penolakan tanpa pemotongan. Aksi tetap memakai Policy `view`.
 - Daftar pengelola mengikuti urutan kolom frame: pohon, pelapor, ringkasan masalah, tingkat penanganan, status, dan aksi. Pencarian, filter status, filter tingkat penanganan, dan reset tersedia. Nama petugas yang ditugaskan muncul sebagai keterangan pada status, bukan kolom terpisah.
 - Perbandingan visual dilakukan pada 1920x1080 dan pemeriksaan layar kecil pada 390x844. [Tangkapan layar daftar desktop](assets/ui-comparisons/m12-tree-issues-list-desktop.png), [daftar ponsel](assets/ui-comparisons/m12-tree-issues-list-mobile.png), dan [detail ponsel](assets/ui-comparisons/m12-tree-issues-detail-mobile.png) berasal dari tes Dusk dengan data SQLite terisolasi.
-- Tes browser memakai fixture dengan status Dilaporkan, Ditangani, Ditolak, dan Selesai untuk memeriksa label serta susunan baris pada desktop dan ponsel. Bagian utama daftar mengikuti susunan frame, tetapi belum identik 1:1. Kontrol filter aplikasi tersusun vertikal, sedangkan frame menaruhnya sejajar; tombol **Segarkan** dan **Ekspor Data** pada frame tidak tersedia karena belum menjadi acceptance; ringkasan hasil dan pagination Filament masih berbahasa Inggris. Pada layar 390 px, tabel tetap berada di dalam viewport dan dapat digulir mendatar; modal detail muat di layar dan kedua textarea dapat digulir untuk membaca isi penuh.
+- Tes browser memakai fixture dengan status Dilaporkan, Ditangani, Ditolak, dan Selesai untuk memeriksa label serta susunan baris pada desktop dan ponsel. Bagian utama daftar mengikuti susunan frame, tetapi belum identik 1:1. Filter status dan tingkat penanganan berjajar selama ruang cukup. Tombol **Segarkan** dan **Ekspor Data** belum termasuk dalam kriteria penerimaan. Di ponsel, tiap baris memiliki label kolom dan aksi sendiri.
 
 Render yang dipakai pada presentasi tersedia di `docs/assets/mockups/`, dengan label data contoh. Diagram proposal ada di `docs/diagrams/`. Kolom/aksi dalam mockup adalah sasaran desain, bukan bukti migration atau workflow sudah tersedia. Misalnya prioritas M13 memerlukan migration HAP-44.
 
@@ -148,7 +154,7 @@ Render yang dipakai pada presentasi tersedia di `docs/assets/mockups/`, dengan l
 ## Pemetaan M02
 
 - HJK-004 sampai HJK-006 memakai frame **M02 - Lokasi Tanam** sebagai acuan daftar di panel Pengelola. Implementasi sudah masuk `main` melalui PR #20; gunakan riwayat PR untuk melihat perubahan dan commit merge.
-- Halaman mengikuti urutan utama frame: judul dan keterangan, tombol tambah lokasi, pencarian, filter program, kolom nama lokasi/program/alamat/koordinat, aksi, dan pagination 20 baris. Pada lebar 390 px, panel tidak melebar keluar viewport; tabel digulir mendatar agar kolom tidak bertumpuk.
+- Halaman mengikuti urutan utama frame: judul dan keterangan, tombol tambah lokasi, pencarian, filter program, kolom nama lokasi/program/alamat/koordinat, aksi, dan pagination 20 baris. Pada lebar 390 px, data tiap lokasi tersusun ke bawah.
 - Frame menampilkan kode seperti `SIT-BDG-001`, tetapi tabel `sites` tidak mempunyai kolom kode. Implementasi menampilkan ID database yang nyata dan tidak membuat kode contoh seolah-olah data resmi.
 - Stitch hanya memberi frame daftar. Form tambah memakai halaman Filament; ubah dan detail memakai modal Filament dengan form yang sama. Karena tidak ada frame pembanding untuk ketiga tampilan itu, keduanya mengikuti komponen bersama tanpa klaim 1:1.
 - Perubahan lokasi meminta alasan dan menyimpan aktor serta nilai sebelum/sesudah pada `activity_logs`. Penghapusan ditolak bila lokasi masih dipakai petak atau kegiatan. Tidak ada REST API baru karena acceptance HJK-004-HJK-006 memakai alur panel Filament/Livewire.
@@ -161,7 +167,7 @@ Render yang dipakai pada presentasi tersedia di `docs/assets/mockups/`, dengan l
 - Pencatatan pohon tetap berada di panel petugas `/petugas`. Form hanya menawarkan petak yang terbuka dan belum penuh, lalu memeriksa ulang kapasitas di server dalam transaksi dengan penguncian petak. Ini mencegah dua pencatatan bersamaan melewati batas kapasitas. Tidak ada perubahan skema atau endpoint REST untuk HJK-008.
 - Form tambah dan tampilan detail mengikuti komponen Filament bersama karena frame hanya menunjukkan daftar. Keduanya tidak diklaim 1:1 terhadap frame yang tidak tersedia.
 - Tombol ekspor, ubah, tutup petak, dan hapus draf pada mockup belum termasuk perilaku HJK-007, jadi belum ditambahkan. Angka serta nama pada frame adalah data contoh, bukan data seed aplikasi.
-- Pada layar kecil, ringkasan tersusun satu kolom dan tabel dapat digulir mendatar di dalam area tabel. Tes Dusk memeriksa pembuatan, penolakan kode duplikat, tampilan ringkasan, filter, dan lebar halaman ponsel.
+- Pada layar kecil, ringkasan tersusun satu kolom dan data tiap petak tersusun ke bawah. Tes Dusk memeriksa pembuatan, penolakan kode duplikat, tampilan ringkasan, filter, dan lebar halaman ponsel.
 
 ## Batas scope dan penerimaan
 
