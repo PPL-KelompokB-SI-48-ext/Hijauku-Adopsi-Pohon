@@ -15,15 +15,17 @@ Arahan yang terlihat di kanvas Stitch menetapkan batas berikut:
 
 | Area | Implementasi sekarang | Batas saat ini |
 | --- | --- | --- |
-| Beranda publik | `resources/views/home.blade.php` memakai identitas hijau, headline Frame 21, ilustrasi pohon, CTA, dan alur tiga langkah | Belum tersambung ke katalog, hitungan, atau data pohon. Angka dan daftar pada frame Stitch tidak boleh disajikan sebagai fakta produksi sebelum sumber datanya tersedia. |
+| Beranda publik | Frame 21, ilustrasi SVG, langkah partisipasi, katalog per jenis, tanggal kegiatan dan tautan sesuai peran | Nama jenis dan hitungan tersedia berasal dari petak terbuka di program aktif. Detail per pohon tetap di panel warga. Lihat HAP-69. |
 | M01, Pengelola | `main` menyediakan daftar, pembuatan draf, aktivasi, dan pengarsipan program untuk HJK-001-HJK-003. Daftar memakai status dan aksi sesuai alur program. | Aktivasi hanya muncul pada draf dan meminta alasan. Pengarsipan hanya muncul pada program selesai dan tidak menghapus lokasi/pohon. Edit dan hapus tidak termasuk acceptance saat ini. |
 | M02, Pengelola | HAP-10-HAP-12 sudah masuk `main` melalui PR #20. Toolbar pencarian/filter dan tabel mengikuti bagian utama frame **M02 - Lokasi Tanam**. | Frame menampilkan kontrol filter lanjutan yang belum punya perilaku pada acceptance, jadi belum dibuat. Kode lokasi contoh tidak tersedia di skema; halaman memakai ID database sebenarnya. |
-| M03, Pengelola dan Petugas | HJK-007/HAP-13 dan HJK-008/HAP-14 sudah selesai pada branch `yoga`; tes Feature, Dusk, dan CI terbaru lulus. Daftar petak mengikuti frame **M03 - Petak Tanam**. | Belum masuk `main` karena PR Sprint 2 dijadwalkan saat integrasi. HJK-009/HAP-15 masih To Do. Frame hanya menyediakan daftar; form dan detail memakai pola Filament bersama. |
+| M03, Pengelola dan Petugas | HAP-13 sampai HAP-15 masuk main lewat #33 dan #37. | Frame Petak Tanam mencakup daftar. Form dan detail mengikuti pola Filament bersama. |
+| M04-M06, Inventaris | Jenis, kelompok penanaman, inventaris dan katalog warga sudah terintegrasi. | Beranda hanya merangkum ketersediaan. |
+| M09, Penugasan | #38, #52 dan #53 mencakup penugasan dan pengamanan pembatalan. | Lihat catatan rilis sebelum mencoba pembatalan. |
 | M07-M08, Pengelola dan Warga | HJK-019-HJK-024/HAP-25-HAP-30 sudah masuk `main` melalui PR #30. Pengelola mengatur kegiatan dan kehadiran; warga mendaftar atau menarik pendaftaran. | Petugas lapangan bukan pendaftar M08. Batas UI dan perilaku yang tidak ditetapkan Stitch mengikuti acceptance Jira. |
 | M10-M11, Pengelola dan Warga | HJK-028-HJK-033/HAP-34-HAP-39 sudah masuk `main` melalui PR #28. Halaman warga memisahkan ringkasan permohonan M10 dan kesepakatan M11, dengan tabel berhalaman default 20. | Ringkasan Disetujui & Aktif menghitung kesepakatan aktif, bukan semua permohonan yang sudah disetujui. Klaim kewenangan yang belum memiliki sumber penerimaan tidak ditampilkan. |
-| M13-M14, Pengelola dan Petugas | HJK-037-HJK-042/HAP-43-HAP-48 sudah masuk `main` melalui PR #29. | HJK-043-HJK-045/M15 masih berlangsung di Sprint 2. Uji integrasi lintas modul dilakukan lagi setelah seluruh PR Sprint 2 digabung. |
-| Petugas dan Warga | Panel Filament `/petugas` dan `/warga` memakai shell, tema, breadcrumb, akun, dan pola keluar yang sama dengan panel pengelola. Resource bisnis tersedia sesuai modul Sprint 1 yang sudah merged. | Panel tidak memberi izin otomatis. Periksa Policy dan kepemilikan data pada setiap fitur; layar tanpa frame Stitch memakai pola Filament bersama, bukan klaim 1:1. |
-| M12, Pengelola, Warga, dan Petugas | HJK-034-HJK-036 pada branch `arif` menyediakan form dan daftar laporan warga/petugas, antrean tindak lanjut manager, serta aksi penyelesaian pada panel petugas. Aksi **Lihat** menampilkan uraian dan catatan lengkap untuk role yang diizinkan. | Warga hanya dapat memilih pohon dengan alokasi adopsi aktif; petugas hanya dapat melaporkan pohon tugasnya dan menyelesaikan laporan yang ditugaskan kepadanya. Manager dapat menolak laporan dengan alasan atau memilih petugas aktif dan menandai laporan ditangani. Bukti dapat diunduh oleh pelapor dan petugas yang ditugaskan setelah Policy mengizinkan. |
+| M13-M14, Pengelola dan Petugas | HJK-037-HJK-042/HAP-43-HAP-48 sudah masuk `main` melalui PR #29. | M15 masuk melalui #36. Pengukuran terverifikasi ditampilkan pada ringkasan. |
+| Petugas dan Warga | Panel Filament `/petugas` dan `/warga` memakai shell, tema, breadcrumb, akun, dan pola keluar yang sama dengan panel pengelola. Resource bisnis tersedia sesuai peran di kedua sprint. | Panel tidak memberi izin otomatis. Periksa Policy dan kepemilikan data pada setiap fitur; layar tanpa frame Stitch memakai pola Filament bersama, bukan klaim 1:1. |
+| M12, Pengelola, Warga, dan Petugas | HJK-034-HJK-036 melalui PR #32 menyediakan form dan daftar laporan warga/petugas, antrean tindak lanjut manager, serta aksi penyelesaian pada panel petugas. Aksi **Lihat** menampilkan uraian dan catatan lengkap untuk role yang diizinkan. | Warga hanya dapat memilih pohon dengan alokasi adopsi aktif; petugas hanya dapat melaporkan pohon tugasnya dan menyelesaikan laporan yang ditugaskan kepadanya. Manager dapat menolak laporan dengan alasan atau memilih petugas aktif dan menandai laporan ditangani. Bukti dapat diunduh oleh pelapor dan petugas yang ditugaskan setelah Policy mengizinkan. |
 
 ## Kesesuaian visual M01 dengan Stitch
 
@@ -163,7 +165,7 @@ Render yang dipakai pada presentasi tersedia di `docs/assets/mockups/`, dengan l
 
 ## Batas scope dan penerimaan
 
-- Beranda publik adalah template; ia tidak boleh mengklaim jumlah pohon/lokasi dari contoh visual sebagai data aktual.
+- Beranda memakai hitungan aktual. Jangan memakai contoh angka, foto profil, atau klaim verifikasi dari mockup.
 - Pekerjaan layar setelah starter harus menunjuk ke HJK story aktif. Detail interaksi M16-M18 menunggu keputusan scope dan tidak masuk implementasi sekarang.
 - Satu layar diterima ketika tampilan, akses role, query kepemilikan, validasi, status kosong/error, dan acceptance criteria story selaras.
 - Perubahan besar pada alur Stitch atau desain memerlukan pembaruan story/acceptance criteria dan catatan PR; perubahan arsitektur lintas modul dicatat sebagai ADR.

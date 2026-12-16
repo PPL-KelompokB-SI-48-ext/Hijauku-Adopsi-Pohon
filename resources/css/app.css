@@ -70,3 +70,42 @@
 .hijauku-mobile-nav summary::-webkit-details-marker {
     display: none;
 }
+
+/* Frame 21. Shared public theme, compiled locally by Vite. */
+@theme {
+    --color-primary-container: #15803d;
+    --color-on-surface: #131b2e;
+    --color-status-success-bg: #dcfce7;
+    --color-surface-container: #eaedff;
+    --color-surface-container-low: #f2f3ff;
+    --text-headline-lg: 26px;
+    --text-headline-lg--line-height: 32px;
+    --text-headline-lg--letter-spacing: -0.015em;
+    --text-headline-md: 20px;
+    --text-headline-md--line-height: 28px;
+    --text-headline-md--letter-spacing: -0.01em;
+    --text-headline-sm: 16px;
+    --text-headline-sm--line-height: 24px;
+    --text-body-md: 14px;
+    --text-body-md--line-height: 20px;
+    --text-label-md: 13px;
+    --text-label-md--line-height: 18px;
+    --text-label-md--font-weight: 500;
+    --text-label-sm: 12px;
+    --text-label-sm--line-height: 16px;
+    --text-caption: 11px;
+    --text-caption--line-height: 14px;
+    --text-caption--letter-spacing: .025em;
+    --text-caption--font-weight: 500;
+}
+
+.hijauku-public section[id] {
+    scroll-margin-top: 72px;
+}
+
+@media (max-width: 480px) {
+    .hijauku-public .grid-cols-3 .text-headline-md {
+        font-size: 15px;
+        line-height: 21px;
+    }
+}
