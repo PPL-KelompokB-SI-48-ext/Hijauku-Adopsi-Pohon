@@ -256,6 +256,80 @@ class FieldAssignmentConfirmationTest extends TestCase
             ->assertCanNotSeeTableRecords([$assigned]);
     }
 
+    public function test_field_staff_overview_widget_due_soon_card_respects_24_hour_window_and_boundaries(): void
+    {
+        $this->travelTo(now()->startOfMinute());
+
+        $manager = $this->manager();
+        $staffA = $this->fieldStaff('Petugas Batas Waktu');
+        $staffB = $this->fieldStaff('Petugas Lainnya');
+        $site = $this->site($manager);
+        $activity = $this->activity($site);
+        $tree = $this->tree($site);
+
+        // 1. Terlambat (sebelum sekarang) -> tidak dihitung sebagai Mendekati Batas
+        FieldAssignment::query()->create([
+            'activity_id' => $activity->getKey(),
+            'tree_id' => $tree->getKey(),
+            'assignee_id' => $staffA->getKey(),
+            'due_at' => now()->subDays(7),
+            'status' => FieldAssignment::STATUS_ASSIGNED,
+        ]);
+
+        // 2. Aktif dalam +12 jam -> dihitung (1)
+        FieldAssignment::query()->create([
+            'activity_id' => $activity->getKey(),
+            'tree_id' => $tree->getKey(),
+            'assignee_id' => $staffA->getKey(),
+            'due_at' => now()->addHours(12),
+            'status' => FieldAssignment::STATUS_ASSIGNED,
+        ]);
+
+        // 3. Aktif tepat batas +24 jam -> dihitung (2)
+        FieldAssignment::query()->create([
+            'activity_id' => $activity->getKey(),
+            'tree_id' => $tree->getKey(),
+            'assignee_id' => $staffA->getKey(),
+            'due_at' => now()->addHours(24),
+            'status' => FieldAssignment::STATUS_CONFIRMED,
+        ]);
+
+        // 4. Sesudah +24 jam (+25 jam) -> tidak dihitung
+        FieldAssignment::query()->create([
+            'activity_id' => $activity->getKey(),
+            'tree_id' => $tree->getKey(),
+            'assignee_id' => $staffA->getKey(),
+            'due_at' => now()->addHours(25),
+            'status' => FieldAssignment::STATUS_ASSIGNED,
+        ]);
+
+        // 5. Status selesai meski dalam 24 jam -> tidak dihitung
+        FieldAssignment::query()->create([
+            'activity_id' => $activity->getKey(),
+            'tree_id' => $tree->getKey(),
+            'assignee_id' => $staffA->getKey(),
+            'due_at' => now()->addHours(6),
+            'status' => FieldAssignment::STATUS_COMPLETED,
+        ]);
+
+        // 6. Milik petugas lain dalam 24 jam -> tidak dihitung
+        FieldAssignment::query()->create([
+            'activity_id' => $activity->getKey(),
+            'tree_id' => $tree->getKey(),
+            'assignee_id' => $staffB->getKey(),
+            'due_at' => now()->addHours(6),
+            'status' => FieldAssignment::STATUS_ASSIGNED,
+        ]);
+
+        $this->openFieldStaffPanelAs($staffA);
+
+        Livewire::test(MyAssignmentsOverviewWidget::class)
+            ->assertSeeInOrder(['Total Tugas Saya', '5'])
+            ->assertSeeInOrder(['Menunggu Konfirmasi', '3'])
+            ->assertSeeInOrder(['Dikonfirmasi', '1'])
+            ->assertSeeInOrder(['Mendekati Batas', '2', 'Jatuh tempo <= 24 jam ke depan']);
+    }
+
     private function openFieldStaffPanelAs(User $staff): void
     {
         $this->actingAs($staff);

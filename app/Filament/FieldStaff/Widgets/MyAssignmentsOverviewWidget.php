@@ -29,6 +29,9 @@ class MyAssignmentsOverviewWidget extends BaseWidget
             return [];
         }
 
+        $now = now();
+        $deadlineWindowEnd = $now->copy()->addDay();
+
         $assignments = FieldAssignment::query()
             ->where('assignee_id', $user->getKey())
             ->get(['id', 'status', 'due_at']);
@@ -40,7 +43,10 @@ class MyAssignmentsOverviewWidget extends BaseWidget
             ->filter(fn (FieldAssignment $assignment): bool => in_array($assignment->status, [
                 FieldAssignment::STATUS_ASSIGNED,
                 FieldAssignment::STATUS_CONFIRMED,
-            ], true) && $assignment->due_at !== null && $assignment->due_at->lte(now()->addDay()))
+            ], true)
+                && $assignment->due_at !== null
+                && $assignment->due_at->gte($now)
+                && $assignment->due_at->lte($deadlineWindowEnd))
             ->count();
 
         return [
@@ -56,10 +62,10 @@ class MyAssignmentsOverviewWidget extends BaseWidget
                 ->description('Siap dikerjakan')
                 ->icon(Heroicon::OutlinedCheckCircle)
                 ->color('success'),
-            Stat::make('Tenggat <= 24 Jam', number_format($dueSoon))
-                ->description('Prioritas terdekat')
+            Stat::make('Mendekati Batas', number_format($dueSoon))
+                ->description('Jatuh tempo <= 24 jam ke depan')
                 ->icon(Heroicon::OutlinedExclamationTriangle)
-                ->color($dueSoon > 0 ? 'danger' : 'gray'),
+                ->color($dueSoon > 0 ? 'warning' : 'gray'),
         ];
     }
 }
