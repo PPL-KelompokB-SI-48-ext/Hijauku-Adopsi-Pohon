@@ -3,21 +3,11 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Shared\Widgets\RoleNavigationWidget;
-use App\Http\Middleware\RedirectToSharedLogin;
 use App\Providers\Filament\Concerns\ConfiguresHijaukuPanel;
-use Filament\Http\Middleware\AuthenticateSession;
-use Filament\Http\Middleware\DisableBladeIconComponents;
-use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Widgets\AccountWidget;
-use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
-use Illuminate\Cookie\Middleware\EncryptCookies;
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Routing\Middleware\SubstituteBindings;
-use Illuminate\Session\Middleware\StartSession;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class FieldStaffPanelProvider extends PanelProvider
 {
@@ -25,7 +15,7 @@ class FieldStaffPanelProvider extends PanelProvider
 
     public function panel(Panel $panel): Panel
     {
-        return $this->configureHijaukuPanel($panel, 'Petugas Lapangan')
+        $panel = $this->configureHijaukuPanel($panel, 'Petugas Lapangan')
             ->id('petugas')
             ->path('petugas')
             ->login(null)
@@ -34,18 +24,8 @@ class FieldStaffPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/FieldStaff/Pages'), for: 'App\\Filament\\FieldStaff\\Pages')
             ->pages([Dashboard::class])
             ->discoverWidgets(in: app_path('Filament/FieldStaff/Widgets'), for: 'App\\Filament\\FieldStaff\\Widgets')
-            ->widgets([AccountWidget::class, RoleNavigationWidget::class])
-            ->middleware([
-                EncryptCookies::class,
-                AddQueuedCookiesToResponse::class,
-                StartSession::class,
-                AuthenticateSession::class,
-                ShareErrorsFromSession::class,
-                PreventRequestForgery::class,
-                SubstituteBindings::class,
-                DisableBladeIconComponents::class,
-                DispatchServingFilamentEvent::class,
-            ])
-            ->authMiddleware([RedirectToSharedLogin::class]);
+            ->widgets([AccountWidget::class, RoleNavigationWidget::class]);
+
+        return $this->configureSharedPanelMiddleware($panel);
     }
 }

@@ -8,8 +8,8 @@ use App\Actions\GrowthObservations\VerifyGrowthObservation;
 use App\Filament\Shared\Actions\ResetTableControls;
 use App\Filament\Shared\Tables\CareReviewStatus;
 use App\Filament\Shared\Tables\GrowthObservationAuditTrail;
+use App\Filament\Shared\Tables\GrowthObservationTableControls;
 use App\Models\GrowthObservation;
-use App\Models\Tree;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
@@ -50,13 +50,7 @@ class GrowthObservationsTable
     private static function columns(): array
     {
         return [
-            TextColumn::make('tree.code')
-                ->label('Pohon')
-                ->description(fn (GrowthObservation $record): ?string => $record->tree
-                    ? ($record->tree->species?->name.' - Petak '.$record->tree->plot?->code)
-                    : null)
-                ->searchable()
-                ->sortable(),
+            GrowthObservationTableControls::treeColumn(),
 
             TextColumn::make('observer.name')
                 ->label('Pengamat')
@@ -64,32 +58,13 @@ class GrowthObservationsTable
                 ->searchable()
                 ->sortable(),
 
-            TextColumn::make('observed_on')
-                ->label('Tanggal')
-                ->date('d M Y')
-                ->sortable(),
+            GrowthObservationTableControls::dateColumn(),
 
-            TextColumn::make('height_cm')
-                ->label('Tinggi (cm)')
-                ->formatStateUsing(fn ($state): string => number_format((float) $state, 2, ',', '.').' cm')
-                ->sortable(),
+            GrowthObservationTableControls::heightColumn(),
 
-            TextColumn::make('diameter_cm')
-                ->label('Diameter (cm)')
-                ->formatStateUsing(fn ($state): string => number_format((float) $state, 2, ',', '.').' cm')
-                ->sortable(),
+            GrowthObservationTableControls::diameterColumn(),
 
-            TextColumn::make('condition')
-                ->label('Kondisi')
-                ->badge()
-                ->formatStateUsing(fn (string $state): string => GrowthObservation::conditionLabel($state))
-                ->color(fn (string $state): string => match ($state) {
-                    GrowthObservation::CONDITION_HEALTHY => 'success',
-                    GrowthObservation::CONDITION_FAIR => 'info',
-                    GrowthObservation::CONDITION_NEEDS_RECOVERY => 'warning',
-                    default => 'gray',
-                })
-                ->sortable(),
+            GrowthObservationTableControls::conditionColumn()->sortable(),
 
             CareReviewStatus::column(),
         ];
@@ -101,25 +76,9 @@ class GrowthObservationsTable
         return [
             CareReviewStatus::filter(),
 
-            SelectFilter::make('condition')
-                ->label('Kondisi')
-                ->placeholder('Semua Kondisi')
-                ->options(GrowthObservation::conditionOptions())
-                ->native(false),
+            GrowthObservationTableControls::conditionFilter(),
 
-            SelectFilter::make('tree_id')
-                ->label('Pohon')
-                ->placeholder('Semua Pohon')
-                ->options(fn (): array => Tree::query()
-                    ->with('species')
-                    ->orderBy('code')
-                    ->get()
-                    ->mapWithKeys(fn (Tree $tree): array => [
-                        $tree->id => $tree->code.($tree->species ? ' ('.$tree->species->name.')' : ''),
-                    ])
-                    ->all())
-                ->searchable()
-                ->preload(),
+            GrowthObservationTableControls::treeFilter(),
         ];
     }
 
