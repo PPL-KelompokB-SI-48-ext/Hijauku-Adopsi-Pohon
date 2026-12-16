@@ -22,7 +22,7 @@ class CancelActivity
     {
         Gate::forUser($actor)->authorize('cancel', $activity);
 
-        if (! config('hijauku.activity_cancellation_enabled', true)) {
+        if (! config('hijauku.activity_cancellation_enabled', false)) {
             throw ValidationException::withMessages([
                 'reason' => 'Pembatalan kegiatan sedang dijeda untuk pemulihan. Coba lagi setelah diaktifkan.',
             ]);

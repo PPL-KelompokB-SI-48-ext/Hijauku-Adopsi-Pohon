@@ -59,6 +59,18 @@ SESSION_SECURE_COOKIE=false
 HIJAUKU_ACTIVITY_CANCELLATION_ENABLED=true
 EOF
 unset password
+# No APP flag passed: the immutable production image must start safely paused.
+docker run --pull never --rm -i --network none -e APP_ENV=production "$image" php <<'PHP'
+<?php
+require 'vendor/autoload.php';
+$app = require 'bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+if (config('hijauku.activity_cancellation_enabled') !== false) {
+    fwrite(STDERR, "Production must default to paused.\n");
+    exit(1);
+}
+echo "Default production config: activity cancellation is paused.\n";
+PHP
 docker run --pull never --rm --network "$HA_NETWORK" --env-file runtime.env "$image" php artisan migrate --seed --force --no-interaction
 . "$source_dir/ha-runtime.sh"
 start_slot blue "$image"

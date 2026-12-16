@@ -265,7 +265,7 @@ class ActivitiesTable
             ->label('Batalkan Kegiatan')
             ->icon('heroicon-o-x-circle')
             ->color('danger')
-            ->visible(fn (Activity $record): bool => config('hijauku.activity_cancellation_enabled', true)
+            ->visible(fn (Activity $record): bool => config('hijauku.activity_cancellation_enabled', false)
                 && (auth()->user()?->can('cancel', $record) ?? false))
             ->modalHeading('Batalkan Kegiatan Lapangan')
             ->modalDescription('Pendaftar aktif dan penugasan yang belum selesai ikut dibatalkan. Kehadiran, tugas selesai, dan riwayat tetap tersimpan. Masukkan alasan pembatalan.')
