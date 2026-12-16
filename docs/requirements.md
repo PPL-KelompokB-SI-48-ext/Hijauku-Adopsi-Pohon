@@ -95,3 +95,19 @@ Semua 45 story Sprint 1 dan Sprint 2 memakai instruksi teknis yang sama: ikuti f
 - Jika story tidak muat dalam sprint atau bergantung pada modul lain, bicarakan kontrak data dan acceptance sebelum coding.
 - Sertakan key HAP pada commit dan PR agar Jira dapat menautkan Development work. Branch personal mengikuti panduan satu branch per anggota di [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Jangan memasukkan M16-M18 ke sprint aktif tanpa keputusan scope baru dan issue Jira yang sesuai.
+
+
+### Pembatalan kegiatan dan penugasan (M07 → M09)
+
+Saat Pengelola membatalkan kegiatan, tugas aktif berstatus Ditugaskan atau
+Dikonfirmasi ikut menjadi Dibatalkan. Status tugas selesai dan ditolak serta
+seluruh riwayatnya dipertahankan. Pembatalan, audit dengan alasan, dan notifikasi
+dalam aplikasi untuk Petugas terkait disimpan dalam satu transaksi. Tugas yang
+dibatalkan tetap dapat dilihat, tetapi tidak dapat dikonfirmasi, ditolak, atau
+diubah lagi. Untuk melanjutkan pekerjaan, buat penugasan baru pada kegiatan
+yang tidak dibatalkan. Tugas yang ikut dibatalkan tidak menghalangi koreksi
+pohon lintas lokasi; penugasan aktif lain tetap berlaku.
+
+Aturan ini tidak menulis ulang data lama. Jika ada penugasan berstatus aktif
+pada kegiatan yang sudah dibatalkan sebelum perubahan ini, perlakukan datanya
+sebagai kasus peninjauan terpisah, tanpa menghapus riwayat.

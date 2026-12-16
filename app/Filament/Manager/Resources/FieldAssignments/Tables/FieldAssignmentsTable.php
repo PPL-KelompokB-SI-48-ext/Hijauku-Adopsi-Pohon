@@ -4,12 +4,14 @@ namespace App\Filament\Manager\Resources\FieldAssignments\Tables;
 
 use App\Actions\FieldAssignments\UpdateFieldAssignment;
 use App\Filament\Manager\Resources\FieldAssignments\Schemas\FieldAssignmentForm;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\ActivityLog;
 use App\Models\FieldAssignment;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
@@ -20,9 +22,14 @@ class FieldAssignmentsTable
     {
         return $table
             ->columns(self::tableColumns())
-            ->filters(self::tableFilters())
+            ->filters(self::tableFilters(), layout: FiltersLayout::AboveContent)
+            ->deferFilters(false)
+            ->searchPlaceholder('Cari penugasan...')
+            ->headerActions([ResetTableControls::make()])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions(self::tableRecordActions())
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->emptyStateHeading('Belum ada penugasan lapangan')
             ->emptyStateDescription('Tetapkan petugas lapangan pada pohon dan kegiatan yang sesuai lokasi.')
             ->emptyStateIcon('heroicon-o-clipboard-document-list')
@@ -76,6 +83,7 @@ class FieldAssignmentsTable
                     'confirmed' => 'Dikonfirmasi',
                     'rejected' => 'Ditolak',
                     'completed' => 'Selesai',
+                    FieldAssignment::STATUS_CANCELLED => 'Dibatalkan',
                     default => ucfirst(str_replace('_', ' ', $state)),
                 })
                 ->color(fn (string $state): string => match ($state) {
@@ -90,6 +98,7 @@ class FieldAssignmentsTable
                         ->first(fn (ActivityLog $entry): bool => in_array($entry->action, [
                             'field_assignment.confirmed',
                             'field_assignment.rejected',
+                            'field_assignment.cancelled',
                         ], true));
 
                     if (! $log) {
@@ -100,6 +109,7 @@ class FieldAssignmentsTable
 
                     return match ($record->status) {
                         'confirmed' => 'Dikonfirmasi '.$timestamp,
+                        FieldAssignment::STATUS_CANCELLED => 'Dibatalkan '.$timestamp,
                         'rejected' => 'Ditolak '.$timestamp
                             .(isset($log->metadata['reason']) ? ': '.Str::limit((string) $log->metadata['reason'], 45) : ''),
                         default => null,
@@ -113,20 +123,29 @@ class FieldAssignmentsTable
         return [
             SelectFilter::make('status')
                 ->label('Status Penugasan')
+                ->placeholder('Semua Status')
                 ->options([
                     'assigned' => 'Ditugaskan',
                     'confirmed' => 'Dikonfirmasi',
                     'rejected' => 'Ditolak',
                     'completed' => 'Selesai',
-                ]),
+                    FieldAssignment::STATUS_CANCELLED => 'Dibatalkan',
+                ])
+                ->native(false),
 
             SelectFilter::make('activity_id')
                 ->label('Kegiatan')
-                ->relationship('activity', 'title'),
+                ->placeholder('Semua Kegiatan')
+                ->relationship('activity', 'title')
+                ->searchable()
+                ->native(false),
 
             SelectFilter::make('assignee_id')
                 ->label('Petugas')
-                ->relationship('assignee', 'name'),
+                ->placeholder('Semua Petugas')
+                ->relationship('assignee', 'name')
+                ->searchable()
+                ->native(false),
         ];
     }
 
@@ -138,7 +157,10 @@ class FieldAssignmentsTable
                 ->icon(Heroicon::OutlinedPencilSquare)
                 ->color('gray')
                 ->authorize('update')
-                ->visible(fn (FieldAssignment $record): bool => $record->status !== FieldAssignment::STATUS_COMPLETED)
+                ->visible(fn (FieldAssignment $record): bool => ! in_array($record->status, [
+                    FieldAssignment::STATUS_COMPLETED,
+                    FieldAssignment::STATUS_CANCELLED,
+                ], true) && $record->activity?->status !== 'cancelled')
                 ->modalHeading('Ubah penugasan lapangan')
                 ->modalDescription('Perubahan penugasan mencatat alasan serta pelaksana dan mengirim notifikasi ke petugas sebelumnya.')
                 ->modalSubmitActionLabel('Simpan perubahan')

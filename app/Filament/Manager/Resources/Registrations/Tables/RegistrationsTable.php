@@ -4,6 +4,7 @@ namespace App\Filament\Manager\Resources\Registrations\Tables;
 
 use App\Actions\Activities\CorrectAttendance;
 use App\Actions\Activities\RecordAttendance;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\ActivityRegistration;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -13,6 +14,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
@@ -22,8 +24,14 @@ class RegistrationsTable
     {
         return $table
             ->columns(self::tableColumns())
-            ->filters(self::tableFilters())
-            ->actions(self::registrationActions())
+            ->filters(self::tableFilters(), layout: FiltersLayout::AboveContent)
+            ->deferFilters(false)
+            ->searchPlaceholder('Cari peserta atau kegiatan...')
+            ->headerActions([ResetTableControls::make()])
+            ->recordActionsColumnLabel('Aksi')
+            ->recordActions(self::registrationActions())
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->emptyStateHeading('Belum ada data pendaftaran/kehadiran')
             ->emptyStateDescription('Peserta yang mendaftar pada kegiatan lapangan akan tampil di sini.')
             ->emptyStateIcon('heroicon-o-clipboard-document-check')
@@ -80,16 +88,20 @@ class RegistrationsTable
         return [
             SelectFilter::make('activity_id')
                 ->label('Kegiatan')
+                ->placeholder('Semua Kegiatan')
                 ->relationship('activity', 'title')
                 ->searchable()
-                ->preload(),
+                ->preload()
+                ->native(false),
             SelectFilter::make('status')
                 ->label('Status Kehadiran')
+                ->placeholder('Semua Status')
                 ->options([
                     'registered' => 'Terdaftar (Belum Hadir)',
                     'attended' => 'Hadir',
                     'cancelled' => 'Dibatalkan',
-                ]),
+                ])
+                ->native(false),
         ];
     }
 

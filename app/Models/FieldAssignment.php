@@ -20,6 +20,10 @@ class FieldAssignment extends Model
 
     public const STATUS_COMPLETED = 'completed';
 
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const UNFINISHED_STATUSES = [self::STATUS_ASSIGNED, self::STATUS_CONFIRMED];
+
     protected $fillable = ['activity_id', 'tree_id', 'assignee_id', 'due_at', 'status'];
 
     protected function casts(): array
