@@ -3,7 +3,9 @@
 namespace App\Actions\Activities;
 
 use App\Models\Activity;
+use App\Models\FieldAssignment;
 use App\Models\User;
+use App\Notifications\FieldAssignmentUpdatedNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -71,6 +73,40 @@ class CancelActivity
                     ->update(['status' => 'cancelled']);
             }
 
+            $assignments = $lockedActivity->fieldAssignments()
+                ->whereIn('status', FieldAssignment::UNFINISHED_STATUSES)
+                ->with(['assignee', 'tree'])
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($assignments as $assignment) {
+                $previousStatus = $assignment->status;
+                $assignment->forceFill(['status' => FieldAssignment::STATUS_CANCELLED])->save();
+                $assignment->activityLogs()->create([
+                    'actor_id' => $actor->getKey(),
+                    'action' => 'field_assignment.cancelled',
+                    'from_status' => $previousStatus,
+                    'to_status' => FieldAssignment::STATUS_CANCELLED,
+                    'metadata' => [
+                        'reason' => $validated['reason'],
+                        'activity_id' => $lockedActivity->getKey(),
+                        'tree_id' => $assignment->tree_id,
+                        'assignee_id' => $assignment->assignee_id,
+                    ],
+                ]);
+
+                $assignment->setRelation('activity', $lockedActivity);
+                $assignment->assignee?->notify(new FieldAssignmentUpdatedNotification(
+                    assignment: $assignment,
+                    actor: $actor,
+                    reason: $validated['reason'],
+                    fromStatus: $previousStatus,
+                    toStatus: FieldAssignment::STATUS_CANCELLED,
+                    reassigned: false,
+                ));
+            }
+
             $lockedActivity->forceFill([
                 'status' => 'cancelled',
             ]);
@@ -85,6 +121,7 @@ class CancelActivity
                 'metadata' => [
                     'reason' => $validated['reason'],
                     'affected_registrations' => $affectedRegistrations,
+                    'affected_assignments' => $assignments->count(),
                 ],
             ]);
 

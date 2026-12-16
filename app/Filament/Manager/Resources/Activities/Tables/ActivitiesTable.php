@@ -267,7 +267,7 @@ class ActivitiesTable
             ->color('danger')
             ->visible(fn (Activity $record): bool => auth()->user()?->can('cancel', $record) ?? false)
             ->modalHeading('Batalkan Kegiatan Lapangan')
-            ->modalDescription('Perhatian: Membatalkan kegiatan akan mengubah status seluruh pendaftar aktif menjadi dibatalkan. Masukkan alasan pembatalan.')
+            ->modalDescription('Pendaftar aktif dan penugasan yang belum selesai ikut dibatalkan. Kehadiran, tugas selesai, dan riwayat tetap tersimpan. Masukkan alasan pembatalan.')
             ->modalSubmitActionLabel('Batalkan Kegiatan')
             ->form([
                 Textarea::make('reason')

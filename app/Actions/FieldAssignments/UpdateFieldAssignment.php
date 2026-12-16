@@ -40,24 +40,24 @@ class UpdateFieldAssignment
             ]);
         }
 
-        $activity = Activity::query()->findOrFail($data['activity_id']);
         $tree = Tree::query()->with('plot')->findOrFail($data['tree_id']);
-
-        if (! $tree->plot || (int) $tree->plot->site_id !== (int) $activity->site_id) {
-            throw ValidationException::withMessages([
-                'tree_id' => 'Pohon yang dipilih harus berada di lokasi kegiatan yang sama.',
-            ]);
-        }
 
         return DB::transaction(function () use (
             $actor,
             $assignment,
             $data,
             $dueAt,
-            $activity,
             $tree,
             $newAssignee,
         ): FieldAssignment {
+            // Lock both activities in a stable order before locking their assignment.
+            $activities = Activity::query()
+                ->whereKey([(int) $assignment->activity_id, (int) $data['activity_id']])
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+            $activity = $activities->get((int) $data['activity_id']);
             $lockedAssignment = FieldAssignment::query()
                 ->with(['activity', 'tree', 'assignee'])
                 ->lockForUpdate()
@@ -68,6 +68,31 @@ class UpdateFieldAssignment
             if ($lockedAssignment->status === FieldAssignment::STATUS_COMPLETED) {
                 throw ValidationException::withMessages([
                     'status' => 'Penugasan yang sudah selesai tidak dapat diubah.',
+                ]);
+            }
+
+            if ((int) $lockedAssignment->activity_id !== (int) $assignment->activity_id) {
+                throw ValidationException::withMessages([
+                    'status' => 'Penugasan telah berubah. Muat ulang halaman sebelum mencoba lagi.',
+                ]);
+            }
+
+            if ($lockedAssignment->status === FieldAssignment::STATUS_CANCELLED
+                || $activities->get((int) $lockedAssignment->activity_id)?->status === 'cancelled') {
+                throw ValidationException::withMessages([
+                    'status' => 'Penugasan pada kegiatan yang sudah dibatalkan tidak dapat diubah.',
+                ]);
+            }
+
+            if (! $activity || $activity->status === 'cancelled') {
+                throw ValidationException::withMessages([
+                    'activity_id' => 'Kegiatan yang sudah dibatalkan tidak dapat menerima penugasan.',
+                ]);
+            }
+
+            if (! $tree->plot || (int) $tree->plot->site_id !== (int) $activity->site_id) {
+                throw ValidationException::withMessages([
+                    'tree_id' => 'Pohon yang dipilih harus berada di lokasi kegiatan yang sama.',
                 ]);
             }
 
