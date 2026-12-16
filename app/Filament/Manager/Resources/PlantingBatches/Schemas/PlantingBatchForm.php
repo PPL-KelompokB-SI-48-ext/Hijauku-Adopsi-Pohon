@@ -2,11 +2,10 @@
 
 namespace App\Filament\Manager\Resources\PlantingBatches\Schemas;
 
+use App\Filament\Shared\Schemas\PlantingBatchFields;
 use App\Models\PlantingBatch;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rule;
@@ -37,45 +36,19 @@ class PlantingBatchForm
                     ])
                     ->columnSpanFull(),
 
-                TextInput::make('code')
-                    ->label('Kode Kelompok Penanaman')
-                    ->required()
-                    ->maxLength(40)
-                    ->placeholder('Contoh: BATCH-A01')
-                    ->rules([
-                        fn ($get, ?PlantingBatch $record) => Rule::unique('planting_batches', 'code')
-                            ->where(function ($query) use ($get, $record) {
-                                $plotId = $get('plot_id') ?? $record?->plot_id;
+                PlantingBatchFields::code(
+                    fn ($get, ?PlantingBatch $record) => Rule::unique('planting_batches', 'code')
+                        ->where(function ($query) use ($get, $record) {
+                            $plotId = $get('plot_id') ?? $record?->plot_id;
 
-                                return $query->where('plot_id', $plotId);
-                            })
-                            ->ignore($record?->getKey()),
-                    ])
-                    ->validationMessages([
-                        'required' => 'Kode kelompok penanaman wajib diisi.',
-                        'max' => 'Kode kelompok penanaman maksimal 40 karakter.',
-                        'unique' => 'Kode kelompok penanaman sudah digunakan pada petak ini.',
-                    ])
-                    ->columnSpanFull(),
+                            return $query->where('plot_id', $plotId);
+                        })
+                        ->ignore($record?->getKey()),
+                ),
 
-                DatePicker::make('planted_on')
-                    ->label('Tanggal Pelaksanaan Penanaman')
-                    ->required()
-                    ->default(now()->toDateString())
-                    ->maxDate(now())
-                    ->rules(['before_or_equal:today'])
-                    ->helperText('Tanggal pelaksanaan penanaman tidak boleh di masa depan.')
-                    ->validationMessages([
-                        'required' => 'Tanggal pelaksanaan penanaman wajib diisi.',
-                        'before_or_equal' => 'Tanggal pelaksanaan penanaman tidak boleh di masa depan.',
-                    ])
-                    ->columnSpanFull(),
+                PlantingBatchFields::plantedOn(),
 
-                Textarea::make('notes')
-                    ->label('Catatan Pelaksanaan')
-                    ->rows(3)
-                    ->placeholder('Catatan kondisi lapangan atau pelaksanaan penanaman (opsional).')
-                    ->columnSpanFull(),
+                PlantingBatchFields::notes(),
 
                 Textarea::make('reason')
                     ->label('Alasan Koreksi')

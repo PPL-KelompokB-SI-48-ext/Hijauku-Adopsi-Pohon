@@ -7,8 +7,9 @@ use App\Actions\GrowthObservations\ReturnGrowthObservation;
 use App\Actions\GrowthObservations\VerifyGrowthObservation;
 use App\Filament\Shared\Actions\ResetTableControls;
 use App\Filament\Shared\Tables\CareReviewStatus;
+use App\Filament\Shared\Tables\GrowthObservationAuditTrail;
+use App\Filament\Shared\Tables\GrowthObservationTableControls;
 use App\Models\GrowthObservation;
-use App\Models\Tree;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
@@ -49,13 +50,7 @@ class GrowthObservationsTable
     private static function columns(): array
     {
         return [
-            TextColumn::make('tree.code')
-                ->label('Pohon')
-                ->description(fn (GrowthObservation $record): ?string => $record->tree
-                    ? ($record->tree->species?->name.' - Petak '.$record->tree->plot?->code)
-                    : null)
-                ->searchable()
-                ->sortable(),
+            GrowthObservationTableControls::treeColumn(),
 
             TextColumn::make('observer.name')
                 ->label('Pengamat')
@@ -63,32 +58,13 @@ class GrowthObservationsTable
                 ->searchable()
                 ->sortable(),
 
-            TextColumn::make('observed_on')
-                ->label('Tanggal')
-                ->date('d M Y')
-                ->sortable(),
+            GrowthObservationTableControls::dateColumn(),
 
-            TextColumn::make('height_cm')
-                ->label('Tinggi (cm)')
-                ->formatStateUsing(fn ($state): string => number_format((float) $state, 2, ',', '.').' cm')
-                ->sortable(),
+            GrowthObservationTableControls::heightColumn(),
 
-            TextColumn::make('diameter_cm')
-                ->label('Diameter (cm)')
-                ->formatStateUsing(fn ($state): string => number_format((float) $state, 2, ',', '.').' cm')
-                ->sortable(),
+            GrowthObservationTableControls::diameterColumn(),
 
-            TextColumn::make('condition')
-                ->label('Kondisi')
-                ->badge()
-                ->formatStateUsing(fn (string $state): string => GrowthObservation::conditionLabel($state))
-                ->color(fn (string $state): string => match ($state) {
-                    GrowthObservation::CONDITION_HEALTHY => 'success',
-                    GrowthObservation::CONDITION_FAIR => 'info',
-                    GrowthObservation::CONDITION_NEEDS_RECOVERY => 'warning',
-                    default => 'gray',
-                })
-                ->sortable(),
+            GrowthObservationTableControls::conditionColumn()->sortable(),
 
             CareReviewStatus::column(),
         ];
@@ -100,25 +76,9 @@ class GrowthObservationsTable
         return [
             CareReviewStatus::filter(),
 
-            SelectFilter::make('condition')
-                ->label('Kondisi')
-                ->placeholder('Semua Kondisi')
-                ->options(GrowthObservation::conditionOptions())
-                ->native(false),
+            GrowthObservationTableControls::conditionFilter(),
 
-            SelectFilter::make('tree_id')
-                ->label('Pohon')
-                ->placeholder('Semua Pohon')
-                ->options(fn (): array => Tree::query()
-                    ->with('species')
-                    ->orderBy('code')
-                    ->get()
-                    ->mapWithKeys(fn (Tree $tree): array => [
-                        $tree->id => $tree->code.($tree->species ? ' ('.$tree->species->name.')' : ''),
-                    ])
-                    ->all())
-                ->searchable()
-                ->preload(),
+            GrowthObservationTableControls::treeFilter(),
         ];
     }
 
@@ -212,7 +172,7 @@ class GrowthObservationsTable
                 Placeholder::make('audit_trail')
                     ->label('Riwayat Audit & Verifikasi')
                     ->columnSpanFull()
-                    ->content(fn (GrowthObservation $record): HtmlString => self::renderAuditTrail($record)),
+                    ->content(fn (GrowthObservation $record): HtmlString => GrowthObservationAuditTrail::render($record)),
             ]);
     }
 
@@ -342,69 +302,5 @@ class GrowthObservationsTable
                     ->success()
                     ->send();
             });
-    }
-
-    /**
-     * Render riwayat audit dan rincian perubahan pengamatan untuk modal detail.
-     */
-    public static function renderAuditTrail(GrowthObservation $record): HtmlString
-    {
-        $logs = $record->getAuditSummary();
-        if (empty($logs)) {
-            return new HtmlString('<p class="text-xs text-gray-500 italic">Belum ada riwayat audit tercatat.</p>');
-        }
-
-        $fieldLabels = [
-            'observed_on' => 'Tanggal',
-            'height_cm' => 'Tinggi (cm)',
-            'diameter_cm' => 'Diameter (cm)',
-            'condition' => 'Kondisi',
-        ];
-
-        $html = '<div class="space-y-2 mt-1">';
-        foreach ($logs as $log) {
-            $noteHtml = $log['note']
-                ? '<div class="text-xs mt-1 text-gray-600 bg-gray-50 p-2 rounded border border-gray-100"><strong>Catatan / Alasan:</strong> '.e($log['note']).'</div>'
-                : '';
-
-            $changesHtml = '';
-            if (! empty($log['changes']) && is_array($log['changes'])) {
-                $parts = [];
-                foreach ($log['changes'] as $field => $diff) {
-                    $label = $fieldLabels[$field] ?? $field;
-                    $from = $field === 'condition'
-                        ? GrowthObservation::conditionLabel((string) ($diff['from'] ?? '-'))
-                        : (string) ($diff['from'] ?? '-');
-                    $to = $field === 'condition'
-                        ? GrowthObservation::conditionLabel((string) ($diff['to'] ?? '-'))
-                        : (string) ($diff['to'] ?? '-');
-                    $parts[] = e($label).': '.e($from).' -> '.e($to);
-                }
-                if ($parts !== []) {
-                    $changesHtml = '<div class="text-xs mt-1 text-gray-600"><strong>Perubahan data:</strong> '.implode('; ', $parts).'</div>';
-                }
-            }
-
-            $html .= sprintf(
-                '<div class="p-2.5 rounded-lg border border-gray-200 bg-white text-xs">
-                    <div class="flex items-center justify-between text-gray-500 mb-1">
-                        <span class="font-medium text-gray-700">%s (%s)</span>
-                        <span>%s</span>
-                    </div>
-                    <div class="font-semibold text-gray-800">%s</div>
-                    %s
-                    %s
-                </div>',
-                e($log['actor']),
-                e($log['role']),
-                e($log['time']),
-                e($log['action']),
-                $noteHtml,
-                $changesHtml,
-            );
-        }
-        $html .= '</div>';
-
-        return new HtmlString($html);
     }
 }

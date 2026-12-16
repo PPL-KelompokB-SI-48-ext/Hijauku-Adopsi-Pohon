@@ -282,12 +282,36 @@ class CareRecordCorrectionTest extends TestCase
         $this->assertCount(4, $summary);
 
         $this->assertSame('Laporan Diajukan', $summary[0]['action']);
+        $this->assertSame($staff->name, $summary[0]['actor']);
+        $this->assertSame($staff->role->value, $summary[0]['role']);
         $this->assertSame('Verifikasi Diterima', $summary[1]['action']);
         $this->assertSame('Koreksi Data Tercatat', $summary[2]['action']);
         $this->assertSame('Dikembalikan untuk Perbaikan', $summary[3]['action']);
 
         $this->assertSame('Koreksi volume pupuk yang sebenarnya digunakan.', $summary[2]['note']);
         $this->assertSame('Pohon menunjukkan gejala daun menguning pasca pemupukan, mohon cek keasaman tanah.', $summary[3]['note']);
+
+        $changes = ['action' => ['from' => 'before', 'to' => 'after']];
+        $record->activityLogs()->make([
+            'action' => 'legacy.event',
+            'metadata' => [
+                'decision_reason' => 'preferred',
+                'reason' => 'fallback',
+                'note' => 'last',
+                'changes' => $changes,
+            ],
+        ])->forceFill(['created_at' => '2000-01-01 00:00:00'])->save();
+
+        $this->assertSame([
+            'time' => '01 Jan 2000 00:00:00',
+            'actor' => 'Sistem',
+            'role' => '-',
+            'action' => 'legacy.event',
+            'from_status' => null,
+            'to_status' => null,
+            'note' => 'preferred',
+            'changes' => $changes,
+        ], $record->getAuditSummary()[0]);
     }
 
     // ------------------------------------------------------------------ Tahap 3: Petugas mendapat status yang jelas
