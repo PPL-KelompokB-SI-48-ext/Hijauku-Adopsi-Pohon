@@ -20,19 +20,6 @@ class CancelActivity
     {
         Gate::forUser($actor)->authorize('cancel', $activity);
 
-        // Kriteria 1: Pembatalan hanya sebelum kegiatan selesai
-        if ($activity->status === 'completed') {
-            throw ValidationException::withMessages([
-                'status' => 'Kegiatan yang sudah selesai tidak dapat dibatalkan.',
-            ]);
-        }
-
-        if ($activity->status === 'cancelled') {
-            throw ValidationException::withMessages([
-                'status' => 'Kegiatan ini sudah dibatalkan sebelumnya.',
-            ]);
-        }
-
         // Kriteria 3: Penutupan/batal tercatat dengan alasan
         $reason = isset($attributes['reason']) && is_string($attributes['reason'])
             ? trim($attributes['reason'])
@@ -47,21 +34,50 @@ class CancelActivity
         ])->validate();
 
         return DB::transaction(function () use ($actor, $activity, $validated): Activity {
-            $fromStatus = $activity->status;
+            // Kunci record kegiatan terlebih dahulu sebelum mengunci record pendaftaran (urutan konsisten)
+            /** @var Activity $lockedActivity */
+            $lockedActivity = Activity::query()
+                ->lockForUpdate()
+                ->findOrFail($activity->getKey());
+
+            // Kriteria 1: Pembatalan hanya sebelum kegiatan selesai
+            if ($lockedActivity->status === 'completed') {
+                throw ValidationException::withMessages([
+                    'status' => 'Kegiatan yang sudah selesai tidak dapat dibatalkan.',
+                ]);
+            }
+
+            if ($lockedActivity->status === 'cancelled') {
+                throw ValidationException::withMessages([
+                    'status' => 'Kegiatan ini sudah dibatalkan sebelumnya.',
+                ]);
+            }
+
+            $fromStatus = $lockedActivity->status;
 
             // Kriteria 2: Peserta yang masih terdaftar (registered) mendapat status dibatalkan (cancelled),
             // sedangkan peserta yang sudah hadir (attended) tetap dipertahankan riwayat kehadirannya.
-            $affectedRegistrations = $activity->registrations()
+            $registeredIds = $lockedActivity->registrations()
                 ->where('status', 'registered')
-                ->update(['status' => 'cancelled']);
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->pluck('id');
 
-            $activity->forceFill([
+            $affectedRegistrations = 0;
+            if ($registeredIds->isNotEmpty()) {
+                $affectedRegistrations = $lockedActivity->registrations()
+                    ->whereIn('id', $registeredIds)
+                    ->where('status', 'registered')
+                    ->update(['status' => 'cancelled']);
+            }
+
+            $lockedActivity->forceFill([
                 'status' => 'cancelled',
             ]);
-            $activity->save();
+            $lockedActivity->save();
 
             // Kriteria 3: Pembatalan tercatat dengan alasan
-            $activity->activityLogs()->create([
+            $lockedActivity->activityLogs()->create([
                 'actor_id' => $actor->getKey(),
                 'action' => 'activity.cancelled',
                 'from_status' => $fromStatus,
@@ -72,7 +88,7 @@ class CancelActivity
                 ],
             ]);
 
-            return $activity;
+            return $lockedActivity;
         });
     }
 }

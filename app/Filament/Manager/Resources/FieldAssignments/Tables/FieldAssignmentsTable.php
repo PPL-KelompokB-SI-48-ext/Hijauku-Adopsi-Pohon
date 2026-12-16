@@ -4,12 +4,14 @@ namespace App\Filament\Manager\Resources\FieldAssignments\Tables;
 
 use App\Actions\FieldAssignments\UpdateFieldAssignment;
 use App\Filament\Manager\Resources\FieldAssignments\Schemas\FieldAssignmentForm;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\ActivityLog;
 use App\Models\FieldAssignment;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
@@ -20,9 +22,14 @@ class FieldAssignmentsTable
     {
         return $table
             ->columns(self::tableColumns())
-            ->filters(self::tableFilters())
+            ->filters(self::tableFilters(), layout: FiltersLayout::AboveContent)
+            ->deferFilters(false)
+            ->searchPlaceholder('Cari penugasan...')
+            ->headerActions([ResetTableControls::make()])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions(self::tableRecordActions())
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
             ->emptyStateHeading('Belum ada penugasan lapangan')
             ->emptyStateDescription('Tetapkan petugas lapangan pada pohon dan kegiatan yang sesuai lokasi.')
             ->emptyStateIcon('heroicon-o-clipboard-document-list')
@@ -113,20 +120,28 @@ class FieldAssignmentsTable
         return [
             SelectFilter::make('status')
                 ->label('Status Penugasan')
+                ->placeholder('Semua Status')
                 ->options([
                     'assigned' => 'Ditugaskan',
                     'confirmed' => 'Dikonfirmasi',
                     'rejected' => 'Ditolak',
                     'completed' => 'Selesai',
-                ]),
+                ])
+                ->native(false),
 
             SelectFilter::make('activity_id')
                 ->label('Kegiatan')
-                ->relationship('activity', 'title'),
+                ->placeholder('Semua Kegiatan')
+                ->relationship('activity', 'title')
+                ->searchable()
+                ->native(false),
 
             SelectFilter::make('assignee_id')
                 ->label('Petugas')
-                ->relationship('assignee', 'name'),
+                ->placeholder('Semua Petugas')
+                ->relationship('assignee', 'name')
+                ->searchable()
+                ->native(false),
         ];
     }
 

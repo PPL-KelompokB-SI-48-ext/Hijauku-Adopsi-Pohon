@@ -4,6 +4,7 @@ namespace App\Filament\FieldStaff\Resources\FieldAssignments\Tables;
 
 use App\Actions\FieldAssignments\ConfirmFieldAssignment;
 use App\Actions\FieldAssignments\RejectFieldAssignment;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\ActivityLog;
 use App\Models\FieldAssignment;
 use App\Models\User;
@@ -27,6 +28,7 @@ class FieldAssignmentsTable
             ->filters(self::filters(), layout: FiltersLayout::AboveContent)
             ->deferFilters(false)
             ->searchPlaceholder('Cari kode pohon/kegiatan...')
+            ->headerActions([ResetTableControls::make()])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions(self::assignmentActions())
             ->defaultPaginationPageOption(20)
