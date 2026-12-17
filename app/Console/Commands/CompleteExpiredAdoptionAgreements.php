@@ -15,7 +15,7 @@ class CompleteExpiredAdoptionAgreements extends Command
     public function handle(CompleteExpiredAdoptionAgreementAction $action): int
     {
         $agreementIds = AdoptionAgreement::query()
-            ->where('status', 'active')
+            ->whereIn('status', ['active', 'awaiting_acceptance'])
             ->whereNotNull('ends_on')
             ->whereDate('ends_on', '<', today())
             ->pluck('id');

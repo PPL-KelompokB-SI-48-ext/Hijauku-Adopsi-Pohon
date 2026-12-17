@@ -23,6 +23,8 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      signaled: ${{ steps.signal.outputs.signaled }}
     env:
       RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
       GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -53,6 +55,7 @@ jobs:
           IMAGE: ${{ steps.release.outputs.image }}
         run: |
           docker build --platform linux/amd64 \
+            --build-arg "HIJAUKU_REVISION=$RELEASE_SHA" \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$RELEASE_SHA" \
             --tag "$IMAGE:$RELEASE_SHA" .
@@ -112,7 +115,11 @@ jobs:
             sleep 2
           done
           test "$ready" = true
-          test "$(curl --fail --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8074/login)" = 200
+          for route in /up / /login; do
+            headers="$RUNNER_TEMP/hijauku-smoke-headers"
+            test "$(curl --silent --show-error --max-time 10 --dump-header "$headers" --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:8074$route")" = 200
+            tr -d '\r' < "$headers" | grep -Fxi "X-Hijauku-Revision: $RELEASE_SHA"
+          done
           asset="$(docker exec hijauku-image-smoke php -r 'echo json_decode(file_get_contents("public/build/manifest.json"), true)["resources/css/app.css"]["file"] ?? "";')"
           test -n "$asset"
           test "$(curl --fail --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:8074/build/$asset")" = 200
@@ -131,6 +138,7 @@ jobs:
           set -euo pipefail
           docker pull postgres:18-alpine
           docker pull haproxy:3.2-alpine@sha256:6e68cf7542cc9e23f052ce6bf95af9d3373685fe1f766caa58a6620188f34099
+          sh deploy/verify-http-probe.sh
           HA_TEST_ROOT="$RUNNER_TEMP" HA_TEST_BACKUP="$RUNNER_TEMP/hijauku-ha-smoke.dump" HA_TEST_IMAGE="$IMAGE:$RELEASE_SHA" sh deploy/verify-ha.sh
 
       - name: Publish the verified SHA and signal the home server
@@ -148,6 +156,7 @@ jobs:
           fi
 
       - name: Publish a verified deployment signal
+        id: signal
         if: steps.release.outputs.image != ''
         shell: bash
         env:
@@ -163,6 +172,7 @@ jobs:
           tag="hijauku-deploy-$RELEASE_SHA"
           if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
             echo "Deployment signal already published: $tag"
+            echo "signaled=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           work="$(mktemp -d)"
@@ -191,3 +201,42 @@ jobs:
             gh release create "$tag" "${assets[@]}" --target "$RELEASE_SHA" --prerelease --latest=false \
               --title "Hijauku staging ${RELEASE_SHA:0:12}" --notes 'Verified main CI and image smoke test. Automated deployment signal.'
           fi
+          echo "signaled=true" >> "$GITHUB_OUTPUT"
+
+  verify-live:
+    name: Verify home-server deployment
+    needs: publish
+    if: needs.publish.outputs.signaled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+      HA_PUBLIC_URL: https://hijauku.genfity.my.id
+    steps:
+      - name: Check out verified deployment probe
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Wait for the exact live revision and three healthy routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          . deploy/ha-runtime.sh
+          for attempt in $(seq 1 24); do
+            actual="$(git ls-remote origin refs/heads/main | cut -f1)"
+            if [ "$actual" != "$RELEASE_SHA" ]; then
+              echo "::error::Release superseded by a newer main commit; live activation not verified."
+              exit 1
+            fi
+            if public_probe "" "$RELEASE_SHA"; then
+              printf 'Verified live SHA %s: /up, /, /login returned 200 from one slot.\n' "$RELEASE_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Image was published, but its exact live revision and web readiness could not be verified."
+          exit 1

@@ -20,12 +20,6 @@ class UpdateCarePlanPriority
     {
         Gate::forUser($actor)->authorize('update', $plan);
 
-        if ($plan->status === 'cancelled') {
-            throw ValidationException::withMessages([
-                'priority' => 'Tidak dapat mengubah prioritas rencana perawatan yang telah dibatalkan.',
-            ]);
-        }
-
         if (isset($attributes['reason']) && is_string($attributes['reason'])) {
             $attributes['reason'] = trim($attributes['reason']);
         }
@@ -42,6 +36,11 @@ class UpdateCarePlanPriority
         ])->validate();
 
         return DB::transaction(function () use ($actor, $plan, $data): CarePlan {
+            $plan = CarePlan::query()->lockForUpdate()->findOrFail($plan->getKey());
+            Gate::forUser($actor)->authorize('update', $plan);
+            if (! in_array($plan->status, ['draft', 'published'], true)) {
+                throw ValidationException::withMessages(['priority' => $plan->status === 'cancelled' ? 'Tidak dapat mengubah prioritas rencana perawatan yang telah dibatalkan.' : 'Prioritas hanya bisa diubah pada draf atau rencana terbit.']);
+            }
             $oldPriority = $plan->priority ?? 'normal';
             $newPriority = $data['priority'];
 

@@ -15,7 +15,6 @@ use App\Models\TreeSpecies;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -102,32 +101,86 @@ class EndAdoptionAgreementTest extends TestCase
     {
         $agreement = $this->activeAgreement('2026-11-18');
 
-        Carbon::setTestNow('2026-11-19 01:00:00');
+        $this->travelTo('2026-11-19 01:00:00');
 
-        try {
-            Artisan::call('adoptions:complete-expired');
+        Artisan::call('adoptions:complete-expired');
 
-            $this->assertSame('completed', $agreement->fresh()->status);
+        $this->assertSame('completed', $agreement->fresh()->status);
 
-            $this->assertDatabaseHas('tree_adoption_allocations', [
-                'agreement_id' => $agreement->id,
-                'status' => 'released',
-            ]);
+        $this->assertDatabaseHas('tree_adoption_allocations', [
+            'agreement_id' => $agreement->id,
+            'status' => 'released',
+        ]);
 
-            $this->assertDatabaseHas('activity_logs', [
-                'subject_type' => AdoptionAgreement::class,
-                'subject_id' => $agreement->id,
-                'action' => 'adoption_agreement.completed',
-                'from_status' => 'active',
-                'to_status' => 'completed',
-            ]);
-        } finally {
-            Carbon::setTestNow();
-        }
+        $this->assertDatabaseHas('activity_logs', [
+            'subject_type' => AdoptionAgreement::class,
+            'subject_id' => $agreement->id,
+            'action' => 'adoption_agreement.completed',
+            'from_status' => 'active',
+            'to_status' => 'completed',
+        ]);
     }
 
-    private function activeAgreement(string $endsOn = '2027-11-20'): AdoptionAgreement
+    public function test_expired_pending_agreement_is_completed_without_changing_other_reservations(): void
     {
+        $this->travelTo('2026-11-19 01:00:00');
+
+        $expired = $this->pendingAgreement('2026-11-18', 'EXPIRED');
+        $endingToday = $this->pendingAgreement('2026-11-19', 'TODAY');
+        $future = $this->pendingAgreement('2026-11-20', 'FUTURE');
+
+        Artisan::call('adoptions:complete-expired');
+
+        $this->assertSame('completed', $expired->fresh()->status);
+        $this->assertDatabaseHas('tree_adoption_allocations', [
+            'agreement_id' => $expired->id,
+            'status' => 'released',
+        ]);
+        $this->assertDatabaseHas('activity_logs', [
+            'subject_type' => AdoptionAgreement::class,
+            'subject_id' => $expired->id,
+            'action' => 'adoption_agreement.completed',
+            'from_status' => 'awaiting_acceptance',
+            'to_status' => 'completed',
+        ]);
+
+        foreach ([$endingToday, $future] as $untouchedAgreement) {
+            $this->assertSame('awaiting_acceptance', $untouchedAgreement->fresh()->status);
+            $this->assertDatabaseHas('tree_adoption_allocations', [
+                'agreement_id' => $untouchedAgreement->id,
+                'status' => 'awaiting_acceptance',
+            ]);
+            $this->assertDatabaseMissing('activity_logs', [
+                'subject_type' => AdoptionAgreement::class,
+                'subject_id' => $untouchedAgreement->id,
+                'action' => 'adoption_agreement.completed',
+            ]);
+        }
+
+        $this->assertSame(
+            '1 kesepakatan berhasil diselesaikan.',
+            trim(Artisan::output())
+        );
+    }
+
+    private function pendingAgreement(string $endsOn, string $suffix): AdoptionAgreement
+    {
+        $agreement = $this->activeAgreement($endsOn, $suffix);
+
+        $agreement->forceFill([
+            'status' => 'awaiting_acceptance',
+            'accepted_at' => null,
+        ])->save();
+
+        $agreement->allocation()->update(['status' => 'awaiting_acceptance']);
+
+        return $agreement;
+    }
+
+    private function activeAgreement(
+        string $endsOn = '2027-11-20',
+        string $suffix = 'DEFAULT'
+    ): AdoptionAgreement {
         $citizen = User::factory()->create([
             'role' => UserRole::Citizen,
             'is_active' => true,
@@ -139,7 +192,7 @@ class EndAdoptionAgreementTest extends TestCase
         ]);
 
         $program = Program::query()->create([
-            'name' => 'Program Tes HAP-39',
+            'name' => 'Program Tes HAP-39 '.$suffix,
             'objective' => 'Pengujian penghentian adopsi.',
             'starts_on' => '2026-11-01',
             'ends_on' => '2027-11-01',
@@ -149,19 +202,19 @@ class EndAdoptionAgreementTest extends TestCase
 
         $site = Site::query()->create([
             'program_id' => $program->id,
-            'name' => 'Lokasi Tes HAP-39',
+            'name' => 'Lokasi Tes HAP-39 '.$suffix,
             'address' => 'Lokasi pengujian.',
         ]);
 
         $plot = Plot::query()->create([
             'site_id' => $site->id,
-            'code' => 'PLOT-HAP39',
+            'code' => 'PLOT-HAP39-'.$suffix,
             'capacity' => 10,
             'status' => 'open',
         ]);
 
         $species = TreeSpecies::query()->create([
-            'name' => 'Pohon Tes HAP-39',
+            'name' => 'Pohon Tes HAP-39 '.$suffix,
             'care_notes' => 'Perawatan rutin.',
             'is_active' => true,
         ]);
@@ -169,7 +222,7 @@ class EndAdoptionAgreementTest extends TestCase
         $tree = Tree::query()->create([
             'species_id' => $species->id,
             'plot_id' => $plot->id,
-            'code' => 'TREE-HAP39',
+            'code' => 'TREE-HAP39-'.$suffix,
             'initial_condition' => 'healthy',
         ]);
 

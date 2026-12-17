@@ -7,6 +7,7 @@ use App\Models\CareRecord as CareRecordModel;
 use App\Models\User;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
+use Illuminate\Validation\ValidationException;
 
 class CreateCareRecord extends CreateRecord
 {
@@ -27,7 +28,17 @@ class CreateCareRecord extends CreateRecord
         $actor = auth()->user();
         abort_unless($actor instanceof User, 403);
 
-        return app(\App\Actions\CareRecords\CreateCareRecord::class)->handle($actor, $data);
+        try {
+            return app(\App\Actions\CareRecords\CreateCareRecord::class)->handle($actor, $data);
+        } catch (ValidationException $e) {
+            $mapped = [];
+            foreach ($e->errors() as $key => $messages) {
+                $prefixedKey = str_starts_with($key, 'data.') ? $key : 'data.'.$key;
+                $mapped[$prefixedKey] = $messages;
+            }
+
+            throw ValidationException::withMessages($mapped);
+        }
     }
 
     protected function getCreatedNotification(): ?Notification

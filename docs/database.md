@@ -20,7 +20,7 @@ Migrasi domain membuat 20 tabel: 16 tabel untuk modul aktif M01-M15 (M11 menggun
 | adoption_requests | Pohon, pemohon, alasan, keputusan dan reviewer | M10 |
 | adoption_agreements | Syarat/periode satu permohonan yang disetujui | M11 |
 | tree_adoption_allocations | Lock satu pohon untuk mencegah persetujuan bersamaan | M11 |
-| tree_issues | Laporan masalah, bukti privat, severity, resolusi | M12 |
+| tree_issues | Laporan masalah, bukti privat, severity, petugas tindak lanjut, resolusi | M12 |
 | care_plans | Rencana tindakan untuk pohon dan `assignment_id` opsional | M13 |
 | care_records | Realisasi, pelaksana, bukti, status dan verifikator | M14 |
 | growth_observations | Ukuran/kondisi pohon, bukti dan verifikasi | M15 |
@@ -61,6 +61,8 @@ File diagrams/system-design/erd-schema.mysql.sql berisi perintah CREATE TABLE sa
 - Foreign key gabungan memastikan pohon dan batch berada pada petak yang sama.
 - Pendaftaran unik pada kombinasi kegiatan dan warga.
 - Satu agreement per permohonan dan satu allocation per pohon.
+- `tree_issues.assignee_id` menyimpan petugas lapangan aktif yang ditugaskan untuk laporan berstatus ditangani; perubahan status dan penugasan dicatat di `activity_logs`.
+- HJK-036 memakai kolom `tree_issues.resolution` yang sudah tersedia untuk catatan penyelesaian. Hanya petugas yang ditugaskan dapat mengubah laporan `in_progress` menjadi `resolved`; catatan wajib dan transisi dicatat pada `activity_logs`. Status `resolved` tidak dapat diproses ulang melalui aksi status lain, sehingga tidak memerlukan migration baru.
 - Pengamatan unik untuk pohon pada tanggal yang sama.
 - Indeks status/tanggal/owner disiapkan untuk query umum.
 
@@ -77,6 +79,10 @@ Petak dan kegiatan memiliki foreign key ke lokasi dengan `RESTRICT ON DELETE`. A
 - Pengelola dapat menutup petak terbuka melalui aksi **Tutup Petak** dengan alasan wajib. Status `open` menjadi `closed`. Aplikasi mencatat aktor, alasan, waktu, dan perubahan status pada `activity_logs` dengan aksi `plot.closed`.
 - Petak tetap tampil di daftar pengelola. Pohon dan kelompok penanaman yang sudah terkait tetap tersimpan. Form pohon dan kelompok penanaman baru hanya menawarkan petak terbuka. Koreksi kelompok lama boleh mempertahankan petak asal yang sudah tutup.
 - Penutupan dan penyimpanan penanaman baru mengunci baris petak dalam transaksi agar penulisan baru memeriksa status terkini.
+
+### Periode kesepakatan M11
+
+Warga hanya dapat menerima kesepakatan pada rentang tanggal `starts_on` sampai `ends_on`, termasuk kedua tanggal batas. Kesepakatan menunggu atau aktif yang sudah melewati `ends_on` diselesaikan otomatis sebagai `completed`. Reservasi dilepas hanya bila alokasi yang terhubung masih berstatus sesuai; setiap transisi dicatat pada `activity_logs`.
 
 ### Batas scaffold pada audit 25 Oktober 2026
 

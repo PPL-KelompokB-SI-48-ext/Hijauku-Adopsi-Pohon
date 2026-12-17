@@ -19,6 +19,11 @@ class CreateDraftProgram
     {
         Gate::forUser($actor)->authorize('create', Program::class);
 
+        return $this->save($actor, self::validated($attributes));
+    }
+
+    public static function validated(array $attributes): array
+    {
         $attributes = array_intersect_key($attributes, array_flip([
             'name',
             'objective',
@@ -32,7 +37,7 @@ class CreateDraftProgram
             }
         }
 
-        $data = Validator::make($attributes, [
+        return Validator::make($attributes, [
             'name' => ['required', 'string', 'max:255'],
             'objective' => ['required', 'string'],
             'starts_on' => ['bail', 'required', 'date_format:Y-m-d'],
@@ -47,6 +52,10 @@ class CreateDraftProgram
             'ends_on.after' => 'Tanggal akhir harus setelah tanggal mulai.',
         ])->validate();
 
+    }
+
+    private function save(User $actor, array $data): Program
+    {
         return DB::transaction(function () use ($actor, $data): Program {
             $program = new Program($data);
             $program->forceFill([

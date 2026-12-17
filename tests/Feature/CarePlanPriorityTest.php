@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Actions\CarePlans\UpdateCarePlanPriority;
+use App\Actions\CareRecords\ResubmitCareRecord;
+use App\Actions\CareRecords\ReturnCareRecord;
+use App\Actions\CareRecords\VerifyCareRecord;
 use App\Enums\UserRole;
 use App\Filament\Manager\Resources\CarePlans\Pages\CreateCarePlan as CreateCarePlanPage;
 use App\Filament\Manager\Resources\CarePlans\Pages\ListCarePlans;
@@ -499,5 +502,73 @@ class CarePlanPriorityTest extends TestCase
             'subject_type' => CarePlan::class,
             'subject_id' => $plan->getKey(),
         ]);
+    }
+
+    public function test_overdue_indicator_remains_for_submitted_and_returned_records_and_clears_when_verified(): void
+    {
+        $manager = $this->manager();
+        $staff = $this->fieldStaff();
+        $tree = $this->createTree('PH-OD-RET');
+
+        $overduePlan = CarePlan::query()->create([
+            'tree_id' => $tree->id,
+            'planned_on' => now()->subDays(5)->toDateString(),
+            'action' => 'Pemeliharaan rutin lewat tenggat',
+            'status' => 'published',
+            'priority' => 'high',
+        ]);
+
+        // 1. Realisasi baru diajukan (submitted) -> rencana masih terlambat
+        $record = CareRecord::query()->create([
+            'tree_id' => $tree->id,
+            'plan_id' => $overduePlan->id,
+            'performed_by' => $staff->id,
+            'performed_on' => now()->subDays(2)->toDateString(),
+            'action' => 'Penyiraman pertama',
+            'status' => 'submitted',
+        ]);
+
+        $this->assertTrue($overduePlan->fresh()->isOverdue());
+        $this->assertTrue(CarePlan::query()->overdue()->whereKey($overduePlan->id)->exists());
+
+        $this->openManagerPanelAs($manager);
+
+        Livewire::test(OverdueCarePlansWidget::class)
+            ->assertCanSeeTableRecords([$overduePlan]);
+        Livewire::test(ListCarePlans::class)
+            ->set('activeTab', 'overdue')
+            ->assertCanSeeTableRecords([$overduePlan]);
+
+        // 2. Realisasi dikembalikan untuk revisi (status returned, verified_at terisi) -> tetap terlambat
+        $record = app(ReturnCareRecord::class)->handle($manager, $record, [
+            'review_note' => 'Foto bukti kurang jelas, harap ulangi dokumentasi.',
+        ]);
+
+        $this->assertSame('returned', $record->status);
+        $this->assertNotNull($record->verified_at);
+        $this->assertTrue($overduePlan->fresh()->isOverdue());
+        $this->assertTrue(CarePlan::query()->overdue()->whereKey($overduePlan->id)->exists());
+
+        Livewire::test(OverdueCarePlansWidget::class)
+            ->assertCanSeeTableRecords([$overduePlan]);
+        Livewire::test(ListCarePlans::class)
+            ->set('activeTab', 'overdue')
+            ->assertCanSeeTableRecords([$overduePlan]);
+
+        // 3. Petugas ajukan ulang lalu pengelola verifikasi (verified) -> hilang dari daftar terlambat
+        $record = app(ResubmitCareRecord::class)->handle($staff, $record, [
+            'action' => 'Penyiraman ulang dengan bukti lengkap.',
+        ]);
+        $record = app(VerifyCareRecord::class)->handle($manager, $record);
+
+        $this->assertSame('verified', $record->status);
+        $this->assertFalse($overduePlan->fresh()->isOverdue());
+        $this->assertFalse(CarePlan::query()->overdue()->whereKey($overduePlan->id)->exists());
+
+        Livewire::test(OverdueCarePlansWidget::class)
+            ->assertCanNotSeeTableRecords([$overduePlan]);
+        Livewire::test(ListCarePlans::class)
+            ->set('activeTab', 'overdue')
+            ->assertCanNotSeeTableRecords([$overduePlan]);
     }
 }

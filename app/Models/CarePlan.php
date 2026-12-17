@@ -23,7 +23,7 @@ class CarePlan extends Model
             ->whereNotIn('status', ['cancelled', 'completed'])
             ->whereDate('planned_on', '<', now()->toDateString())
             ->whereDoesntHave('records', function (Builder $q) {
-                $q->where('status', 'verified')->orWhereNotNull('verified_at');
+                $q->where('status', 'verified');
             });
     }
 
@@ -38,9 +38,7 @@ class CarePlan extends Model
         }
 
         return ! $this->records()
-            ->where(function (Builder $query) {
-                $query->where('status', 'verified')->orWhereNotNull('verified_at');
-            })
+            ->where('status', 'verified')
             ->exists();
     }
 

@@ -302,7 +302,10 @@ class CarePlanCreationTest extends TestCase
         ]);
 
         Livewire::test(ListCarePlans::class)
-            ->callTableAction('delete_draft', $plan);
+            ->callTableAction('delete_draft', $plan, ['reason' => ''])->assertHasTableActionErrors(['reason' => 'required']);
+        $this->assertModelExists($plan);
+        Livewire::test(ListCarePlans::class)->callTableAction('delete_draft', $plan, ['reason' => 'Rencana ganda'])->assertHasNoTableActionErrors();
+        $this->assertDatabaseHas('activity_logs', ['action' => 'care_plan.deleted', 'subject_id' => $plan->id, 'actor_id' => $manager->id]);
 
         $this->assertDatabaseMissing('care_plans', [
             'id' => $plan->id,

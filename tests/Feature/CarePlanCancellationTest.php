@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Actions\CarePlans\CancelCarePlan;
 use App\Actions\CarePlans\CorrectCarePlan;
 use App\Enums\UserRole;
+use App\Filament\Manager\Resources\CarePlans\Pages\CreateCarePlan as CreateCarePlanPage;
 use App\Filament\Manager\Resources\CarePlans\Pages\ListCarePlans;
+use App\Models\Activity;
 use App\Models\CarePlan;
+use App\Models\FieldAssignment;
 use App\Models\Plot;
 use App\Models\Program;
 use App\Models\Site;
@@ -491,5 +494,213 @@ class CarePlanCancellationTest extends TestCase
             ->set('activeTab', 'cancelled')
             ->assertCanSeeTableRecords([$cancelled])
             ->assertCanNotSeeTableRecords([$published]);
+    }
+
+    // --- UAT M13: KONSISTENSI POHON & PENUGASAN PADA BUAT, EDIT DRAF, DAN KOREKSI ---
+
+    private function createAssignmentForTree(Tree $tree, ?User $assignee = null): FieldAssignment
+    {
+        $site = $tree->plot->site;
+        $activity = Activity::query()->create([
+            'program_id' => $site->program_id,
+            'site_id' => $site->id,
+            'title' => 'Penugasan '.$tree->code,
+            'kind' => 'care',
+            'starts_at' => now()->addDay(),
+            'ends_at' => now()->addDays(2),
+            'status' => 'open',
+        ]);
+
+        $assignee ??= User::factory()->create([
+            'role' => UserRole::FieldStaff,
+            'is_active' => true,
+        ]);
+
+        return FieldAssignment::query()->create([
+            'activity_id' => $activity->id,
+            'tree_id' => $tree->id,
+            'assignee_id' => $assignee->id,
+            'due_at' => now()->addDays(3),
+            'status' => 'assigned',
+        ]);
+    }
+
+    public function test_correction_accepts_matching_tree_and_assignment_and_records_audit(): void
+    {
+        $manager = $this->manager();
+        $treeA = $this->createTree('PH-UAT-01A');
+        $assignmentA = $this->createAssignmentForTree($treeA);
+        $plan = $this->publishedPlan($treeA);
+
+        $updated = app(CorrectCarePlan::class)->handle($manager, $plan, [
+            'tree_id' => $treeA->id,
+            'assignment_id' => $assignmentA->id,
+            'action' => 'Pemupukan dengan penugasan sesuai pohon A',
+        ]);
+
+        $this->assertSame($treeA->id, (int) $updated->tree_id);
+        $this->assertSame($assignmentA->id, (int) $updated->assignment_id);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $manager->getKey(),
+            'action' => 'care_plan.corrected',
+            'subject_type' => CarePlan::class,
+            'subject_id' => $plan->getKey(),
+        ]);
+    }
+
+    public function test_correction_allows_empty_assignment_and_records_audit(): void
+    {
+        $manager = $this->manager();
+        $treeA = $this->createTree('PH-UAT-02A');
+        $assignmentA = $this->createAssignmentForTree($treeA);
+
+        $plan = CarePlan::query()->create([
+            'tree_id' => $treeA->id,
+            'assignment_id' => $assignmentA->id,
+            'planned_on' => now()->addDays(5)->toDateString(),
+            'action' => 'Rencana awal dengan penugasan',
+            'status' => 'published',
+            'priority' => 'normal',
+        ]);
+
+        $updated = app(CorrectCarePlan::class)->handle($manager, $plan, [
+            'assignment_id' => null,
+        ]);
+
+        $this->assertNull($updated->assignment_id);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $manager->getKey(),
+            'action' => 'care_plan.corrected',
+            'subject_type' => CarePlan::class,
+            'subject_id' => $plan->getKey(),
+        ]);
+    }
+
+    public function test_correction_and_draft_edit_reject_mismatched_tree_and_assignment_preserving_previous_data(): void
+    {
+        $manager = $this->manager();
+        $treeA = $this->createTree('PH-UAT-03A');
+        $treeB = $this->createTree('PH-UAT-03B');
+        $assignmentA = $this->createAssignmentForTree($treeA);
+        $assignmentB = $this->createAssignmentForTree($treeB);
+
+        $publishedPlan = CarePlan::query()->create([
+            'tree_id' => $treeA->id,
+            'assignment_id' => $assignmentA->id,
+            'planned_on' => now()->addDays(5)->toDateString(),
+            'action' => 'Rencana terbit pohon A',
+            'status' => 'published',
+            'priority' => 'normal',
+        ]);
+
+        try {
+            app(CorrectCarePlan::class)->handle($manager, $publishedPlan, [
+                'tree_id' => $treeA->id,
+                'assignment_id' => $assignmentB->id,
+                'action' => 'Percobaan ubah ke penugasan pohon B',
+            ]);
+            $this->fail('Koreksi rencana terbit seharusnya menolak penugasan pohon B.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('assignment_id', $e->errors());
+        }
+
+        $publishedPlan->refresh();
+        $this->assertSame($treeA->id, (int) $publishedPlan->tree_id);
+        $this->assertSame($assignmentA->id, (int) $publishedPlan->assignment_id);
+        $this->assertSame('Rencana terbit pohon A', $publishedPlan->action);
+
+        $draftPlan = CarePlan::query()->create([
+            'tree_id' => $treeA->id,
+            'assignment_id' => $assignmentA->id,
+            'planned_on' => now()->addDays(6)->toDateString(),
+            'action' => 'Rencana draf pohon A',
+            'status' => 'draft',
+            'priority' => 'normal',
+        ]);
+
+        try {
+            app(CorrectCarePlan::class)->handle($manager, $draftPlan, [
+                'tree_id' => $treeB->id,
+                'assignment_id' => $assignmentA->id,
+            ]);
+            $this->fail('Edit draf seharusnya menolak pohon B dengan penugasan pohon A.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('assignment_id', $e->errors());
+        }
+
+        $draftPlan->refresh();
+        $this->assertSame($treeA->id, (int) $draftPlan->tree_id);
+        $this->assertSame($assignmentA->id, (int) $draftPlan->assignment_id);
+    }
+
+    public function test_ui_create_draft_edit_and_correct_filter_assignments_by_selected_tree(): void
+    {
+        $manager = $this->manager();
+        $this->openManagerPanelAs($manager);
+
+        $treeA = $this->createTree('PH-UAT-04A');
+        $treeB = $this->createTree('PH-UAT-04B');
+        $assignmentA = $this->createAssignmentForTree($treeA);
+        $assignmentB = $this->createAssignmentForTree($treeB);
+
+        // 1. Alur pembuatan: memilih treeA menyaring opsi assignment_id hanya untuk treeA
+        Livewire::test(CreateCarePlanPage::class)
+            ->fillForm([
+                'tree_id' => $treeA->id,
+                'assignment_id' => $assignmentB->id,
+                'planned_on' => now()->addDays(4)->toDateString(),
+                'priority' => 'normal',
+                'action' => 'Pembuatan rencana via form dengan penugasan beda pohon',
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['assignment_id']);
+
+        $this->assertDatabaseCount('care_plans', 0);
+
+        // 2. Alur edit draf & koreksi terbit via tabel
+        $publishedPlan = $this->publishedPlan($treeA);
+        $draftPlan = $this->draftPlan($treeA);
+
+        Livewire::test(ListCarePlans::class)
+            ->callTableAction('edit', $publishedPlan, data: [
+                'tree_id' => $treeA->id,
+                'assignment_id' => $assignmentB->id,
+                'planned_on' => now()->addDays(5)->toDateString(),
+                'action' => 'Koreksi UI dengan penugasan salah',
+            ])
+            ->assertHasTableActionErrors(['assignment_id']);
+
+        $this->assertSame('Penyiraman intensif terjadwal', $publishedPlan->fresh()->action);
+
+        Livewire::test(ListCarePlans::class)
+            ->callTableAction('edit_draft', $draftPlan, data: [
+                'tree_id' => $treeA->id,
+                'assignment_id' => $assignmentB->id,
+                'planned_on' => now()->addDays(4)->toDateString(),
+                'action' => 'Edit draf UI dengan penugasan salah',
+            ])
+            ->assertHasTableActionErrors(['assignment_id']);
+
+        $this->assertSame('Pemangkasan dahan rencana awal', $draftPlan->fresh()->action);
+
+        // 3. Koreksi UI dengan penugasan sesuai (treeA + assignmentA) berhasil & tercatat audit
+        Livewire::test(ListCarePlans::class)
+            ->callTableAction('edit', $publishedPlan, data: [
+                'tree_id' => $treeA->id,
+                'assignment_id' => $assignmentA->id,
+                'planned_on' => now()->addDays(5)->toDateString(),
+                'action' => 'Koreksi UI dengan penugasan sesuai pohon A',
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $this->assertSame($assignmentA->id, (int) $publishedPlan->fresh()->assignment_id);
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $manager->getKey(),
+            'action' => 'care_plan.corrected',
+            'subject_type' => CarePlan::class,
+            'subject_id' => $publishedPlan->getKey(),
+        ]);
     }
 }

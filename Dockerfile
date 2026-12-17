@@ -22,6 +22,11 @@ COPY --from=dependencies /var/www/html/vendor ./vendor
 RUN npm run build
 
 FROM php AS runtime
+ARG HIJAUKU_REVISION=development
+# Public build identity, independent of mutable image tags and runtime configuration.
+RUN case "$HIJAUKU_REVISION" in development) ;; *) printf '%s\n' "$HIJAUKU_REVISION" | grep -Eq '^[0-9a-f]{40}$' || exit 1;; esac \
+    && printf 'Header always set X-Hijauku-Revision "%s"\n' "$HIJAUKU_REVISION" > /etc/apache2/conf-available/hijauku-revision.conf \
+    && a2enconf hijauku-revision
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 COPY . .
 COPY --from=dependencies /var/www/html/vendor ./vendor

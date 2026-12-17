@@ -7,6 +7,8 @@ use App\Models\Tree;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
 class CarePlanForm
@@ -36,27 +38,51 @@ class CarePlanForm
                     })
                     ->searchable()
                     ->required()
-                    ->preload(),
+                    ->preload()
+                    ->live()
+                    ->afterStateUpdated(function (Get $get, Set $set, mixed $state): void {
+                        $currentAssignmentId = $get('assignment_id');
+
+                        if (empty($currentAssignmentId)) {
+                            return;
+                        }
+
+                        $assignment = FieldAssignment::query()->find($currentAssignmentId);
+
+                        if ($assignment && $assignment->tree_id !== null && (int) $assignment->tree_id !== (int) $state) {
+                            $set('assignment_id', null);
+                        }
+                    }),
 
                 Select::make('assignment_id')
                     ->label('Penugasan Lapangan (Opsional)')
                     ->placeholder('Pilih penugasan (opsional)...')
-                    ->options(function () {
+                    ->options(function (Get $get): array {
+                        $treeId = $get('tree_id');
+
                         return FieldAssignment::query()
                             ->with('assignee')
+                            ->where(function ($query) use ($treeId): void {
+                                if ($treeId) {
+                                    $query->where('tree_id', (int) $treeId)
+                                        ->orWhereNull('tree_id');
+                                } else {
+                                    $query->whereNull('tree_id');
+                                }
+                            })
                             ->get()
-                            ->mapWithKeys(function (FieldAssignment $assignment) {
+                            ->mapWithKeys(function (FieldAssignment $assignment): array {
                                 $label = 'TGS-'.str_pad((string) $assignment->id, 4, '0', STR_PAD_LEFT);
                                 if ($assignment->assignee) {
                                     $label .= ' ('.$assignment->assignee->name.')';
                                 }
 
                                 return [$assignment->id => $label];
-                            });
+                            })
+                            ->all();
                     })
                     ->searchable()
                     ->nullable()
-                    ->preload()
                     ->helperText('Rencana bisa langsung dibuat tanpa penugasan (D-001).'),
 
                 DatePicker::make('planned_on')

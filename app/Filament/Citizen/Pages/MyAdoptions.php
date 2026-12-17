@@ -4,10 +4,14 @@ namespace App\Filament\Citizen\Pages;
 
 use App\Actions\Adoptions\AcceptAdoptionAgreementAction;
 use App\Actions\Adoptions\WithdrawAdoptionRequestAction;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\AdoptionAgreement;
 use App\Models\AdoptionRequest;
+use App\Models\User;
+use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
@@ -17,6 +21,7 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
 class MyAdoptions extends Page implements HasTable
@@ -27,13 +32,17 @@ class MyAdoptions extends Page implements HasTable
 
     protected static ?string $navigationLabel = 'Adopsi Saya';
 
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHeart;
+
     protected static string|UnitEnum|null $navigationGroup = 'Adopsi';
 
     protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.citizen.pages.my-adoptions';
 
-    public string $activeTab = 'agreements';
+    public string $activeTab = 'requests';
+
+    public ?string $acceptanceError = null;
 
     public function getTitle(): string
     {
@@ -52,8 +61,43 @@ class MyAdoptions extends Page implements HasTable
     public function getSubheading(): ?string
     {
         return $this->activeTab === 'agreements'
-            ? 'Perjanjian komitmen adopsi pohon resmi dengan pengelola yang siap disepakati dan dipantau.'
+            ? 'Kesepakatan komitmen adopsi pohon Anda dengan pengelola program Hijauku.'
             : 'Pantau permohonan adopsi pohon Anda dalam satu halaman.';
+    }
+
+    protected function getViewData(): array
+    {
+        $citizen = auth()->user();
+
+        abort_unless($citizen instanceof User, 403);
+
+        $requestSummary = AdoptionRequest::query()
+            ->where('requester_id', $citizen->getKey())
+            ->selectRaw(
+                'COUNT(*) AS total, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS submitted',
+                ['submitted']
+            )
+            ->first();
+
+        $agreementSummary = AdoptionAgreement::query()
+            ->where('adopter_id', $citizen->getKey())
+            ->selectRaw(
+                'COUNT(*) AS total, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS awaiting_acceptance, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS active',
+                ['awaiting_acceptance', 'active']
+            )
+            ->first();
+
+        return [
+            'requestCount' => (int) ($requestSummary?->total ?? 0),
+            'submittedRequestCount' => (int) ($requestSummary?->submitted ?? 0),
+            'agreementCount' => (int) ($agreementSummary?->total ?? 0),
+            'pendingAgreementCount' => (int) ($agreementSummary?->awaiting_acceptance ?? 0),
+            'activeAgreementCount' => (int) ($agreementSummary?->active ?? 0),
+            'accountLabel' => filled($citizen->email_verified_at)
+                ? 'Akun Terverifikasi: '.$citizen->name
+                : 'Akun: '.$citizen->name,
+            'isAccountVerified' => filled($citizen->email_verified_at),
+        ];
     }
 
     protected function getHeaderActions(): array
@@ -74,6 +118,7 @@ class MyAdoptions extends Page implements HasTable
         }
 
         $this->activeTab = $tab;
+        $this->acceptanceError = null;
 
         $this->resetTable();
     }
@@ -94,6 +139,7 @@ class MyAdoptions extends Page implements HasTable
             ->filters([
                 SelectFilter::make('status')
                     ->label('Status')
+                    ->native(false)
                     ->placeholder('Semua Status')
                     ->options(fn (): array => $this->activeTab === 'requests'
                         ? [
@@ -110,12 +156,8 @@ class MyAdoptions extends Page implements HasTable
                             'terminated' => 'Dihentikan',
                         ]),
             ], layout: FiltersLayout::AboveContent)
-            ->filtersResetAction(
-                fn (Action $action): Action => $action
-                    ->label('')
-                    ->icon('heroicon-o-arrow-path')
-                    ->tooltip('Reset filter')
-            )
+            ->deferFilters(false)
+            ->headerActions([ResetTableControls::make()])
             ->recordActions($this->activeTab === 'requests'
                 ? $this->requestActions()
                 : $this->agreementActions())
@@ -125,9 +167,7 @@ class MyAdoptions extends Page implements HasTable
                     : 'Cari kode pohon/perjanjian...'
             )
             ->defaultSort('created_at', 'desc')
-            ->paginated([10, 20, 50])
             ->defaultPaginationPageOption(20)
-            ->striped()
             ->emptyStateHeading(fn (): string => $this->activeTab === 'agreements'
                 ? 'Belum ada kesepakatan adopsi'
                 : 'Belum ada permohonan adopsi')
@@ -152,7 +192,18 @@ class MyAdoptions extends Page implements HasTable
                 ->formatStateUsing(fn ($state, AdoptionAgreement $record): string => 'AGR-'.($record->starts_on?->format('Y') ?? $record->created_at?->format('Y'))
                     .'-'.str_pad((string) $state, 3, '0', STR_PAD_LEFT))
                 ->fontFamily('mono')
-                ->searchable(),
+                ->searchable(query: function (Builder $query, string $search): Builder {
+                    if (preg_match('/^AGR-(\d{4})-(\d+)$/i', $search, $parts)) {
+                        return $query->whereKey((int) $parts[2])
+                            ->where(fn (Builder $period) => $period
+                                ->whereYear('starts_on', $parts[1])
+                                ->orWhere(fn (Builder $fallback) => $fallback
+                                    ->whereNull('starts_on')
+                                    ->whereYear('created_at', $parts[1])));
+                    }
+
+                    return ctype_digit($search) ? $query->whereKey((int) $search) : $query->whereRaw('1 = 0');
+                }),
 
             TextColumn::make('starts_on')
                 ->label('PERIODE ADOPSI')
@@ -262,10 +313,22 @@ class MyAdoptions extends Page implements HasTable
                 ->visible(fn (AdoptionAgreement $record): bool => $record->status === 'awaiting_acceptance'
                     && auth()->user()->can('accept', $record))
                 ->action(function (AdoptionAgreement $record): void {
-                    app(AcceptAdoptionAgreementAction::class)
-                        ->handle(auth()->user(), $record);
+                    $this->acceptanceError = null;
 
-                    $this->resetTable();
+                    try {
+                        app(AcceptAdoptionAgreementAction::class)
+                            ->handle(auth()->user(), $record);
+
+                        $this->resetTable();
+                    } catch (ValidationException $exception) {
+                        $message = collect($exception->errors())->flatten()->first();
+
+                        if (! is_string($message)) {
+                            throw $exception;
+                        }
+
+                        $this->acceptanceError = $message;
+                    }
                 }),
         ];
     }

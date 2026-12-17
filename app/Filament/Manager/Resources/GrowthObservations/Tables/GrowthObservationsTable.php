@@ -1,0 +1,308 @@
+<?php
+
+namespace App\Filament\Manager\Resources\GrowthObservations\Tables;
+
+use App\Actions\GrowthObservations\CorrectGrowthObservation;
+use App\Actions\GrowthObservations\ReturnGrowthObservation;
+use App\Actions\GrowthObservations\VerifyGrowthObservation;
+use App\Filament\Shared\Actions\ResetTableControls;
+use App\Filament\Shared\Tables\CareReviewStatus;
+use App\Filament\Shared\Tables\GrowthObservationAuditTrail;
+use App\Filament\Shared\Tables\GrowthObservationTableControls;
+use App\Models\GrowthObservation;
+use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
+
+class GrowthObservationsTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->columns(self::columns())
+            ->filters(self::filters(), layout: FiltersLayout::AboveContent)
+            ->deferFilters(false)
+            ->recordActionsColumnLabel('Aksi')
+            ->recordActions(self::recordActions())
+            ->searchPlaceholder('Cari pohon atau pengamat...')
+            ->headerActions([
+                ResetTableControls::make(),
+            ])
+            ->emptyStateHeading('Belum ada pengamatan pertumbuhan')
+            ->emptyStateDescription('Pengamatan terukur yang dicatat oleh petugas lapangan akan muncul di sini untuk diverifikasi.')
+            ->emptyStateIcon('heroicon-o-arrow-trending-up')
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
+            ->defaultSort('observed_on', 'desc');
+    }
+
+    /** @return list<TextColumn> */
+    private static function columns(): array
+    {
+        return [
+            GrowthObservationTableControls::treeColumn(),
+
+            TextColumn::make('observer.name')
+                ->label('Pengamat')
+                ->description('Petugas Lapangan')
+                ->searchable()
+                ->sortable(),
+
+            GrowthObservationTableControls::dateColumn(),
+
+            GrowthObservationTableControls::heightColumn(),
+
+            GrowthObservationTableControls::diameterColumn(),
+
+            GrowthObservationTableControls::conditionColumn()->sortable(),
+
+            CareReviewStatus::column(),
+        ];
+    }
+
+    /** @return list<SelectFilter> */
+    private static function filters(): array
+    {
+        return [
+            CareReviewStatus::filter(),
+
+            GrowthObservationTableControls::conditionFilter(),
+
+            GrowthObservationTableControls::treeFilter(),
+        ];
+    }
+
+    /** @return list<Action|ActionGroup> */
+    private static function recordActions(): array
+    {
+        return [
+            self::viewAction(),
+            self::verifyAction(),
+            self::returnAction(),
+            self::correctAction(),
+        ];
+    }
+
+    private static function viewAction(): ViewAction
+    {
+        return ViewAction::make('view')
+            ->label('Lihat')
+            ->icon(Heroicon::OutlinedEye)
+            ->button()
+            ->outlined()
+            ->color('gray')
+            ->size('xs')
+            ->modalHeading('Detail Pengamatan Pertumbuhan')
+            ->form([
+                TextInput::make('tree_info')
+                    ->label('Pohon')
+                    ->formatStateUsing(fn (GrowthObservation $record): string => $record->tree
+                        ? $record->tree->code.' ('.($record->tree->species?->name ?? '-').', Petak '.($record->tree->plot?->code ?? '-').')'
+                        : '-')
+                    ->disabled(),
+
+                TextInput::make('observer_info')
+                    ->label('Pengamat')
+                    ->formatStateUsing(fn (GrowthObservation $record): string => ($record->observer?->name ?? '-').' (Petugas Lapangan)')
+                    ->disabled(),
+
+                DatePicker::make('observed_on')
+                    ->label('Tanggal Pengamatan')
+                    ->disabled(),
+
+                TextInput::make('height_info')
+                    ->label('Tinggi Pohon')
+                    ->formatStateUsing(fn (GrowthObservation $record): string => number_format((float) $record->height_cm, 2, ',', '.').' cm')
+                    ->disabled(),
+
+                TextInput::make('diameter_info')
+                    ->label('Diameter Batang')
+                    ->formatStateUsing(fn (GrowthObservation $record): string => number_format((float) $record->diameter_cm, 2, ',', '.').' cm')
+                    ->disabled(),
+
+                TextInput::make('condition_info')
+                    ->label('Kondisi Fisik Pohon')
+                    ->formatStateUsing(fn (GrowthObservation $record): string => GrowthObservation::conditionLabel($record->condition))
+                    ->disabled(),
+
+                TextInput::make('status_info')
+                    ->label('Status Saat Ini')
+                    ->formatStateUsing(fn (GrowthObservation $record): string => match ($record->status) {
+                        'submitted' => 'Diajukan (Menunggu verifikasi pengelola)',
+                        'verified' => 'Terverifikasi',
+                        'returned' => 'Dikembalikan',
+                        'draft' => 'Draf',
+                        default => ucfirst($record->status),
+                    })
+                    ->disabled(),
+
+                TextInput::make('verifier_info')
+                    ->label('Diverifikasi / Ditinjau Oleh')
+                    ->formatStateUsing(fn (GrowthObservation $record): string => $record->verifier
+                        ? $record->verifier->name.' pada '.($record->verified_at?->format('d M Y H:i') ?? '-')
+                        : '-')
+                    ->disabled()
+                    ->visible(fn (GrowthObservation $record): bool => ! empty($record->verified_by)),
+
+                Placeholder::make('photo_download')
+                    ->label('Bukti Foto Privat')
+                    ->columnSpanFull()
+                    ->visible(fn (GrowthObservation $record): bool => ! empty($record->photo_path))
+                    ->content(fn (GrowthObservation $record): HtmlString => new HtmlString(
+                        '<a href="'.e(route('growth-observations.photo', $record)).'" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">Unduh Bukti Foto</a>'
+                    )),
+
+                Textarea::make('review_note')
+                    ->label('Catatan Evaluasi / Alasan Pengembalian')
+                    ->rows(3)
+                    ->disabled()
+                    ->columnSpanFull()
+                    ->visible(fn (GrowthObservation $record): bool => ! empty($record->review_note)),
+
+                Placeholder::make('audit_trail')
+                    ->label('Riwayat Audit & Verifikasi')
+                    ->columnSpanFull()
+                    ->content(fn (GrowthObservation $record): HtmlString => GrowthObservationAuditTrail::render($record)),
+            ]);
+    }
+
+    private static function verifyAction(): Action
+    {
+        return Action::make('verify')
+            ->label('Verifikasi')
+            ->icon(Heroicon::OutlinedCheck)
+            ->button()
+            ->color('success')
+            ->size('xs')
+            ->visible(fn (GrowthObservation $record): bool => auth()->user()?->can('verify', $record) && $record->status === 'submitted')
+            ->requiresConfirmation()
+            ->modalHeading('Verifikasi Pengamatan Pertumbuhan')
+            ->modalDescription('Hanya pengamatan terverifikasi yang akan dimasukkan ke ringkasan dan grafik perkembangan pohon.')
+            ->modalSubmitActionLabel('Ya, Verifikasi')
+            ->action(function (GrowthObservation $record): void {
+                $actor = auth()->user();
+                abort_unless($actor instanceof User, 403);
+
+                app(VerifyGrowthObservation::class)->handle($actor, $record);
+
+                Notification::make()
+                    ->title('Pengamatan pertumbuhan berhasil diverifikasi.')
+                    ->success()
+                    ->send();
+            });
+    }
+
+    private static function returnAction(): Action
+    {
+        return Action::make('return')
+            ->label('Kembalikan')
+            ->icon(Heroicon::OutlinedXMark)
+            ->button()
+            ->outlined()
+            ->color('danger')
+            ->size('xs')
+            ->visible(fn (GrowthObservation $record): bool => auth()->user()?->can('verify', $record) && $record->status === 'submitted')
+            ->modalHeading('Kembalikan Pengamatan Pertumbuhan')
+            ->modalDescription('Tuliskan alasan pengembalian agar petugas dapat memeriksa ulang pengukuran atau bukti foto.')
+            ->modalSubmitActionLabel('Kembalikan Laporan')
+            ->form([
+                Textarea::make('review_note')
+                    ->label('Alasan Pengembalian')
+                    ->placeholder('Contoh: Angka diameter tidak konsisten dengan pengukuran bulan lalu, mohon ukur ulang...')
+                    ->required()
+                    ->minLength(5)
+                    ->maxLength(1000)
+                    ->rows(3)
+                    ->helperText('Alasan wajib diisi dan dapat dibaca langsung oleh petugas lapangan.'),
+            ])
+            ->action(function (GrowthObservation $record, array $data): void {
+                $actor = auth()->user();
+                abort_unless($actor instanceof User, 403);
+
+                app(ReturnGrowthObservation::class)->handle($actor, $record, $data);
+
+                Notification::make()
+                    ->title('Pengamatan pertumbuhan dikembalikan kepada petugas.')
+                    ->warning()
+                    ->send();
+            });
+    }
+
+    private static function correctAction(): Action
+    {
+        return Action::make('correct')
+            ->label('Koreksi')
+            ->icon(Heroicon::OutlinedPencilSquare)
+            ->button()
+            ->outlined()
+            ->color('gray')
+            ->size('xs')
+            ->visible(fn (GrowthObservation $record): bool => auth()->user()?->can('update', $record) && $record->status === 'verified')
+            ->modalHeading('Koreksi Pengamatan Pertumbuhan Tercatat')
+            ->modalDescription('Perubahan data pengamatan wajib menyertakan alasan keputusan dan akan dicatat dalam riwayat audit.')
+            ->modalSubmitActionLabel('Simpan Keputusan Koreksi')
+            ->form([
+                DatePicker::make('observed_on')
+                    ->label('Tanggal Pengamatan')
+                    ->default(fn (GrowthObservation $record) => $record->observed_on?->format('Y-m-d'))
+                    ->native(false)
+                    ->displayFormat('d/m/Y')
+                    ->required(),
+
+                TextInput::make('height_cm')
+                    ->label('Tinggi Pohon (cm)')
+                    ->numeric()
+                    ->minValue(0.01)
+                    ->step(0.01)
+                    ->default(fn (GrowthObservation $record): float => (float) $record->height_cm)
+                    ->required(),
+
+                TextInput::make('diameter_cm')
+                    ->label('Diameter Batang (cm)')
+                    ->numeric()
+                    ->minValue(0.01)
+                    ->step(0.01)
+                    ->default(fn (GrowthObservation $record): float => (float) $record->diameter_cm)
+                    ->required(),
+
+                Select::make('condition')
+                    ->label('Kondisi Fisik Pohon')
+                    ->options(GrowthObservation::conditionOptions())
+                    ->default(fn (GrowthObservation $record): string => $record->condition)
+                    ->native(false)
+                    ->required(),
+
+                Textarea::make('reason')
+                    ->label('Alasan Keputusan Koreksi')
+                    ->placeholder('Contoh: Penyesuaian angka tinggi pohon sesuai catatan ulang lapangan...')
+                    ->required()
+                    ->minLength(5)
+                    ->maxLength(1000)
+                    ->rows(3)
+                    ->helperText('Alasan keputusan wajib diisi dan akan dicatat dalam audit log sistem (bukan edit diam-diam).'),
+            ])
+            ->action(function (GrowthObservation $record, array $data): void {
+                $actor = auth()->user();
+                abort_unless($actor instanceof User, 403);
+
+                app(CorrectGrowthObservation::class)->handle($actor, $record, $data);
+
+                Notification::make()
+                    ->title('Data pengamatan pertumbuhan berhasil dikoreksi dengan keputusan tercatat.')
+                    ->success()
+                    ->send();
+            });
+    }
+}

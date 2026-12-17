@@ -19,12 +19,22 @@ class TreePolicy
 
     public function viewAny(User $user): bool
     {
-        return $user->isManager() || $user->role === UserRole::FieldStaff;
+        return $user->isManager()
+            || $user->role === UserRole::FieldStaff
+            || $user->role === UserRole::Citizen;
     }
 
     public function view(User $user, Tree $tree): bool
     {
-        return $user->isManager() || $user->role === UserRole::FieldStaff;
+        if ($user->isManager() || $user->role === UserRole::FieldStaff) {
+            return true;
+        }
+
+        if ($user->role === UserRole::Citizen) {
+            return $tree->isAvailableForAdoption();
+        }
+
+        return false;
     }
 
     public function create(User $user): bool
@@ -34,7 +44,7 @@ class TreePolicy
 
     public function update(User $user, Tree $tree): bool
     {
-        return false;
+        return $user->isManager();
     }
 
     public function delete(User $user, Tree $tree): bool

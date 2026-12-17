@@ -1,0 +1,12 @@
+:root {
+    color-scheme: light;
+    --hijauku-primary: #15803d;
+    --hijauku-primary-dark: #14532d;
+    --hijauku-background: #f8fafc;
+    --hijauku-surface: #ffffff;
+    --hijauku-text: #131b2e;
+    --hijauku-muted: #64748b;
+    --hijauku-border: #e2e8f0;
+    --hijauku-radius-card: 12px;
+    --hijauku-radius-control: 8px;
+}

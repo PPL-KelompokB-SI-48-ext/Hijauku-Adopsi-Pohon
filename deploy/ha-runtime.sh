@@ -108,19 +108,39 @@ EOF
         -p "127.0.0.1:$HA_PORT:80" --mount "type=bind,src=$HA_DIR,dst=/runtime" \
         --log-opt max-size=5m --log-opt max-file=2 "$HA_ROUTER_IMAGE" haproxy -W -db -f /runtime/haproxy.cfg >/dev/null
 }
-route_probe() {
-    wanted=$1
-    probe_base="http://127.0.0.1:$HA_PORT"
-    for path in /up /login; do
-        header=$(curl -fsS --max-time 10 -H 'Host: hijauku.genfity.my.id' -H 'X-Forwarded-Proto: https' \
-            -D - -o /dev/null "$probe_base$path") || return 1
-        printf '%s\n' "$header" | tr -d '\r' | grep -qi "^X-Hijauku-Slot: $wanted$" || return 1
+# A liveness endpoint is not evidence that the Laravel web stack is ready.
+# Do not follow redirects or print bodies/headers (cookies can contain secrets).
+http_probe() (
+    probe_base=$1
+    wanted=$2
+    expected_revision=${3:-}
+    probe_kind=${4:-public}
+    for path in /up / /login; do
+        if [ "$probe_kind" = origin ]; then
+            header=$(curl -sS --max-time 10 -H 'Host: hijauku.genfity.my.id' -H 'X-Forwarded-Proto: https' \
+                -D - -o /dev/null -w '\nHIJAUKU_HTTP=%{http_code}\n' "$probe_base$path") || return 1
+        else
+            header=$(curl -sS --max-time 10 -H 'Cache-Control: no-cache, no-store' \
+                -D - -o /dev/null -w '\nHIJAUKU_HTTP=%{http_code}\n' "$probe_base$path?probe=$(date +%s)-$") || return 1
+        fi
+        code=$(printf '%s\n' "$header" | awk -F= '/^HIJAUKU_HTTP=/ {code=$2} END {print code}')
+        [ "$code" = 200 ] || { printf 'Probe %s %s returned HTTP %s\n' "$probe_kind" "$path" "${code:-unknown}" >&2; return 1; }
+        actual=$(printf '%s\n' "$header" | tr -d '\r' | awk 'tolower($1)=="x-hijauku-slot:" {value=$2} END {print value}')
+        valid_slot "$actual" || { echo 'Probe missing valid slot header.' >&2; return 1; }
+        [ -n "$wanted" ] || wanted=$actual
+        [ "$actual" = "$wanted" ] || { echo 'Probe slot mismatch.' >&2; return 1; }
+        if [ -n "$expected_revision" ]; then
+            revision_header=$(printf '%s\n' "$header" | tr -d '\r' | awk 'tolower($1)=="x-hijauku-revision:" {value=$2} END {print value}')
+            [ "$revision_header" = "$expected_revision" ] || { echo 'Probe build revision mismatch.' >&2; return 1; }
+        fi
     done
+)
+route_probe() {
+    http_probe "http://127.0.0.1:$HA_PORT" "$1" "${2:-}" origin
 }
 public_probe() {
     [ "$HA_PUBLIC_URL" != disabled ] || return 0
-    header=$(curl -fsS --max-time 15 -H 'Cache-Control: no-cache' -D - -o /dev/null "$HA_PUBLIC_URL/up?slot=$(date +%s)") || return 1
-    printf '%s\n' "$header" | tr -d '\r' | grep -qi "^X-Hijauku-Slot: $1$"
+    http_probe "$HA_PUBLIC_URL" "$1" "${2:-}" public
 }
 wait_route() {
     for attempt in $(seq 1 20); do
@@ -198,7 +218,7 @@ rollout() {
         record_image failed-image "$revision"
         return 1
     fi
-    if ! switch_slot "$new_slot" || ! public_probe "$new_slot"; then
+    if ! switch_slot "$new_slot" || ! public_probe "$new_slot" "$revision"; then
         echo 'Post-switch verification failed; rolling traffic back.' >&2
         if [ "$(active_slot)" != "$old_slot" ]; then
             switch_slot "$old_slot" || { echo 'Rollback route failed; leaving both slots running.' >&2; return 1; }

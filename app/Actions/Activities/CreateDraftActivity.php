@@ -19,6 +19,11 @@ class CreateDraftActivity
     {
         Gate::forUser($actor)->authorize('create', Activity::class);
 
+        return $this->save($actor, self::validated($attributes));
+    }
+
+    public static function validated(array $attributes): array
+    {
         $attributes = array_intersect_key($attributes, array_flip([
             'title',
             'site_id',
@@ -38,7 +43,7 @@ class CreateDraftActivity
             $attributes['quota'] = null;
         }
 
-        $data = Validator::make($attributes, [
+        return Validator::make($attributes, [
             'title' => ['required', 'string', 'max:255'],
             'site_id' => ['required', 'integer', 'exists:sites,id'],
             'kind' => ['required', 'string', 'max:32'],
@@ -60,6 +65,10 @@ class CreateDraftActivity
             'quota.max' => 'Kuota peserta tidak boleh melebihi 65535.',
         ])->validate();
 
+    }
+
+    private function save(User $actor, array $data): Activity
+    {
         return DB::transaction(function () use ($actor, $data): Activity {
             $activity = new Activity($data);
             $activity->forceFill([
@@ -77,4 +86,3 @@ class CreateDraftActivity
         });
     }
 }
-

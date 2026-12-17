@@ -28,6 +28,18 @@ class AcceptAdoptionAgreementAction
                 ]);
             }
 
+            if ($agreement->starts_on && today()->lt($agreement->starts_on)) {
+                throw ValidationException::withMessages([
+                    'agreement' => 'Periode kesepakatan belum dimulai dan belum dapat diterima.',
+                ]);
+            }
+
+            if ($agreement->ends_on && today()->gt($agreement->ends_on)) {
+                throw ValidationException::withMessages([
+                    'agreement' => 'Masa kesepakatan telah berakhir dan tidak dapat diterima.',
+                ]);
+            }
+
             $tree = Tree::query()
                 ->whereKey($agreement->tree_id)
                 ->lockForUpdate()

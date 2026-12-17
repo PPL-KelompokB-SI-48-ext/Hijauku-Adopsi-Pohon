@@ -28,8 +28,13 @@ active=$(active_slot)
 valid_slot "$active" || exit 1
 current=$(slot_image "$active")
 write_route "$active"
-current_revision=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$current")
-if [ "$revision" = "$current_revision" ] && [ "$retry" != '--retry' ] && healthy "$active" && route_probe "$active"; then
+current_id=$(docker inspect --format '{{.Image}}' "$(slot_container "$active")")
+current_revision=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$current_id")
+if [ "$revision" = "$current_revision" ] && [ "$retry" != '--retry' ]; then
+    healthy "$active" && route_probe "$active" && public_probe "$active" "$revision" || {
+        echo "Current revision is not ready: slot=$active revision=$current_revision; no automatic redeploy." >&2
+        exit 1
+    }
     case "$active" in blue) standby=green;; green) standby=blue;; esac
     if [ "$(docker inspect --format '{{.State.Running}}' "$(slot_container "$standby")" 2>/dev/null || true)" = true ]; then
         if drain_slot "$standby"; then limit_full "$active"; fi
@@ -41,7 +46,7 @@ fi
 if [ "$retry" != '--retry' ] && [ -s failed-image ] && [ "$(cat failed-image)" = "$revision" ]; then
     exit 0
 fi
-healthy "$active" && route_probe "$active" || { echo 'Active backend unhealthy; operator recovery required.' >&2; exit 1; }
+healthy "$active" && route_probe "$active" || { echo "Active backend unhealthy: slot=$active revision=$current_revision requested=$revision; operator recovery required (no migration or switch attempted)." >&2; exit 1; }
 # Never accept a release without a successful push CI on main for this exact SHA.
 curl -fsS --retry 2 --max-time 20 "$api/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$revision&status=success&per_page=10" > "$work/ci.json"
 jq -e --arg sha "$revision" 'any(.workflow_runs[]; .head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success")' "$work/ci.json" >/dev/null

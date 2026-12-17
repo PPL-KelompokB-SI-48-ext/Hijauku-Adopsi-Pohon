@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sites;
 
+use App\Actions\RecordChange;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -10,9 +11,9 @@ use Illuminate\Validation\ValidationException;
 
 class DeleteUnusedSite
 {
-    public function handle(User $actor, Site $site): void
+    public function handle(User $actor, Site $site, string $reason): void
     {
-        DB::transaction(function () use ($actor, $site): void {
+        DB::transaction(function () use ($actor, $site, $reason): void {
             $lockedSite = Site::query()
                 ->lockForUpdate()
                 ->findOrFail($site->getKey());
@@ -31,6 +32,7 @@ class DeleteUnusedSite
                 ]);
             }
 
+            RecordChange::log($actor, $lockedSite, $lockedSite->getRawOriginal(), null, $reason);
             $lockedSite->delete();
         });
     }
