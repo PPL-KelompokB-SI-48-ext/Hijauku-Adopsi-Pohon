@@ -1,0 +1,136 @@
+[
+  {
+    "label": "public Katalog Pohon",
+    "url": "/#langkah",
+    "pass": false,
+    "reason": "Only an in-page anchor, not a catalog/activity listing"
+  },
+  {
+    "label": "public Kegiatan",
+    "url": "/#kegiatan",
+    "pass": false,
+    "reason": "Only an in-page anchor, not a catalog/activity listing"
+  },
+  {
+    "label": "public Jelajahi Pohon",
+    "url": "/#langkah",
+    "pass": false,
+    "reason": "Only an in-page anchor, not a catalog/activity listing"
+  },
+  {
+    "label": "public Lihat Kegiatan",
+    "url": "/#kegiatan",
+    "pass": false,
+    "reason": "Only an in-page anchor, not a catalog/activity listing"
+  },
+  {
+    "label": "public mobile navigation",
+    "visibleLinks": 0,
+    "visibleNavButtons": 0,
+    "pass": false
+  },
+  {
+    "label": "manager dashboard loaded",
+    "visibleContent": "Dasbor\nSelamat Datang\n\nUAT manager\n\nKeluar\nTotal Kapasitas\n50\nPohon\nTerisi Saat Ini\n1\nPohon (2%)\nPetak Siap Pakai\n1\nZona\nDraf / Revisi\n0\nPetak\nRencana Perawatan Terlambat\n\nDaftar rencana perawatan yang telah melewati batas target dan belum memiliki realisasi terverifikasi.\n\nCari\n0\nNo results\nLoading...\nPOHON\n\t\nLOKASI\n\t\nTANGGAL TARGET\n\t\nPRIORITAS\n\tTINDAKAN\tSTATUS\nTidak ada rencana perawatan terlambat\n\nSemua rencana perawatan berjalan sesuai target atau telah terverifikasi.",
+    "pass": true
+  },
+  {
+    "label": "create form /app/programs/create",
+    "status": 200,
+    "final": "/app/programs/create",
+    "fields": 4,
+    "pass": true
+  },
+  {
+    "label": "create form /app/sites/create",
+    "status": 200,
+    "final": "/app/sites/create",
+    "fields": 4,
+    "pass": true
+  },
+  {
+    "label": "create form /app/plots/create",
+    "status": 200,
+    "final": "/app/plots/create",
+    "fields": 2,
+    "pass": true
+  },
+  {
+    "label": "create form /app/tree-species/create",
+    "status": 200,
+    "final": "/app/tree-species/create",
+    "fields": 2,
+    "pass": true
+  },
+  {
+    "label": "create form /app/activities/create",
+    "status": 200,
+    "final": "/app/activities/create",
+    "fields": 5,
+    "pass": true
+  },
+  {
+    "label": "create form /app/adoption-agreements/create",
+    "status": 200,
+    "final": "/app/adoption-agreements/create",
+    "fields": 3,
+    "pass": true
+  },
+  {
+    "label": "create form /app/care-plans/create",
+    "status": 200,
+    "final": "/app/care-plans/create",
+    "fields": 3,
+    "pass": true
+  },
+  {
+    "label": "M01 search no match and clear",
+    "emptyAfterSearch": true,
+    "emptyAfterClear": false,
+    "pass": true
+  },
+  {
+    "label": "field_staff dashboard loaded",
+    "visibleContent": "Dasbor\nSelamat Datang\n\nUAT field_staff\n\nKeluar",
+    "pass": true
+  },
+  {
+    "label": "create form /petugas/trees/create",
+    "status": 200,
+    "final": "/petugas/trees/create",
+    "fields": 3,
+    "pass": true
+  },
+  {
+    "label": "create form /petugas/planting-batches/create",
+    "status": 200,
+    "final": "/petugas/planting-batches/create",
+    "fields": 3,
+    "pass": true
+  },
+  {
+    "label": "create form /petugas/care-records/create",
+    "status": 200,
+    "final": "/petugas/care-records/create",
+    "fields": 2,
+    "pass": true
+  },
+  {
+    "label": "citizen dashboard loaded",
+    "visibleContent": "Dasbor\nSelamat Datang\n\nUAT citizen\n\nKeluar",
+    "pass": true
+  },
+  {
+    "label": "M10 request tab",
+    "heading": "Permohonan Adopsi Saya",
+    "overflow": false,
+    "pass": true
+  },
+  {
+    "label": "create form /warga/adoption-requests/create",
+    "status": 200,
+    "final": "/warga/adoption-requests/create",
+    "fields": 1,
+    "pass": true
+  }
+]

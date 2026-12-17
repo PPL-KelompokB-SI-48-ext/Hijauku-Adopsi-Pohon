@@ -1,0 +1,84 @@
+{
+  "main": "1879be11aeee6ae3cdf4acfa83d83cb1695f0619",
+  "manager": {
+    "role": "pengelola",
+    "screens": [
+      {
+        "label": "M01",
+        "status": 200,
+        "desktop": {
+          "body": 1440,
+          "viewport": 1440,
+          "menu": true,
+          "topbar": true,
+          "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif"
+        },
+        "mobile": {
+          "body": 390,
+          "viewport": 390,
+          "tables": []
+        }
+      },
+      {
+        "label": "M02",
+        "status": 200,
+        "desktop": {
+          "body": 1440,
+          "viewport": 1440,
+          "menu": true,
+          "topbar": true,
+          "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif"
+        },
+        "mobile": {
+          "body": 390,
+          "viewport": 390,
+          "tables": []
+        }
+      },
+      {
+        "label": "M03",
+        "status": 200,
+        "desktop": {
+          "body": 1440,
+          "viewport": 1440,
+          "menu": true,
+          "topbar": true,
+          "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif"
+        },
+        "mobile": {
+          "body": 375,
+          "viewport": 390,
+          "tables": []
+        }
+      }
+    ]
+  },
+  "roleChecks": [
+    {
+      "role": "petugas",
+      "target": {
+        "path": "/petugas",
+        "width": 390,
+        "viewport": 390
+      },
+      "otherPanel": {
+        "path": "/app/sites",
+        "status": 403,
+        "landed": "/app/sites"
+      }
+    },
+    {
+      "role": "warga",
+      "target": {
+        "path": "/warga",
+        "width": 390,
+        "viewport": 390
+      },
+      "otherPanel": {
+        "path": "/app/plots",
+        "status": 403,
+        "landed": "/app/plots"
+      }
+    }
+  ]
+}

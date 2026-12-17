@@ -55,15 +55,15 @@ Jangan arahkan migration, seeder, atau browser test ke database pribadi atau dat
 
 ## Akun demo lokal
 
-Seeder menyediakan akun untuk tiga role. Password dibaca dari `DEMO_PASSWORD` pada `.env`; nilai awal `demo-hijauku` hanya untuk lokal.
+Seeder menyediakan tiga akun. Pada setup lokal standar, password ketiganya `demo-hijauku`.
 
-| Role | Email |
-| --- | --- |
-| Pengelola | `pengelola@hijauku.test` |
-| Petugas lapangan | `petugas@hijauku.test` |
-| Warga | `warga@hijauku.test` |
+| Role | Email | Panel |
+| --- | --- | --- |
+| Pengelola | `pengelola@hijauku.test` | `/app` |
+| Petugas lapangan | `petugas@hijauku.test` | `/petugas` |
+| Warga | `warga@hijauku.test` | `/warga` |
 
-Panelnya: Pengelola `/app`, Petugas `/petugas`, dan Warga `/warga`. Jangan memakai akun demo di deployment.
+Semua akun masuk dari <http://127.0.0.1:8000/login>. Password dapat diganti lewat `DEMO_PASSWORD` pada `.env`. Untuk database demo terpisah dan panduan presentasi, ikuti [Demo Hijauku untuk dosen](docs/demo-presentasi.md). Jangan memakai akun demo di deployment.
 
 ## Pemeriksaan
 
@@ -80,7 +80,7 @@ Sebelum menjalankan Dusk secara lokal, siapkan database SQLite khusus Dusk sesua
 
 Setiap anggota memakai satu branch personal untuk seluruh story miliknya. Nama branch yang saat ini terlihat di GitHub adalah Yoga `yoga`, Bitari `bitaridamar`, Arif `arif`, Wira `ayuwira`, dan Rofii `Rofii`. Perbedaan huruf besar atau nama branch sedikit berbeda sudah diterima PM; jangan mengganti nama branch aktif. Sertakan key HAP kapital di setiap commit dan PR.
 
-Story baru boleh ditandai Done setelah acceptance dan tes terpenuhi pada branch personal yang sudah di-push, CI terbaru lulus, serta review dan penerimaan PM selesai. Pada akhir sprint, setiap anggota membuka satu PR yang berisi story sprintnya. Penulis menyinkronkan `main` dan menyelesaikan konflik; PM mengatur urutan review dan menjadi satu-satunya pihak yang merge. PR anggota perlu approval PM dan CI hijau. PR PM tidak membutuhkan self-review, tetapi CI tetap harus hijau. Task integrasi sprint ditutup setelah PR terkait merged dan CI akhir lulus. Jika integrasi menemukan acceptance yang gagal, story terkait dibuka kembali.
+Story baru boleh ditandai Done setelah acceptance dan tes terpenuhi pada branch personal yang sudah di-push, CI terbaru lulus, serta review dan penerimaan PM selesai. Pada akhir sprint, setiap anggota membuka satu PR yang berisi story sprintnya. Penulis menyinkronkan `main` dan menyelesaikan konflik. PM mengatur urutan review dan memberi approval untuk PR anggota; setelah semua syarat branch protection lulus, penulis PR menggabungkan PR-nya sendiri. CI harus hijau dan percakapan review selesai. PR PM tetap harus memenuhi pemeriksaan yang diwajibkan GitHub; jangan menganggap pengecualian self-review aktif sebelum status PR mengonfirmasinya. Task integrasi sprint ditutup setelah PR terkait merged dan CI akhir lulus. Jika integrasi menemukan acceptance yang gagal, story terkait dibuka kembali.
 
 Rencana terbaru memuat 30 story Sprint 1, enam per anggota dari dua modul utuh, dan 15 story Sprint 2, tiga per anggota dari satu modul. Tiga story Sprint 2 per anggota dijadwalkan dua di minggu 11 dan satu di minggu 12. Minggu 13 dipakai untuk integrasi PR, minggu 14 untuk UAT, pemeriksaan deploy, dan dokumentasi rilis, lalu minggu 15 untuk perbaikan temuan, laporan akhir, dan persiapan presentasi. Rincian issue dan tanggal ada di [jadwal story](docs/task-schedule.md).
 
@@ -99,6 +99,7 @@ Panduan lengkap ada di [CONTRIBUTING.md](CONTRIBUTING.md), termasuk cara memperb
 | [Alur Jira](docs/jira-workflow.md) | Acceptance criteria, estimasi, work log, branch, commit, dan PR |
 | [CI dan sinkronisasi branch](docs/ci-workflow.md) | Pemicu CI, sinkronisasi `main`, konflik, dan checklist sebelum merge |
 | [Setup lokal](docs/local-setup.md) | Clone, `.env`, database, seed, login, Dusk, dan perintah harian |
+| [Demo presentasi](docs/demo-presentasi.md) | Database demo terpisah, akun, data contoh, dan batas fitur yang bisa ditunjukkan |
 | [Onboarding agent](docs/agent-onboarding.md) | Urutan baca dan instruksi AI agent |
 
 ## Catatan keamanan
