@@ -1,0 +1,1342 @@
+{
+  "started": "2026-12-03T10:19:43.291Z",
+  "base": "https://hijauku.genfity.my.id",
+  "checks": [
+    {
+      "label": "snapshot / 1440",
+      "route": "/",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Kenali dan Dukung Perawatan Pohon di Sekitarmu"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/app-D5jPngqm.css",
+        "https://hijauku.genfity.my.id/build/assets/app-CwMC3f9v.js"
+      ],
+      "screenshot": "home-1440.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot / 390",
+      "route": "/",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Kenali dan Dukung Perawatan Pohon di Sekitarmu"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/app-D5jPngqm.css",
+        "https://hijauku.genfity.my.id/build/assets/app-CwMC3f9v.js"
+      ],
+      "screenshot": "home-390.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /login 1440",
+      "route": "/login",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Masuk ke akun"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/app-D5jPngqm.css",
+        "https://hijauku.genfity.my.id/build/assets/app-CwMC3f9v.js"
+      ],
+      "screenshot": "login-1440.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /login 390",
+      "route": "/login",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Masuk ke akun"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/app-D5jPngqm.css",
+        "https://hijauku.genfity.my.id/build/assets/app-CwMC3f9v.js"
+      ],
+      "screenshot": "login-390.png",
+      "pass": true
+    },
+    {
+      "label": "public mobile menu",
+      "visible": true,
+      "closed": true,
+      "hash": "#langkah",
+      "pass": true
+    },
+    {
+      "label": "public logo favicon and CTA",
+      "oldSheet": false,
+      "favicon": "https://hijauku.genfity.my.id/images/hijauku-icon.png",
+      "adopt": true,
+      "activity": true,
+      "misleading": false,
+      "pass": true
+    },
+    {
+      "label": "guest /app",
+      "pass": true
+    },
+    {
+      "label": "guest /petugas",
+      "pass": true
+    },
+    {
+      "label": "guest /warga",
+      "pass": true
+    },
+    {
+      "label": "manager login",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app 1440",
+      "route": "/app",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-1440.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app 390",
+      "route": "/app",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-390.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/programs 1440",
+      "route": "/app/programs",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Program Penghijauan"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-programs-1440.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/programs 390",
+      "route": "/app/programs",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Program Penghijauan"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-programs-390.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/sites 1440",
+      "route": "/app/sites",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Lokasi Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-sites-1440.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/sites 390",
+      "route": "/app/sites",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Lokasi Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-sites-390.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/plots 1440",
+      "route": "/app/plots",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Petak Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-plots-1440.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/plots 390",
+      "route": "/app/plots",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Petak Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-plots-390.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/programs/create 1440",
+      "route": "/app/programs/create",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Program Penghijauan"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-programs-create-1440.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/programs/create 390",
+      "route": "/app/programs/create",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Program Penghijauan"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-programs-create-390.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/sites/create 1440",
+      "route": "/app/sites/create",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Lokasi Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-sites-create-1440.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/sites/create 390",
+      "route": "/app/sites/create",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Lokasi Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-sites-create-390.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/plots/create 1440",
+      "route": "/app/plots/create",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Petak Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-plots-create-1440.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /app/plots/create 390",
+      "route": "/app/plots/create",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Petak Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-plots-create-390.png",
+      "pass": true
+    },
+    {
+      "label": "manager quick access",
+      "pass": true
+    },
+    {
+      "label": "M01-03 search/reset programs",
+      "before": 1,
+      "after": 1,
+      "search": "",
+      "pass": true
+    },
+    {
+      "label": "M01-03 page size programs",
+      "controls": [],
+      "pass": false
+    },
+    {
+      "label": "M01-03 search/reset sites",
+      "before": 1,
+      "after": 1,
+      "search": "",
+      "pass": true
+    },
+    {
+      "label": "M01-03 page size sites",
+      "controls": [],
+      "pass": false
+    },
+    {
+      "label": "M01-03 search/reset plots",
+      "before": 1,
+      "after": 1,
+      "search": "",
+      "pass": true
+    },
+    {
+      "label": "M01-03 page size plots",
+      "controls": [],
+      "pass": false
+    },
+    {
+      "label": "manager denied /petugas",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "manager denied /warga",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "field_staff login",
+      "pass": true
+    },
+    {
+      "label": "snapshot /petugas 1440",
+      "route": "/petugas",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "petugas-1440.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /petugas 390",
+      "route": "/petugas",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "petugas-390.png",
+      "pass": true
+    },
+    {
+      "label": "field_staff quick access",
+      "pass": true
+    },
+    {
+      "label": "field_staff denied /app",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "field_staff denied /warga",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "citizen login",
+      "pass": true
+    },
+    {
+      "label": "snapshot /warga 1440",
+      "route": "/warga",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "warga-1440.png",
+      "pass": true
+    },
+    {
+      "label": "snapshot /warga 390",
+      "route": "/warga",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "warga-390.png",
+      "pass": true
+    },
+    {
+      "label": "citizen quick access",
+      "pass": true
+    },
+    {
+      "label": "citizen actual CTA links",
+      "routes": [
+        "/",
+        "/",
+        "/warga/adoption-requests/create",
+        "/warga/activities"
+      ],
+      "statuses": [
+        200,
+        200
+      ],
+      "pass": true
+    },
+    {
+      "label": "citizen denied /app",
+      "status": 403,
+      "pass": true
+    },
+    {
+      "label": "citizen denied /petugas",
+      "status": 403,
+      "pass": true
+    }
+  ],
+  "screens": [
+    {
+      "route": "/",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Kenali dan Dukung Perawatan Pohon di Sekitarmu"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/app-D5jPngqm.css",
+        "https://hijauku.genfity.my.id/build/assets/app-CwMC3f9v.js"
+      ],
+      "screenshot": "home-1440.png",
+      "pass": true
+    },
+    {
+      "route": "/",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Kenali dan Dukung Perawatan Pohon di Sekitarmu"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/app-D5jPngqm.css",
+        "https://hijauku.genfity.my.id/build/assets/app-CwMC3f9v.js"
+      ],
+      "screenshot": "home-390.png",
+      "pass": true
+    },
+    {
+      "route": "/login",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Masuk ke akun"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/app-D5jPngqm.css",
+        "https://hijauku.genfity.my.id/build/assets/app-CwMC3f9v.js"
+      ],
+      "screenshot": "login-1440.png",
+      "pass": true
+    },
+    {
+      "route": "/login",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Masuk ke akun"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/app-D5jPngqm.css",
+        "https://hijauku.genfity.my.id/build/assets/app-CwMC3f9v.js"
+      ],
+      "screenshot": "login-390.png",
+      "pass": true
+    },
+    {
+      "route": "/app",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-1440.png",
+      "pass": true
+    },
+    {
+      "route": "/app",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-390.png",
+      "pass": true
+    },
+    {
+      "route": "/app/programs",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Program Penghijauan"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-programs-1440.png",
+      "pass": true
+    },
+    {
+      "route": "/app/programs",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Program Penghijauan"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-programs-390.png",
+      "pass": true
+    },
+    {
+      "route": "/app/sites",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Lokasi Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-sites-1440.png",
+      "pass": true
+    },
+    {
+      "route": "/app/sites",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Lokasi Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-sites-390.png",
+      "pass": true
+    },
+    {
+      "route": "/app/plots",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Petak Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-plots-1440.png",
+      "pass": true
+    },
+    {
+      "route": "/app/plots",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Petak Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-plots-390.png",
+      "pass": true
+    },
+    {
+      "route": "/app/programs/create",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Program Penghijauan"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-programs-create-1440.png",
+      "pass": true
+    },
+    {
+      "route": "/app/programs/create",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Program Penghijauan"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-programs-create-390.png",
+      "pass": true
+    },
+    {
+      "route": "/app/sites/create",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Lokasi Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-sites-create-1440.png",
+      "pass": true
+    },
+    {
+      "route": "/app/sites/create",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Lokasi Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-sites-create-390.png",
+      "pass": true
+    },
+    {
+      "route": "/app/plots/create",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Petak Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-plots-create-1440.png",
+      "pass": true
+    },
+    {
+      "route": "/app/plots/create",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": false,
+      "heading": [
+        "Tambah Petak Tanam"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "app-plots-create-390.png",
+      "pass": true
+    },
+    {
+      "route": "/petugas",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "petugas-1440.png",
+      "pass": true
+    },
+    {
+      "route": "/petugas",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "petugas-390.png",
+      "pass": true
+    },
+    {
+      "route": "/warga",
+      "w": 1440,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "warga-1440.png",
+      "pass": true
+    },
+    {
+      "route": "/warga",
+      "w": 390,
+      "status": 200,
+      "slot": "green",
+      "overflow": false,
+      "fontLoaded": true,
+      "logos": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        },
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-logo.png",
+          "loaded": true
+        }
+      ],
+      "badImages": 0,
+      "quick": true,
+      "heading": [
+        "Dasbor"
+      ],
+      "pagination": [],
+      "assets": [
+        "https://hijauku.genfity.my.id/build/assets/theme-C63H_f-j.css"
+      ],
+      "screenshot": "warga-390.png",
+      "pass": true
+    }
+  ]
+}

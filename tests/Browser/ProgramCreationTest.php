@@ -2,6 +2,7 @@
 
 namespace Tests\Browser;
 
+use App\Models\Program;
 use Illuminate\Support\Str;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -36,6 +37,24 @@ class ProgramCreationTest extends DuskTestCase
                 ->assertSee('Menguji pencatatan tujuan program melalui browser.')
                 ->assertSee($startsOn->format('d/m/Y').' - '.$endsOn->format('d/m/Y'))
                 ->assertSee('Draf');
+
+            $program = Program::query()->where('name', $programName)->sole();
+            $row = 'tr[wire\\:key$=".table.records.'.$program->id.'"]';
+            $browser->with($row, fn (Browser $record) => $record->press('Edit'));
+            $browser->waitForText('Edit program penghijauan', 15)
+                ->type('input[id$=".name"]', $programName.' Revisi')
+                ->type('textarea[id$=".reason"]', 'Perbaikan nama sekolah')
+                ->press('Simpan perubahan')
+                ->waitUntilMissingText('Edit program penghijauan', 15)
+                ->waitForText($programName.' Revisi', 15);
+            $this->assertSame($programName.' Revisi', $program->fresh()->name);
+            $browser->with($row, fn (Browser $record) => $record->press('Lihat'));
+            $browser->waitForText('Perbaikan nama sekolah', 15)->press('Tutup')->waitUntilMissingText('Detail program penghijauan', 15);
+            $browser->with($row, fn (Browser $record) => $record->press('Hapus'));
+            $browser->waitForText('Hapus draf program', 15)
+                ->type('textarea[id$=".reason"]', 'Draf pengujian selesai')
+                ->press('Ya, hapus')->waitUntilMissing($row, 15);
+            $this->assertModelMissing($program);
         });
     }
 

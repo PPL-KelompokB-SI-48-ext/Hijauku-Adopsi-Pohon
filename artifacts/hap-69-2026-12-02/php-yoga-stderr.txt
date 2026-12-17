@@ -1,0 +1,137 @@
+[Wed Dec  2 22:16:11 2026] PHP 8.4.27 Development Server (http://127.0.0.1:8065) started
+[Wed Dec  2 22:16:11 2026] 127.0.0.1:61490 Accepted
+[Wed Dec  2 22:16:14 2026] PHP Fatal error:  Uncaught Error: Class "Symfony\Component\ErrorHandler\ErrorRenderer\HtmlErrorRenderer" not found in C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions\Handler.php:1023
+Stack trace:
+#0 C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions\Handler.php(999): Illuminate\Foundation\Exceptions\Handler->renderExceptionWithSymfony(Object(Error), false)
+#1 C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions\Handler.php(974): Illuminate\Foundation\Exceptions\Handler->renderExceptionContent(Object(Error))
+#2 C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions\Handler.php(1053): Illuminate\Foundation\Exceptions\Handler->convertExceptionToResponse(Object(Symfony\Component\HttpKernel\Exception\HttpException))
+#3 C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions\Handler.php(961): Illuminate\Foundation\Exceptions\Handler->renderHttpException(Object(Symfony\Component\HttpKernel\Exception\HttpException))
+#4 C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions\Handler.php(844): Illuminate\Foundation\Exceptions\Handler->prepareResponse(Object(Illuminate\Http\Request), Object(Symfony\Component\HttpKernel\Exception\HttpException))
+#5 C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions\Handler.php(731): Illuminate\Foundation\Exceptions\Handler->renderExceptionResponse(Object(Illuminate\Http\Request), Object(Error))
+#6 C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(228): Illuminate\Foundation\Exceptions\Handler->render(Object(Illuminate\Http\Request), Object(Error))
+#7 C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(205): Illuminate\Foundation\Bootstrap\HandleExceptions->renderHttpResponse(Object(Error))
+#8 C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(265): Illuminate\Foundation\Bootstrap\HandleExceptions->handleException(Object(Error))
+#9 [internal function]: Illuminate\Foundation\Bootstrap\HandleExceptions->{closure:Illuminate\Foundation\Bootstrap\HandleExceptions::forwardsTo():264}(Object(Error))
+#10 {main}
+  thrown in C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions\Handler.php on line 1023
+[Wed Dec  2 22:16:14 2026] PHP Fatal error:  Uncaught Error: Class "Symfony\Component\ErrorHandler\Error\FatalError" not found in C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php:254
+Stack trace:
+#0 C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(241): Illuminate\Foundation\Bootstrap\HandleExceptions->fatalErrorFromPhpError(Array, 0)
+#1 C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php(265): Illuminate\Foundation\Bootstrap\HandleExceptions->handleShutdown()
+#2 [internal function]: Illuminate\Foundation\Bootstrap\HandleExceptions->{closure:Illuminate\Foundation\Bootstrap\HandleExceptions::forwardsTo():264}()
+#3 {main}
+  thrown in C:\Users\USER\AppData\Local\Temp\hijauku-hap15-20261202\vendor\laravel\framework\src\Illuminate\Foundation\Bootstrap\HandleExceptions.php on line 254
+[Wed Dec  2 22:16:14 2026] 127.0.0.1:61490 Closing
+[Wed Dec  2 22:16:18 2026] 127.0.0.1:53979 Accepted
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:53979 Closing
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:60327 Accepted
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:60327 [200]: GET /build/assets/app-CFbiwhXp.css
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:60440 Accepted
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:60327 Closing
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:65509 Accepted
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:60440 [200]: GET /build/assets/app-BvRk9kiK.js
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:65509 [200]: GET /images/hijauku-brand-sheet.png
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:60440 Closing
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:65509 Closing
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:63158 Accepted
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:63158 [200]: GET /favicon.ico
+[Wed Dec  2 22:16:19 2026] 127.0.0.1:63158 Closing
+[Wed Dec  2 22:16:20 2026] 127.0.0.1:58761 Accepted
+[Wed Dec  2 22:16:21 2026] 127.0.0.1:58761 Closing
+[Wed Dec  2 22:16:21 2026] 127.0.0.1:52403 Accepted
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:52403 Closing
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:52333 Accepted
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:59344 Accepted
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:52333 [200]: GET /fonts/filament/filament/inter/index.css?v=5.10.3.0
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:59344 [200]: GET /build/assets/theme-DIyUttqe.css
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:63613 Accepted
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:50977 Accepted
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:63613 [200]: GET /js/filament/actions/actions.js?v=5.10.3.0
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:50977 [200]: GET /images/hijauku-brand-sheet.png
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:52333 Closing
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:63613 Closing
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:50977 Closing
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:59344 Closing
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:61379 Accepted
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:58047 Accepted
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:61379 [200]: GET /js/filament/notifications/notifications.js?v=5.10.3.0
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:58047 [200]: GET /js/filament/schemas/schemas.js?v=5.10.3.0
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:61379 Closing
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:58047 Closing
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:52971 Accepted
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:52133 Accepted
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:52971 [200]: GET /js/filament/support/support.js?v=5.10.3.0
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:52133 [200]: GET /js/filament/tables/tables.js?v=5.10.3.0
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:52971 Closing
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:52133 Closing
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:49791 Accepted
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:49791 [200]: GET /js/filament/filament/echo.js?v=5.10.3.0
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:49791 Closing
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:56537 Accepted
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:56537 [200]: GET /js/filament/filament/app.js?v=5.10.3.0
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:56537 Closing
+[Wed Dec  2 22:16:22 2026] 127.0.0.1:55809 Accepted
+[Wed Dec  2 22:16:23 2026] 127.0.0.1:55809 Closing
+[Wed Dec  2 22:16:23 2026] 127.0.0.1:49827 Accepted
+[Wed Dec  2 22:16:23 2026] 127.0.0.1:49827 [200]: GET /fonts/filament/filament/inter/inter-latin-wght-normal-DIHYUR35.woff2
+[Wed Dec  2 22:16:23 2026] 127.0.0.1:49827 Closing
+[Wed Dec  2 22:16:23 2026] 127.0.0.1:55309 Accepted
+[Wed Dec  2 22:16:23 2026] 127.0.0.1:55309 [200]: GET /favicon.ico
+[Wed Dec  2 22:16:23 2026] 127.0.0.1:55309 Closing
+[Wed Dec  2 22:16:23 2026] 127.0.0.1:61935 Accepted
+[Wed Dec  2 22:16:24 2026] 127.0.0.1:61935 Closing
+[Wed Dec  2 22:16:24 2026] 127.0.0.1:63132 Accepted
+[Wed Dec  2 22:16:24 2026] 127.0.0.1:53613 Accepted
+[Wed Dec  2 22:16:25 2026] 127.0.0.1:63132 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:53613 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:58348 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:58348 [200]: GET /js/filament/forms/components/select.js?v=5.10.3.0
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:58348 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:59780 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:62285 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:56406 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:62097 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:59780 [200]: GET /fonts/filament/filament/inter/index.css?v=5.10.3.0
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:62285 [200]: GET /build/assets/theme-DIyUttqe.css
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:56406 [200]: GET /images/hijauku-brand-sheet.png
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:62097 [200]: GET /js/filament/actions/actions.js?v=5.10.3.0
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:59780 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:62097 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:56406 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:62285 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:51102 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:49672 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:51102 [200]: GET /js/filament/notifications/notifications.js?v=5.10.3.0
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:49672 [200]: GET /js/filament/schemas/schemas.js?v=5.10.3.0
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:51102 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:49672 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:52926 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:51920 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:52926 [200]: GET /js/filament/support/support.js?v=5.10.3.0
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:55745 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:51920 [200]: GET /js/filament/tables/tables.js?v=5.10.3.0
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:51280 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:55745 [200]: GET /js/filament/filament/echo.js?v=5.10.3.0
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:51280 [200]: GET /js/filament/filament/app.js?v=5.10.3.0
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:52926 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:51920 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:55745 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:51280 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:50372 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:50372 [200]: GET /fonts/filament/filament/inter/inter-latin-wght-normal-DIHYUR35.woff2
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:50372 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:52666 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:52666 [200]: GET /js/filament/forms/components/select.js?v=5.10.3.0
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:52666 Closing
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:55724 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:55724 [200]: GET /favicon.ico
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:51427 Accepted
+[Wed Dec  2 22:16:26 2026] 127.0.0.1:55724 Closing
+[Wed Dec  2 22:16:27 2026] 127.0.0.1:51427 Closing
+[Wed Dec  2 22:16:27 2026] 127.0.0.1:56107 Accepted
+[Wed Dec  2 22:16:27 2026] 127.0.0.1:56107 Closing
+[Wed Dec  2 22:16:28 2026] 127.0.0.1:62228 Accepted
+[Wed Dec  2 22:16:28 2026] 127.0.0.1:62228 [200]: GET /js/filament/forms/components/textarea.js?v=5.10.3.0
+[Wed Dec  2 22:16:28 2026] 127.0.0.1:62228 Closing
+[Wed Dec  2 22:16:28 2026] 127.0.0.1:53349 Accepted
+[Wed Dec  2 22:16:29 2026] 127.0.0.1:53349 Closing

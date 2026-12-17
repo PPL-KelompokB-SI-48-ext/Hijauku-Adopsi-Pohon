@@ -80,6 +80,10 @@ HAP-6, yang dahulu menampung M16-M18, sudah dihapus permanen atas keputusan PM. 
 
 Judul, tujuan, acceptance criteria, dan status story tetap dibaca dari Jira. Perubahan requirement harus memperbarui issue dan dokumen ini bila berdampak pada scope, owner, modul, atau hitungan.
 
+## Koreksi saat UAT 17 Desember 2026
+
+Batas perubahan data dan cara menguji setiap jenis aksi dijelaskan di [panduan CRUD](audit-crud.md). Gunakan panduan ini untuk demo. Catatan November di bawah merupakan riwayat pemeriksaan.
+
 ## Status pengerjaan yang diperiksa 11 November 2026
 
 Setelah PR #20 merged pada 11 November, Jira memuat 45 story: 10 Done, 7 In Progress, dan 28 To Do. Yang Done: HAP-7/8/9/10/11/12 (M01-M02), HAP-25 (M07), dan HAP-43/44/45 (M13). Yang In Progress: HAP-16/17/18 (M04), HAP-26/27 (M07), dan HAP-34/35 (M10). Story lainnya To Do.

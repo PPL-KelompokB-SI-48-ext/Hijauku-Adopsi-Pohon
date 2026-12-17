@@ -274,7 +274,7 @@ class SiteManagementTest extends TestCase
 
         foreach ([$withPlot, $withActivity] as $referencedSite) {
             try {
-                app(DeleteUnusedSite::class)->handle($manager, $referencedSite);
+                app(DeleteUnusedSite::class)->handle($manager, $referencedSite, 'Duplikat lokasi');
 
                 $this->fail('Lokasi yang masih direferensikan seharusnya tidak dapat dihapus.');
             } catch (ValidationException $exception) {
@@ -284,7 +284,7 @@ class SiteManagementTest extends TestCase
             $this->assertDatabaseHas('sites', ['id' => $referencedSite->getKey()]);
         }
 
-        app(DeleteUnusedSite::class)->handle($manager, $unused);
+        app(DeleteUnusedSite::class)->handle($manager, $unused, 'Duplikat lokasi');
 
         $this->assertDatabaseMissing('sites', ['id' => $unused->getKey()]);
     }

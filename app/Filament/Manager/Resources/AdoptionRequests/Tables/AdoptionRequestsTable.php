@@ -7,7 +7,9 @@ use App\Filament\Shared\Tables\ListControls;
 use App\Models\AdoptionRequest;
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -80,6 +82,14 @@ class AdoptionRequestsTable
             ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
+                ViewAction::make()->label('Lihat')->authorize('view')->modalHeading('Detail permohonan adopsi')
+                    ->schema([
+                        TextEntry::make('tree.code')->label('Kode pohon')->placeholder('Belum ada'),
+                        TextEntry::make('requester.name')->label('Pemohon')->placeholder('Belum ada'),
+                        TextEntry::make('reason')->label('Alasan pengajuan')->placeholder('Belum ada'),
+                        TextEntry::make('reviewer.name')->label('Pemeriksa')->placeholder('Belum ada'),
+                        TextEntry::make('decision_reason')->label('Alasan keputusan')->placeholder('Belum ada'),
+                    ]),
                 Action::make('approve')
                     ->label('Setujui')
                     ->button()

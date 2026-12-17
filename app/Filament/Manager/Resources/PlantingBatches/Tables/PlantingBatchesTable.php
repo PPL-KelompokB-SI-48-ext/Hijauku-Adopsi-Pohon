@@ -67,7 +67,7 @@ class PlantingBatchesTable
                     ->color('gray')
                     ->size('xs')
                     ->modalHeading(fn (PlantingBatch $record) => "Daftar Pohon: {$record->code} (Petak {$record->plot?->code})")
-                    ->modalDescription('Pohon-pohon yang terdaftar pada pelaksanaan penanaman ini.')
+                    ->modalDescription(fn (PlantingBatch $record): string => filled($record->notes) ? 'Catatan penanaman: '.$record->notes : 'Pohon-pohon yang terdaftar pada pelaksanaan penanaman ini.')
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup')
                     ->form([
