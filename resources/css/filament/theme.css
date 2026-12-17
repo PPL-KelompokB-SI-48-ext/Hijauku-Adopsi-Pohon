@@ -475,6 +475,11 @@
         box-shadow: -1px 0 var(--hijauku-border);
     }
 
+    /* Menu yang terbuka harus berada di atas kolom aksi pada baris berikutnya. */
+    .fi-ta-table td:last-child:has(> .fi-ta-actions .fi-dropdown-panel[style*="display: block"]) {
+        z-index: 2;
+    }
+
     .fi-ta-table:has(td:last-child > .fi-ta-actions) th:last-child {
         background: var(--hijauku-background);
     }
