@@ -5,10 +5,11 @@ namespace App\Filament\Manager\Resources\Programs\Tables;
 use App\Actions\Programs\ActivateProgram;
 use App\Actions\Programs\ArchiveProgram;
 use App\Actions\Programs\CompleteProgram;
+use App\Actions\Programs\ProgramTransition;
 use App\Actions\Programs\UpdateProgram;
 use App\Filament\Manager\Resources\Programs\Schemas\ProgramForm;
 use App\Filament\Shared\Actions\RecordActions;
-use App\Filament\Shared\Actions\ResetTableControls;
+use App\Filament\Shared\Tables\ListControls;
 use App\Models\Program;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -19,20 +20,29 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ProgramsTable
 {
+    private const STATUS_LABELS = [
+        'draft' => 'Draf',
+        'active' => 'Aktif',
+        'completed' => 'Selesai',
+        'archived' => 'Diarsipkan',
+    ];
+
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari nama program...')
             ->columns(self::tableColumns())
-            ->filters(self::tableFilters(), layout: FiltersLayout::AboveContent)
-            ->deferFilters(false)
-            ->searchPlaceholder('Cari nama program...')
-            ->headerActions([ResetTableControls::make()])
+            ->filters([
+                SelectFilter::make('status')
+                    ->label('Status')
+                    ->placeholder('Semua Status')
+                    ->options(self::STATUS_LABELS)
+                    ->native(false),
+            ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions(self::tableRecordActions())
             ->defaultPaginationPageOption(20)
@@ -59,8 +69,7 @@ class ProgramsTable
                 ->wrap(),
             TextColumn::make('period')
                 ->label('Periode')
-                ->state(fn (Program $record): string => $record->starts_on->format('d/m/Y')
-                    .' - '.($record->ends_on?->format('d/m/Y') ?? 'Tanpa batas')),
+                ->state(self::period(...)),
             TextColumn::make('status')
                 ->label('Status')
                 ->badge()
@@ -77,29 +86,15 @@ class ProgramsTable
 
     private static function statusLabel(string $state): string
     {
-        return match ($state) {
-            'draft' => 'Draf',
-            'active' => 'Aktif',
-            'completed' => 'Selesai',
-            'archived' => 'Diarsipkan',
-            default => ucfirst(str_replace('_', ' ', $state)),
-        };
+        return self::STATUS_LABELS[$state] ?? ucfirst(str_replace('_', ' ', $state));
     }
 
-    private static function tableFilters(): array
+    private static function period(Program $record): string
     {
-        return [
-            SelectFilter::make('status')
-                ->label('Status')
-                ->placeholder('Semua Status')
-                ->options([
-                    'draft' => 'Draf',
-                    'active' => 'Aktif',
-                    'completed' => 'Selesai',
-                    'archived' => 'Diarsipkan',
-                ])
-                ->native(false),
-        ];
+        $start = $record->starts_on?->format('d/m/Y') ?? 'Belum ditentukan';
+        $end = $record->ends_on?->format('d/m/Y') ?? 'Tanpa batas';
+
+        return $start.' - '.$end;
     }
 
     private static function tableRecordActions(): array
@@ -110,7 +105,7 @@ class ProgramsTable
                 ->schema([Grid::make(2)->schema([
                     TextEntry::make('name')->label('Nama program'),
                     TextEntry::make('objective')->label('Tujuan program'),
-                    TextEntry::make('periode')->label('Periode')->state(fn (Program $record) => $record->starts_on?->format('d/m/Y').' - '.($record->ends_on?->format('d/m/Y') ?? 'Tanpa batas')),
+                    TextEntry::make('periode')->label('Periode')->state(self::period(...)),
                     TextEntry::make('status')->label('Status')->formatStateUsing(fn (string $state) => self::statusLabel($state)),
                     TextEntry::make('creator.name')->label('Dibuat oleh')->placeholder('Tidak tercatat'),
                     TextEntry::make('sites_count')->label('Jumlah lokasi')->state(fn (Program $record) => $record->sites()->count()),
@@ -130,90 +125,46 @@ class ProgramsTable
                 ->mutateRecordDataUsing(fn (array $data, Program $record) => array_replace($data, ['starts_on' => $record->starts_on?->toDateString(), 'ends_on' => $record->ends_on?->toDateString()]))
                 ->schema(fn (Program $record) => [Grid::make(2)->schema([...ProgramForm::fields($record->status === 'active'), RecordActions::reason()])]),
             RecordActions::delete('Hapus draf program', 'Hanya draf tanpa lokasi yang bisa dihapus. Tindakan ini tidak bisa dibatalkan.'),
-            Action::make('activate')
-                ->label('Aktifkan')
-                ->icon(Heroicon::OutlinedCheckCircle)
-                ->button()
-                ->color('success')
-                ->requiresConfirmation()
-                ->modalHeading('Aktifkan Program')
+            self::transition(ActivateProgram::class, 'Aktifkan', 'Program berhasil diaktifkan.')
                 ->modalDescription('Pastikan nama, tujuan, dan periode program sudah benar. Program aktif dapat digunakan sebagai induk lokasi.')
-                ->modalSubmitActionLabel('Ya, Aktifkan')
-                ->successNotificationTitle('Program berhasil diaktifkan.')
-                ->schema([
-                    Textarea::make('reason')
-                        ->label('Alasan aktivasi')
-                        ->helperText('Catatan ini disimpan di riwayat perubahan program.')
-                        ->required()
-                        ->maxLength(1000),
-                ])
-                ->visible(fn (Program $record): bool => $record->status === 'draft')
-                ->action(function (Program $record, array $data): void {
-                    $actor = auth()->user();
-                    abort_unless($actor instanceof User, 403);
-
-                    app(ActivateProgram::class)->handle(
-                        $actor,
-                        $record,
-                        $data['reason'],
-                    );
-                }),
-            Action::make('complete')
-                ->label('Selesaikan')
-                ->icon(Heroicon::OutlinedCheckCircle)
-                ->button()
-                ->color('info')
-                ->authorize('complete')
-                ->requiresConfirmation()
-                ->modalHeading('Selesaikan Program')
+                ->color('success'),
+            self::transition(CompleteProgram::class, 'Selesaikan', 'Program berhasil diselesaikan.')
                 ->modalDescription('Program dapat diarsipkan setelah penyelesaian dicatat.')
-                ->modalSubmitActionLabel('Ya, Selesaikan')
-                ->successNotificationTitle('Program berhasil diselesaikan.')
-                ->schema([
-                    Textarea::make('reason')
-                        ->label('Alasan penyelesaian')
-                        ->helperText('Alasan tersimpan di riwayat perubahan program.')
-                        ->required()
-                        ->maxLength(1000),
-                ])
-                ->visible(fn (Program $record): bool => $record->canBeCompleted())
-                ->action(function (Action $action, Program $record, array $data): void {
-                    $actor = auth()->user();
-                    abort_unless($actor instanceof User, 403);
-
-                    app(CompleteProgram::class)->handle($actor, $record, $data['reason']);
-
-                    $action->success();
-                }),
-            Action::make('archive')
-                ->label('Arsipkan')
-                ->icon(Heroicon::OutlinedArchiveBox)
-                ->button()
-                ->outlined()
-                ->color('gray')
-                ->requiresConfirmation()
-                ->modalHeading('Arsipkan Program')
+                ->color('info')
+                ->visible(fn (Program $record): bool => $record->canBeCompleted()),
+            self::transition(ArchiveProgram::class, 'Arsipkan', 'Program berhasil diarsipkan.')
                 ->modalDescription('Program hanya diarsipkan. Data lokasi dan pohon yang sudah tercatat tetap disimpan.')
-                ->modalSubmitActionLabel('Ya, Arsipkan')
-                ->successNotificationTitle('Program berhasil diarsipkan.')
-                ->schema([
-                    Textarea::make('reason')
-                        ->label('Alasan pengarsipan')
-                        ->helperText('Catatan ini disimpan di riwayat perubahan program.')
-                        ->required()
-                        ->maxLength(1000),
-                ])
-                ->visible(fn (Program $record): bool => $record->status === 'completed')
-                ->action(function (Program $record, array $data): void {
-                    $actor = auth()->user();
-                    abort_unless($actor instanceof User, 403);
-
-                    app(ArchiveProgram::class)->handle(
-                        $actor,
-                        $record,
-                        $data['reason'],
-                    );
-                }),
+                ->icon(Heroicon::OutlinedArchiveBox)
+                ->outlined()
+                ->color('gray'),
         ];
+    }
+
+    /** @param class-string<ProgramTransition> $handler */
+    private static function transition(string $handler, string $label, string $success): Action
+    {
+        return Action::make($handler::ABILITY)
+            ->authorize($handler::ABILITY)
+            ->visible(fn (Program $record): bool => $record->status === $handler::FROM)
+            ->label($label)
+            ->icon(Heroicon::OutlinedCheckCircle)
+            ->button()
+            ->requiresConfirmation()
+            ->modalHeading($label.' Program')
+            ->modalSubmitActionLabel('Ya, '.$label)
+            ->successNotificationTitle($success)
+            ->schema([
+                Textarea::make('reason')
+                    ->label('Alasan '.$handler::REASON_LABEL)
+                    ->helperText('Catatan ini disimpan di riwayat perubahan program.')
+                    ->required()
+                    ->maxLength(1000),
+            ])
+            ->action(function (Action $action, Program $record, array $data) use ($handler): void {
+                $actor = auth()->user();
+                abort_unless($actor instanceof User, 403);
+                app($handler)->handle($actor, $record, $data['reason']);
+                $action->success();
+            });
     }
 }

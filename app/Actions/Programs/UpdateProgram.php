@@ -25,7 +25,7 @@ final class UpdateProgram
                     $input[$key] = $date;
                 }
             }
-            $data = CreateDraftProgram::validated($input);
+            $data = ProgramData::validated($input);
             if ($locked->status === 'active') {
                 unset($data['starts_on'],$data['ends_on']);
             }
