@@ -14,6 +14,12 @@ class Plot extends Model
 
     protected $fillable = ['site_id', 'code', 'capacity', 'status'];
 
+    public function inUse(): bool
+    {
+        return ($this->trees_count ?? $this->trees()->count()) > 0
+            || ($this->planting_batches_exists ?? $this->plantingBatches()->exists());
+    }
+
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class);

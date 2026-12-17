@@ -62,9 +62,9 @@ class UpdateSite
 
             $programChanged = (int) $lockedSite->program_id !== (int) $data['program_id'];
 
-            if ($programChanged && $lockedSite->plots()->exists()) {
+            if ($programChanged && ($lockedSite->plots()->exists() || $lockedSite->activities()->exists())) {
                 throw ValidationException::withMessages([
-                    'program_id' => 'Program induk tidak dapat diubah karena lokasi sudah memiliki petak tanam.',
+                    'program_id' => 'Program induk tidak dapat diubah karena lokasi sudah memiliki petak tanam atau kegiatan.',
                 ]);
             }
 

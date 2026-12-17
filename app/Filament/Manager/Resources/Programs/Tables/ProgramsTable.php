@@ -5,11 +5,18 @@ namespace App\Filament\Manager\Resources\Programs\Tables;
 use App\Actions\Programs\ActivateProgram;
 use App\Actions\Programs\ArchiveProgram;
 use App\Actions\Programs\CompleteProgram;
+use App\Actions\Programs\UpdateProgram;
+use App\Filament\Manager\Resources\Programs\Schemas\ProgramForm;
+use App\Filament\Shared\Actions\RecordActions;
 use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\Program;
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
+use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Grid;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
@@ -57,13 +64,7 @@ class ProgramsTable
             TextColumn::make('status')
                 ->label('Status')
                 ->badge()
-                ->formatStateUsing(fn (string $state): string => match ($state) {
-                    'draft' => 'Draf',
-                    'active' => 'Aktif',
-                    'completed' => 'Selesai',
-                    'archived' => 'Diarsipkan',
-                    default => ucfirst(str_replace('_', ' ', $state)),
-                })
+                ->formatStateUsing(fn (string $state): string => self::statusLabel($state))
                 ->color(fn (string $state): string => match ($state) {
                     'draft' => 'warning',
                     'active' => 'success',
@@ -72,6 +73,17 @@ class ProgramsTable
                     default => 'warning',
                 }),
         ];
+    }
+
+    private static function statusLabel(string $state): string
+    {
+        return match ($state) {
+            'draft' => 'Draf',
+            'active' => 'Aktif',
+            'completed' => 'Selesai',
+            'archived' => 'Diarsipkan',
+            default => ucfirst(str_replace('_', ' ', $state)),
+        };
     }
 
     private static function tableFilters(): array
@@ -93,6 +105,31 @@ class ProgramsTable
     private static function tableRecordActions(): array
     {
         return [
+            ViewAction::make()->label('Lihat')->authorize('view')
+                ->modalHeading('Detail program penghijauan')
+                ->schema([Grid::make(2)->schema([
+                    TextEntry::make('name')->label('Nama program'),
+                    TextEntry::make('objective')->label('Tujuan program'),
+                    TextEntry::make('periode')->label('Periode')->state(fn (Program $record) => $record->starts_on?->format('d/m/Y').' - '.($record->ends_on?->format('d/m/Y') ?? 'Tanpa batas')),
+                    TextEntry::make('status')->label('Status')->formatStateUsing(fn (string $state) => self::statusLabel($state)),
+                    TextEntry::make('creator.name')->label('Dibuat oleh')->placeholder('Tidak tercatat'),
+                    TextEntry::make('sites_count')->label('Jumlah lokasi')->state(fn (Program $record) => $record->sites()->count()),
+                    RepeatableEntry::make('riwayat')->label('Riwayat program')
+                        ->state(fn (Program $record) => $record->activityLogs()->with('actor')->latest('id')->get())
+                        ->schema([
+                            TextEntry::make('action')->label('Perubahan')->formatStateUsing(fn (string $state) => match ($state) {
+                                'program.created' => 'Draf dibuat','program.updated' => 'Program diedit','program.activated' => 'Program diaktifkan','program.completed' => 'Program diselesaikan','program.archived' => 'Program diarsipkan',default => $state,
+                            }),
+                            TextEntry::make('actor.name')->label('Oleh')->placeholder('Tidak tercatat'),
+                            TextEntry::make('created_at')->label('Waktu')->dateTime('d/m/Y H:i'),
+                            TextEntry::make('metadata.reason')->label('Alasan')->placeholder('Tidak ada catatan'),
+                        ])->columns(2)->columnSpanFull(),
+                ])]),
+            RecordActions::edit('Edit', 'Edit program penghijauan', UpdateProgram::class)
+                ->modalDescription(fn (Program $record) => $record->status === 'active' ? 'Program sudah aktif. Hanya nama dan tujuan yang bisa diubah.' : null)
+                ->mutateRecordDataUsing(fn (array $data, Program $record) => array_replace($data, ['starts_on' => $record->starts_on?->toDateString(), 'ends_on' => $record->ends_on?->toDateString()]))
+                ->schema(fn (Program $record) => [Grid::make(2)->schema([...ProgramForm::fields($record->status === 'active'), RecordActions::reason()])]),
+            RecordActions::delete('Hapus draf program', 'Hanya draf tanpa lokasi yang bisa dihapus. Tindakan ini tidak bisa dibatalkan.'),
             Action::make('activate')
                 ->label('Aktifkan')
                 ->icon(Heroicon::OutlinedCheckCircle)

@@ -45,7 +45,7 @@ class ProgramResource extends Resource
     {
         // Programs are shared master data across active managers. The policy
         // restricts access to managers; created_by records attribution.
-        return parent::getEloquentQuery()->with('creator');
+        return parent::getEloquentQuery()->with('creator')->withExists('sites');
     }
 
     public static function getRelations(): array

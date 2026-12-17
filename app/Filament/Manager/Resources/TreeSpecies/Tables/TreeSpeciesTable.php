@@ -10,7 +10,9 @@ use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -56,6 +58,11 @@ class TreeSpeciesTable
             ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
+                ViewAction::make()->label('Lihat')->authorize('view')->modalHeading('Detail jenis pohon')
+                    ->schema([
+                        TextEntry::make('name')->label('Nama jenis')->placeholder('Belum ada'),
+                        TextEntry::make('care_notes')->label('Catatan perawatan')->placeholder('Belum ada'),
+                    ]),
                 // 1. Edit: buka halaman edit untuk memperbarui nama dan catatan perawatan
                 EditAction::make()
                     ->label('Edit')

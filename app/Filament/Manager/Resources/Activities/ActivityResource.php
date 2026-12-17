@@ -43,7 +43,7 @@ class ActivityResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with('site');
+        return parent::getEloquentQuery()->with('site')->withExists(['registrations', 'fieldAssignments']);
     }
 
     public static function getRelations(): array
@@ -61,4 +61,3 @@ class ActivityResource extends Resource
         ];
     }
 }
-

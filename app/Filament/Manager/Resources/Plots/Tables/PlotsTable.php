@@ -3,13 +3,16 @@
 namespace App\Filament\Manager\Resources\Plots\Tables;
 
 use App\Actions\Plots\ClosePlot;
+use App\Actions\Plots\UpdatePlot;
 use App\Filament\Manager\Resources\Plots\Schemas\PlotForm;
+use App\Filament\Shared\Actions\RecordActions;
 use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\Plot;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
@@ -83,6 +86,16 @@ class PlotsTable
                     ->label('Lihat')
                     ->authorize('view')
                     ->schema(PlotForm::components()),
+                RecordActions::edit('Edit', 'Edit petak tanam', UpdatePlot::class)
+                    ->schema([
+                        TextInput::make('code')->label('Kode petak')->required()->maxLength(40)
+                            ->disabled(fn (Plot $record) => $record->inUse())
+                            ->helperText('Kode tidak bisa diganti setelah petak dipakai.'),
+                        TextInput::make('capacity')->label('Kapasitas')->integer()->required()
+                            ->minValue(fn (Plot $record) => max(1, $record->trees_count))->maxValue(65535),
+                        RecordActions::reason(),
+                    ]),
+                RecordActions::delete('Hapus petak tanam', 'Petak harus terbuka dan belum dipakai untuk penanaman. Tindakan ini tidak bisa dibatalkan.'),
                 Action::make('close')
                     ->label('Tutup Petak')
                     ->icon(Heroicon::OutlinedLockClosed)

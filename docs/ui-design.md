@@ -22,7 +22,7 @@ Arahan yang terlihat di kanvas Stitch menetapkan batas berikut:
 | Area | Implementasi sekarang | Batas saat ini |
 | --- | --- | --- |
 | Beranda publik | Frame 21, ilustrasi SVG, langkah partisipasi, katalog per jenis, tanggal kegiatan dan tautan sesuai peran | Nama jenis dan hitungan tersedia berasal dari petak terbuka di program aktif. Detail per pohon tetap di panel warga. Lihat HAP-69. |
-| M01, Pengelola | `main` menyediakan daftar, pembuatan draf, aktivasi, dan pengarsipan program untuk HJK-001-HJK-003. Daftar memakai status dan aksi sesuai alur program. | Aktivasi hanya muncul pada draf dan meminta alasan. Pengarsipan hanya muncul pada program selesai dan tidak menghapus lokasi/pohon. Edit dan hapus tidak termasuk acceptance saat ini. |
+| M01, Pengelola | Daftar, pembuatan draf, detail, edit, aktivasi, penyelesaian dan arsip. | Hapus hanya untuk draf tanpa lokasi. Edit program aktif terbatas pada nama dan tujuan. |
 | M02, Pengelola | HAP-10-HAP-12 sudah masuk `main` melalui PR #20. Toolbar pencarian/filter dan tabel mengikuti bagian utama frame **M02 - Lokasi Tanam**. | Frame menampilkan kontrol filter lanjutan yang belum punya perilaku pada acceptance, jadi belum dibuat. Kode lokasi contoh tidak tersedia di skema; halaman memakai ID database sebenarnya. |
 | M03, Pengelola dan Petugas | HAP-13 sampai HAP-15 masuk main lewat #33 dan #37. | Frame Petak Tanam mencakup daftar. Form dan detail mengikuti pola Filament bersama. |
 | M04-M06, Inventaris | Jenis, kelompok penanaman, inventaris dan katalog warga sudah terintegrasi. | Beranda hanya merangkum ketersediaan. |
@@ -52,7 +52,7 @@ Tema ada di `resources/css/filament/theme.css`; konfigurasi tiga panel dipakai u
 
 Shell mengikuti ukuran, warna, font, dan identitas utama pada frame, tetapi belum identik sepenuhnya. Sidebar hanya menampilkan halaman yang sudah punya Resource, dan topbar belum memakai tombol notifikasi/bantuan dekoratif dari beberapa frame. Menu yang belum punya halaman tidak dibuat sebagai tautan mati.
 
-Pada M01, toolbar kini menyediakan pencarian dan filter status. Tabel menampilkan kolom yang dipakai requirement. Aksi tetap dibatasi pada transisi program yang diterima di Jira, jadi tombol lihat/edit pada contoh frame tidak ditambahkan. Data contoh di frame juga tidak menggantikan data database aplikasi.
+Pada M01, cari nama program atau gunakan filter status. **Lihat** menampilkan tujuan lengkap, jumlah lokasi, dan riwayat. Modal edit dan hapus mengikuti pola Filament bersama karena belum ada frame terpisah. Lihat [panduan CRUD](audit-crud.md) untuk contoh demo.
 
 Pada M02, tabel memakai pencarian, filter program, pagination 20, dan aksi yang dibutuhkan story. Ikon lokasi, lencana program, serta chip koordinat sudah diberi treatment yang mendekati frame. Kontrol **Filter Lanjutan** belum dibuat karena belum ada kriteria Jira yang menjelaskan filter tambahan tersebut. Di ponsel, tiap lokasi ditampilkan dengan label dan aksi di bawah isinya. Form dan modal detail/edit belum punya frame Stitch sendiri, jadi tidak diklaim 1:1.
 

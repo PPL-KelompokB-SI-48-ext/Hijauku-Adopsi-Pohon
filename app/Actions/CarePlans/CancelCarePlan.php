@@ -22,16 +22,6 @@ class CancelCarePlan
     {
         Gate::forUser($actor)->authorize('update', $plan);
 
-        if (in_array($plan->status, ['completed', 'cancelled'], true)) {
-            throw ValidationException::withMessages([
-                'status' => match ($plan->status) {
-                    'cancelled' => 'Rencana perawatan ini sudah dibatalkan sebelumnya.',
-                    'completed' => 'Rencana perawatan yang sudah selesai tidak dapat dibatalkan.',
-                    default => 'Transisi status tidak diizinkan.',
-                },
-            ]);
-        }
-
         if (isset($attributes['reason']) && is_string($attributes['reason'])) {
             $attributes['reason'] = trim($attributes['reason']);
         }
@@ -45,6 +35,15 @@ class CancelCarePlan
         ])->validate();
 
         return DB::transaction(function () use ($actor, $plan, $data): CarePlan {
+            $plan = CarePlan::query()->lockForUpdate()->findOrFail($plan->getKey());
+            Gate::forUser($actor)->authorize('update', $plan);
+            if (! in_array($plan->status, ['draft', 'published'], true)) {
+                throw ValidationException::withMessages(['status' => match ($plan->status) {
+                    'cancelled' => 'Rencana perawatan ini sudah dibatalkan sebelumnya.',
+                    'completed' => 'Rencana perawatan yang sudah selesai tidak dapat dibatalkan.',
+                    default => 'Transisi status tidak diizinkan.',
+                }]);
+            }
             $oldStatus = $plan->status;
 
             $plan->status = 'cancelled';

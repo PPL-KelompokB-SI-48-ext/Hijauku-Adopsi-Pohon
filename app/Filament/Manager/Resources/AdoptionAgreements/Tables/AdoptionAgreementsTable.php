@@ -7,7 +7,9 @@ use App\Filament\Shared\Tables\ListControls;
 use App\Models\AdoptionAgreement;
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -69,6 +71,15 @@ class AdoptionAgreementsTable
                     ->native(false),
             ])
             ->recordActions([
+                ViewAction::make()->label('Lihat')->authorize('view')->modalHeading('Detail kesepakatan adopsi')
+                    ->schema([
+                        TextEntry::make('tree.code')->label('Kode pohon')->placeholder('Belum ada'),
+                        TextEntry::make('adopter.name')->label('Warga')->placeholder('Belum ada'),
+                        TextEntry::make('starts_on')->label('Mulai adopsi')->date('d/m/Y')->placeholder('Belum ada'),
+                        TextEntry::make('ends_on')->label('Akhir adopsi')->date('d/m/Y')->placeholder('Belum ada'),
+                        TextEntry::make('terms')->label('Ketentuan lengkap')->placeholder('Belum ada'),
+                        TextEntry::make('accepted_at')->label('Diterima pada')->dateTime('d/m/Y H:i')->placeholder('Belum ada'),
+                    ]),
                 Action::make('terminate')
                     ->label('Akhiri Kesepakatan')
                     ->icon('heroicon-o-x-circle')
