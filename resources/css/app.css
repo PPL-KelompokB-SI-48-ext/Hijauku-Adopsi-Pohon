@@ -109,11 +109,3 @@
         line-height: 21px;
     }
 }
-
-.hijauku-brand-logo {
-    display: block;
-    width: 171px;
-    height: 40px;
-    object-fit: cover;
-    object-position: center 19%;
-}

@@ -2,10 +2,7 @@
     <main id="main-content" class="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-5 py-10 sm:px-8">
         <section class="grid w-full overflow-hidden hijauku-public-card lg:grid-cols-[1.05fr_0.95fr]">
             <div class="hidden min-h-[34rem] flex-col justify-between bg-[#14532d] p-10 text-white lg:flex xl:p-14">
-                <a class="flex items-center gap-3" href="{{ route('home') }}">
-                    <img class="h-11 w-11 rounded-full bg-white object-cover p-1" src="{{ asset('images/hijauku-brand-sheet.png') }}" alt="">
-                    <span class="text-xl font-semibold tracking-tight">Hijauku</span>
-                </a>
+                <a class="self-start rounded-lg bg-white px-3 py-2" href="{{ route('home') }}" aria-label="Beranda Hijauku"><x-hijauku.brand /></a>
 
                 <div class="max-w-md">
                     <p class="text-sm font-medium text-emerald-100">Kelola adopsi pohon bersama</p>
@@ -18,10 +15,7 @@
 
             <div class="flex items-center px-6 py-10 sm:px-10 lg:px-12">
                 <div class="mx-auto w-full max-w-md">
-                    <a class="mb-10 inline-flex items-center gap-3 lg:hidden" href="{{ route('home') }}">
-                        <img class="h-10 w-10 rounded-full bg-emerald-50 object-cover p-1" src="{{ asset('images/hijauku-brand-sheet.png') }}" alt="">
-                        <span class="text-lg font-semibold text-emerald-800">Hijauku</span>
-                    </a>
+
 
                     <p class="text-sm font-medium text-emerald-700">Portal Hijauku</p>
                     <h1 class="mt-2 text-3xl font-semibold tracking-tight">Masuk ke akun</h1>
