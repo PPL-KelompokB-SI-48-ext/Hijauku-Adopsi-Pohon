@@ -30,12 +30,12 @@ class ProgramPolicy extends ManagerOnlyPolicy
 
     public function update(User $user, Model $model): bool
     {
-        return false;
+        return $user->isManager() && $model instanceof Program && in_array($model->status, ['draft', 'active'], true);
     }
 
     public function delete(User $user, Model $model): bool
     {
-        return false;
+        return $user->isManager() && $model instanceof Program && $model->status === 'draft' && ! ($model->sites_exists ?? $model->sites()->exists());
     }
 
     public function activate(User $user, Model $model): bool

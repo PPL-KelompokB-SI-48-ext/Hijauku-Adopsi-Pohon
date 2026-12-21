@@ -2,6 +2,7 @@
 
 namespace App\Filament\FieldStaff\Resources\Trees\Schemas;
 
+use App\Enums\TreeCondition;
 use App\Models\PlantingBatch;
 use App\Models\Plot;
 use App\Models\Tree;
@@ -51,6 +52,14 @@ class TreeForm
                     ->preload()
                     ->live()
                     ->afterStateUpdated(fn ($set) => $set('batch_id', null))
+                    ->rules([
+                        fn () => function (string $attribute, $value, \Closure $fail) {
+                            $plot = Plot::find($value);
+                            if ($plot && $plot->trees()->count() >= (int) $plot->capacity) {
+                                $fail("Petak {$plot->code} sudah mencapai kapasitas maksimum ({$plot->capacity} pohon).");
+                            }
+                        },
+                    ])
                     ->helperText('Petak yang sudah penuh tidak tersedia. Kapasitas tetap diperiksa kembali saat pohon disimpan.')
                     ->validationMessages([
                         'required' => 'Petak tanam wajib dipilih.',
@@ -95,16 +104,23 @@ class TreeForm
 
                 DatePicker::make('planted_on')
                     ->label('Tanggal tanam')
-                    ->nullable()
+                    ->required()
+                    ->default(now()->toDateString())
+                    ->maxDate(now())
+                    ->rules(['before_or_equal:today'])
+                    ->validationMessages([
+                        'required' => 'Tanggal tanam wajib diisi.',
+                        'before_or_equal' => 'Tanggal tanam tidak boleh di masa depan.',
+                    ])
                     ->columnSpanFull(),
 
-                TextInput::make('initial_condition')
+                Select::make('initial_condition')
                     ->label('Kondisi awal')
+                    ->options(TreeCondition::class)
                     ->required()
-                    ->maxLength(32)
-                    ->default('baik')
+                    ->default(TreeCondition::Baik->value)
                     ->validationMessages([
-                        'required' => 'Kondisi awal wajib diisi.',
+                        'required' => 'Kondisi awal pohon wajib diisi.',
                     ])
                     ->columnSpanFull(),
             ]);

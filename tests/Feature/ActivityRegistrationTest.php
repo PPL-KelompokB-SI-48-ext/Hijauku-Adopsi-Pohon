@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Activities\CancelActivityRegistration;
+use App\Actions\Activities\RecordAttendance;
 use App\Actions\Activities\RegisterForActivity;
 use App\Enums\UserRole;
 use App\Filament\Citizen\Resources\Activities\Pages\ListActivities as CitizenListActivities;
@@ -261,6 +263,95 @@ class ActivityRegistrationTest extends TestCase
         Livewire::test(CitizenListRegistrations::class)
             ->assertSee('Aksi Bersama Pohon Hijau')
             ->assertDontSee('Penanaman Rahasia Warga Lain');
+    }
+
+    public function test_quota_one_activity_keeps_seat_occupied_after_attendance_and_rejects_second_citizen(): void
+    {
+        $manager = User::factory()->create(['role' => UserRole::Manager, 'is_active' => true]);
+        $citizen1 = $this->citizen();
+        $citizen2 = $this->citizen();
+        $citizen3 = $this->citizen();
+
+        $activity = $this->openActivity(quota: 1, title: 'Penanaman Kuota Satu');
+
+        // Warga 1 mendaftar (mengambil 1/1 kursi)
+        $registration1 = app(RegisterForActivity::class)->handle($citizen1, $activity);
+
+        // Pengelola menandai Warga 1 Hadir -> kursi tetap terpakai
+        app(RecordAttendance::class)->handle($manager, $registration1);
+        $this->assertSame('attended', $registration1->fresh()->status);
+        $this->assertSame(1, $activity->occupiedSeatsCount());
+
+        // Daftar warga tetap menampilkan 1 / 1 Peserta dan tombol daftar nonaktif
+        $this->actingAs($citizen2);
+        Filament::setCurrentPanel('warga');
+
+        Livewire::test(CitizenListActivities::class)
+            ->assertSee('1 / 1 Peserta')
+            ->assertTableActionDisabled('register', $activity);
+
+        // Warga 2 mendaftar -> ditolak karena kuota sudah penuh oleh peserta hadir
+        try {
+            app(RegisterForActivity::class)->handle($citizen2, $activity);
+            $this->fail('Expected ValidationException when activity quota is occupied by attended participant.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('quota', $exception->errors());
+        }
+
+        // Warga 3 yang sebelumnya sempat membatalkan -> daftar ulang juga ditolak
+        ActivityRegistration::query()->create([
+            'activity_id' => $activity->getKey(),
+            'user_id' => $citizen3->getKey(),
+            'status' => 'cancelled',
+        ]);
+
+        try {
+            app(RegisterForActivity::class)->handle($citizen3, $activity);
+            $this->fail('Expected ValidationException on re-registration when activity quota is occupied by attended participant.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('quota', $exception->errors());
+        }
+
+        $this->assertSame(1, $activity->occupiedSeatsCount());
+    }
+
+    public function test_valid_cancellation_releases_seat_and_allows_second_citizen_to_register(): void
+    {
+        $citizen1 = $this->citizen();
+        $citizen2 = $this->citizen();
+
+        $activity = $this->openActivity(quota: 1, title: 'Penanaman Pelepasan Kursi');
+
+        $registration1 = app(RegisterForActivity::class)->handle($citizen1, $activity);
+        $this->assertSame(1, $activity->occupiedSeatsCount());
+
+        // Sebelum dibatalkan, Warga 2 ditolak
+        try {
+            app(RegisterForActivity::class)->handle($citizen2, $activity);
+            $this->fail('Expected ValidationException before cancellation.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('quota', $exception->errors());
+        }
+
+        // Pembatalan sah melepaskan kursi
+        app(CancelActivityRegistration::class)->handle($citizen1, $registration1, [
+            'reason' => 'Berhalangan hadir mendadak.',
+        ]);
+        $this->assertSame('cancelled', $registration1->fresh()->status);
+        $this->assertSame(0, $activity->occupiedSeatsCount());
+
+        // Daftar warga menampilkan 0 / 1 Peserta dan tombol daftar aktif
+        $this->actingAs($citizen2);
+        Filament::setCurrentPanel('warga');
+
+        Livewire::test(CitizenListActivities::class)
+            ->assertSee('0 / 1 Peserta')
+            ->assertTableActionEnabled('register', $activity);
+
+        // Warga 2 sekarang dapat mendaftar
+        $registration2 = app(RegisterForActivity::class)->handle($citizen2, $activity);
+        $this->assertSame('registered', $registration2->status);
+        $this->assertSame(1, $activity->occupiedSeatsCount());
     }
 
     private function citizen(): User

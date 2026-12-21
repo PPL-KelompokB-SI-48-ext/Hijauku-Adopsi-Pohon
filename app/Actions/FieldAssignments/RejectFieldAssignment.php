@@ -2,6 +2,7 @@
 
 namespace App\Actions\FieldAssignments;
 
+use App\Models\Activity;
 use App\Models\FieldAssignment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,8 @@ class RejectFieldAssignment
         $reason = trim($reason);
 
         return DB::transaction(function () use ($actor, $assignment, $reason): FieldAssignment {
+            // Match cancellation's lock order: activity before the assignment.
+            $activity = Activity::query()->lockForUpdate()->findOrFail($assignment->activity_id);
             $lockedAssignment = FieldAssignment::query()
                 ->lockForUpdate()
                 ->findOrFail($assignment->getKey());
@@ -31,6 +34,18 @@ class RejectFieldAssignment
                 'reason.required' => 'Alasan penolakan penugasan wajib diisi.',
                 'reason.max' => 'Alasan penolakan maksimal 1000 karakter.',
             ])->validate();
+
+            if ((int) $lockedAssignment->activity_id !== (int) $activity->getKey()) {
+                throw ValidationException::withMessages([
+                    'status' => 'Penugasan telah berubah. Muat ulang halaman sebelum mencoba lagi.',
+                ]);
+            }
+
+            if ($activity->status === 'cancelled') {
+                throw ValidationException::withMessages([
+                    'status' => 'Kegiatan ini sudah dibatalkan.',
+                ]);
+            }
 
             if ($lockedAssignment->status !== FieldAssignment::STATUS_ASSIGNED) {
                 throw ValidationException::withMessages([

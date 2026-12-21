@@ -5,9 +5,11 @@ namespace App\Filament\Manager\Resources\CarePlans\Tables;
 use App\Actions\CarePlans\CancelCarePlan;
 use App\Actions\CarePlans\CorrectCarePlan;
 use App\Actions\CarePlans\UpdateCarePlanPriority;
-use App\Filament\Shared\Tables\WorkflowTableComponents;
+use App\Filament\Shared\Actions\RecordActions;
+use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\CarePlan;
 use App\Models\Site;
+use App\Models\Tree;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -19,34 +21,44 @@ use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class CarePlansTable
 {
     public static function configure(Table $table): Table
     {
-        return WorkflowTableComponents::configureStandardTable($table, [
-            'columns' => self::columns(),
-            'filters' => self::filters(),
-            'actions' => self::actions(),
-            'searchPlaceholder' => 'Cari pohon atau tindakan...',
-            'emptyHeading' => 'Belum ada rencana perawatan',
-            'emptyDescription' => 'Susun rencana perawatan pohon berkala sebelum dieksekusi di lapangan.',
-            'emptyIcon' => 'heroicon-o-calendar-days',
-            'defaultSortColumn' => 'planned_on',
-        ]);
+        return $table
+            ->columns(self::columns())
+            ->filters(self::filters(), layout: FiltersLayout::AboveContent)
+            ->deferFilters(false)
+            ->recordActionsColumnLabel('Aksi')
+            ->recordActions(self::recordActions())
+            ->searchPlaceholder('Cari pohon atau tindakan...')
+            ->headerActions([
+                ResetTableControls::make(),
+            ])
+            ->emptyStateHeading('Belum ada rencana perawatan')
+            ->emptyStateDescription('Susun rencana perawatan pohon berkala sebelum dieksekusi di lapangan.')
+            ->emptyStateIcon('heroicon-o-calendar-days')
+            ->defaultPaginationPageOption(20)
+            ->paginationPageOptions([20, 50])
+            ->defaultSort('planned_on', 'desc');
     }
 
-    /**
-     * @return array<int, TextColumn>
-     */
+    /** @return list<TextColumn> */
     private static function columns(): array
     {
         return [
-            WorkflowTableComponents::treeColumn(),
+            TextColumn::make('tree.code')
+                ->label('Pohon')
+                ->description(fn (CarePlan $record): ?string => $record->tree ? ($record->tree->species?->name.' - Petak '.$record->tree->plot?->code) : null)
+                ->searchable()
+                ->sortable(),
 
             TextColumn::make('planned_on')
                 ->label('Tanggal Rencana')
@@ -96,14 +108,14 @@ class CarePlansTable
                 ->label('Status')
                 ->badge()
                 ->formatStateUsing(fn (string $state): string => match ($state) {
-                    'draft', 'draf' => 'Draf',
+                    'draft' => 'Draf',
                     'published', 'terbit' => 'Terbit',
                     'completed', 'selesai' => 'Selesai',
                     'cancelled', 'dibatalkan' => 'Dibatalkan',
-                    default => ucfirst($state),
+                    default => ucfirst(str_replace('_', ' ', $state)),
                 })
                 ->color(fn (string $state): string => match ($state) {
-                    'draft', 'draf' => 'gray',
+                    'draft' => 'gray',
                     'published', 'terbit' => 'info',
                     'completed', 'selesai' => 'success',
                     'cancelled', 'dibatalkan' => 'danger',
@@ -112,13 +124,22 @@ class CarePlansTable
         ];
     }
 
-    /**
-     * @return array<int, SelectFilter>
-     */
+    /** @return list<SelectFilter> */
     private static function filters(): array
     {
         return [
-            WorkflowTableComponents::treeFilter(),
+            SelectFilter::make('tree_id')
+                ->label('Pohon')
+                ->placeholder('Semua Pohon')
+                ->options(fn () => Tree::query()
+                    ->with('species')
+                    ->get()
+                    ->mapWithKeys(fn (Tree $tree) => [
+                        $tree->id => $tree->code.($tree->species ? ' ('.$tree->species->name.')' : ''),
+                    ])
+                )
+                ->searchable()
+                ->preload(),
 
             SelectFilter::make('site_id')
                 ->label('Lokasi')
@@ -137,7 +158,12 @@ class CarePlansTable
             SelectFilter::make('priority')
                 ->label('Prioritas')
                 ->placeholder('Semua Prioritas')
-                ->options(WorkflowTableComponents::priorityOptions())
+                ->options([
+                    'low' => 'Rendah',
+                    'normal' => 'Normal',
+                    'high' => 'Tinggi',
+                    'urgent' => 'Mendesak',
+                ])
                 ->native(false),
 
             SelectFilter::make('status')
@@ -153,24 +179,27 @@ class CarePlansTable
         ];
     }
 
-    /**
-     * @return array<int, Action|ActionGroup>
-     */
-    private static function actions(): array
+    /** @return list<Action|ActionGroup> */
+    private static function recordActions(): array
     {
         return [
-            ViewAction::make('view')
-                ->label('Lihat')
-                ->icon(Heroicon::OutlinedEye)
-                ->button()
-                ->outlined()
-                ->color('gray')
-                ->size('xs'),
+            self::viewAction(),
             self::publishAction(),
-            self::editAction('edit', 'Edit', 'published'),
-            self::editAction('edit_draft', 'Edit Draf', 'draft'),
-            self::moreActionsGroup(),
+            self::editPublishedAction(),
+            self::editDraftAction(),
+            self::moreActions(),
         ];
+    }
+
+    private static function viewAction(): ViewAction
+    {
+        return ViewAction::make('view')
+            ->label('Lihat')
+            ->icon(Heroicon::OutlinedEye)
+            ->button()
+            ->outlined()
+            ->color('gray')
+            ->size('xs');
     }
 
     private static function publishAction(): Action
@@ -189,6 +218,8 @@ class CarePlansTable
                 $actor = auth()->user();
 
                 DB::transaction(function () use ($record, $actor): void {
+                    $record = CarePlan::query()->lockForUpdate()->findOrFail($record->getKey());
+                    Gate::forUser($actor)->authorize('publish', $record);
                     $oldStatus = $record->status;
                     $record->status = 'published';
                     $record->save();
@@ -208,10 +239,10 @@ class CarePlansTable
             });
     }
 
-    private static function editAction(string $name, string $label, string $status): EditAction
+    private static function editPublishedAction(): EditAction
     {
-        return EditAction::make($name)
-            ->label($label)
+        return EditAction::make('edit')
+            ->label('Edit')
             ->button()
             ->outlined()
             ->color('gray')
@@ -222,100 +253,113 @@ class CarePlansTable
 
                 return app(CorrectCarePlan::class)->handle($actor, $record, $data);
             })
-            ->visible(fn (CarePlan $record): bool => $record->status === $status);
+            ->visible(fn (CarePlan $record): bool => $record->status === 'published');
     }
 
-    private static function moreActionsGroup(): ActionGroup
+    private static function editDraftAction(): EditAction
+    {
+        return EditAction::make('edit_draft')
+            ->label('Edit Draf')
+            ->button()
+            ->outlined()
+            ->color('gray')
+            ->size('xs')
+            ->using(function (CarePlan $record, array $data): CarePlan {
+                $actor = auth()->user();
+                abort_unless($actor instanceof User, 403);
+
+                return app(CorrectCarePlan::class)->handle($actor, $record, $data);
+            })
+            ->visible(fn (CarePlan $record): bool => $record->status === 'draft');
+    }
+
+    private static function moreActions(): ActionGroup
     {
         return ActionGroup::make([
-            self::changePriorityAction(),
-            self::cancelAction(),
-            DeleteAction::make('delete_draft')
-                ->label('Hapus Draf')
-                ->icon(Heroicon::OutlinedTrash)
+            // Ubah Prioritas
+            Action::make('change_priority')
+                ->label('Ubah Prioritas')
+                ->icon(Heroicon::OutlinedFlag)
+                ->color('warning')
+                ->modalHeading('Ubah Prioritas Rencana Perawatan')
+                ->modalDescription('Tentukan prioritas baru dan sertakan alasan perubahan.')
+                ->modalSubmitActionLabel('Simpan Prioritas')
+                ->form([
+                    Select::make('priority')
+                        ->label('Tingkat Prioritas')
+                        ->options([
+                            'low' => 'Rendah',
+                            'normal' => 'Normal',
+                            'high' => 'Tinggi',
+                            'urgent' => 'Mendesak',
+                        ])
+                        ->default(fn (CarePlan $record): string => $record->priority ?? 'normal')
+                        ->required(),
+                    Textarea::make('reason')
+                        ->label('Alasan Perubahan')
+                        ->placeholder('Contoh: Evaluasi lapangan memerlukan percepatan...')
+                        ->required()
+                        ->minLength(3)
+                        ->maxLength(500)
+                        ->rows(3)
+                        ->helperText('Alasan perubahan akan tercatat dalam audit log sistem.'),
+                ])
+                ->action(function (CarePlan $record, array $data): void {
+                    $actor = auth()->user();
+                    abort_unless($actor instanceof User, 403);
+
+                    app(UpdateCarePlanPriority::class)->handle($actor, $record, $data);
+
+                    Notification::make()
+                        ->title('Prioritas rencana perawatan berhasil diperbarui.')
+                        ->success()
+                        ->send();
+                })
+                ->visible(fn (CarePlan $record): bool => auth()->user()?->can('update', $record) && in_array($record->status, ['draft', 'published'], true)),
+
+            // Batalkan Rencana (AC 1 & 2 HJK-039)
+            Action::make('cancel')
+                ->label('Batalkan')
+                ->icon(Heroicon::OutlinedXCircle)
                 ->color('danger')
-                ->modalHeading('Hapus Draf Rencana Perawatan')
-                ->modalDescription('Apakah Anda yakin ingin menghapus draf ini secara permanen?')
-                ->modalSubmitActionLabel('Ya, Hapus Draf')
-                ->visible(fn (CarePlan $record): bool => $record->status === 'draft'),
-            DeleteAction::make('delete_more')->hidden(),
+                ->modalHeading('Batalkan Rencana Perawatan')
+                ->modalDescription('Rencana tidak akan dihapus. Status akan diubah menjadi Dibatalkan dan riwayat tetap tersimpan.')
+                ->modalSubmitActionLabel('Ya, Batalkan')
+                ->form([
+                    Textarea::make('reason')
+                        ->label('Alasan Pembatalan')
+                        ->placeholder('Contoh: Kondisi pohon sudah ditangani di luar jadwal...')
+                        ->required()
+                        ->minLength(3)
+                        ->maxLength(500)
+                        ->rows(3)
+                        ->helperText('Alasan wajib diisi dan akan tercatat dalam audit log sistem.'),
+                ])
+                ->action(function (CarePlan $record, array $data): void {
+                    $actor = auth()->user();
+                    abort_unless($actor instanceof User, 403);
+
+                    app(CancelCarePlan::class)->handle($actor, $record, $data);
+
+                    Notification::make()
+                        ->title('Rencana perawatan berhasil dibatalkan.')
+                        ->body('Status diubah menjadi Dibatalkan. Riwayat tetap tersimpan.')
+                        ->warning()
+                        ->send();
+                })
+                ->visible(fn (CarePlan $record): bool => in_array($record->status, ['draft', 'published'], true)),
+
+            // Hapus Draf (HANYA untuk status draft, TIDAK untuk rencana yang sudah berjalan/dibatalkan - AC 1 HJK-039)
+            RecordActions::delete('Hapus Draf Rencana Perawatan', 'Hanya draf tanpa laporan perawatan yang bisa dihapus.', 'delete_draft')->label('Hapus Draf'),
+
+            // Aliasing internal untuk kompatibilitas skema lama (hidden agar tidak duplikat di menu UI)
+            DeleteAction::make('delete_more')
+                ->hidden(),
         ])
             ->icon(Heroicon::EllipsisHorizontal)
             ->color('gray')
             ->size('xs')
             ->iconButton()
             ->tooltip('Aksi lainnya');
-    }
-
-    private static function changePriorityAction(): Action
-    {
-        return Action::make('change_priority')
-            ->label('Ubah Prioritas')
-            ->icon(Heroicon::OutlinedFlag)
-            ->color('warning')
-            ->modalHeading('Ubah Prioritas Rencana Perawatan')
-            ->modalDescription('Tentukan prioritas baru dan sertakan alasan perubahan.')
-            ->modalSubmitActionLabel('Simpan Prioritas')
-            ->form([
-                Select::make('priority')
-                    ->label('Tingkat Prioritas')
-                    ->options(WorkflowTableComponents::priorityOptions())
-                    ->default(fn (CarePlan $record): string => $record->priority ?? 'normal')
-                    ->required(),
-                Textarea::make('reason')
-                    ->label('Alasan Perubahan')
-                    ->placeholder('Contoh: Evaluasi lapangan memerlukan percepatan...')
-                    ->required()
-                    ->minLength(3)
-                    ->maxLength(500)
-                    ->rows(3)
-                    ->helperText('Alasan perubahan akan tercatat dalam audit log sistem.'),
-            ])
-            ->action(function (CarePlan $record, array $data): void {
-                $actor = auth()->user();
-                abort_unless($actor instanceof User, 403);
-
-                app(UpdateCarePlanPriority::class)->handle($actor, $record, $data);
-
-                Notification::make()
-                    ->title('Prioritas rencana perawatan berhasil diperbarui.')
-                    ->success()
-                    ->send();
-            })
-            ->visible(fn (CarePlan $record): bool => auth()->user()?->can('update', $record) && in_array($record->status, ['draft', 'published'], true));
-    }
-
-    private static function cancelAction(): Action
-    {
-        return Action::make('cancel')
-            ->label('Batalkan')
-            ->icon(Heroicon::OutlinedXCircle)
-            ->color('danger')
-            ->modalHeading('Batalkan Rencana Perawatan')
-            ->modalDescription('Rencana tidak akan dihapus. Status akan diubah menjadi Dibatalkan dan riwayat tetap tersimpan.')
-            ->modalSubmitActionLabel('Ya, Batalkan')
-            ->form([
-                Textarea::make('reason')
-                    ->label('Alasan Pembatalan')
-                    ->placeholder('Contoh: Kondisi pohon sudah ditangani di luar jadwal...')
-                    ->required()
-                    ->minLength(3)
-                    ->maxLength(500)
-                    ->rows(3)
-                    ->helperText('Alasan wajib diisi dan akan tercatat dalam audit log sistem.'),
-            ])
-            ->action(function (CarePlan $record, array $data): void {
-                $actor = auth()->user();
-                abort_unless($actor instanceof User, 403);
-
-                app(CancelCarePlan::class)->handle($actor, $record, $data);
-
-                Notification::make()
-                    ->title('Rencana perawatan berhasil dibatalkan.')
-                    ->body('Status diubah menjadi Dibatalkan. Riwayat tetap tersimpan.')
-                    ->warning()
-                    ->send();
-            })
-            ->visible(fn (CarePlan $record): bool => in_array($record->status, ['draft', 'published'], true));
     }
 }

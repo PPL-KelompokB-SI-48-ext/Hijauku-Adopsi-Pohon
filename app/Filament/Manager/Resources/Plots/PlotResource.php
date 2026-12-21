@@ -45,7 +45,7 @@ class PlotResource extends Resource
     {
         return parent::getEloquentQuery()
             ->with(['site.program'])
-            ->withCount('trees');
+            ->withCount('trees')->withExists('plantingBatches');
     }
 
     public static function getPages(): array

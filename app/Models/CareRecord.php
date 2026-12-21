@@ -2,15 +2,14 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\HasWorkflowAuditSummary;
+use App\Services\Audit\ActivityLogSummary;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class CareRecord extends Model
 {
-    use HasWorkflowAuditSummary;
-
     protected $fillable = ['tree_id', 'plan_id', 'performed_by', 'performed_on', 'action', 'photo_path', 'status', 'verified_by', 'verified_at', 'review_note'];
 
     protected function casts(): array
@@ -33,12 +32,38 @@ class CareRecord extends Model
         return $this->belongsTo(User::class, 'performed_by');
     }
 
-    /**
-     * @return array<string, string>
-     */
-    protected static function auditActionLabels(): array
+    public function verifier(): BelongsTo
     {
-        return self::defaultAuditActionLabels('care_record', 'Laporan Diajukan');
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function activityLogs(): MorphMany
+    {
+        return $this->morphMany(ActivityLog::class, 'subject');
+    }
+
+    /**
+     * Riwayat audit verifikasi dan perubahan keputusan secara kronologis.
+     */
+    public function auditTrail(): MorphMany
+    {
+        return $this->activityLogs()->with('actor')->orderBy('created_at', 'asc');
+    }
+
+    /**
+     * Ringkasan kronologis jejak audit untuk keperluan verifikasi dan audit sistem.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getAuditSummary(): array
+    {
+        return ActivityLogSummary::project($this->auditTrail()->get(), [
+            'care_record.created' => 'Laporan Diajukan',
+            'care_record.verified' => 'Verifikasi Diterima',
+            'care_record.returned' => 'Dikembalikan untuk Perbaikan',
+            'care_record.corrected' => 'Koreksi Data Tercatat',
+            'care_record.resubmitted' => 'Diajukan Ulang setelah Perbaikan',
+        ]);
     }
 
     /**

@@ -1,0 +1,67 @@
+[
+  {
+    "label": "M01-03 page size programs",
+    "first": "20",
+    "options": [
+      "20",
+      "50"
+    ],
+    "fifty": "50",
+    "twenty": "20",
+    "pass": true
+  },
+  {
+    "label": "M01-03 filter and reset programs",
+    "pass": false,
+    "options": [],
+    "reason": "filter options not matched"
+  },
+  {
+    "label": "M01-03 page size sites",
+    "first": "20",
+    "options": [
+      "20",
+      "50"
+    ],
+    "fifty": "50",
+    "twenty": "20",
+    "pass": true
+  },
+  {
+    "label": "M01-03 filter and reset sites",
+    "pass": false,
+    "options": [],
+    "reason": "filter options not matched"
+  },
+  {
+    "label": "read-only detail sites",
+    "pass": false,
+    "error": "locator.waitFor: Timeout 10000ms exceeded."
+  },
+  {
+    "label": "M01-03 page size plots",
+    "first": "20",
+    "options": [
+      "20",
+      "50"
+    ],
+    "fifty": "50",
+    "twenty": "20",
+    "pass": true
+  },
+  {
+    "label": "M01-03 filter and reset plots",
+    "pass": false,
+    "options": [],
+    "reason": "filter options not matched"
+  },
+  {
+    "label": "read-only detail plots",
+    "pass": false,
+    "error": "locator.waitFor: Timeout 10000ms exceeded."
+  },
+  {
+    "label": "logout manager",
+    "pass": true
+  }
+]

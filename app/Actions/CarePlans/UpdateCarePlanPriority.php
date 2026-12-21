@@ -2,17 +2,15 @@
 
 namespace App\Actions\CarePlans;
 
-use App\Actions\CarePlans\Concerns\HandlesCarePlanAudit;
 use App\Models\CarePlan;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class UpdateCarePlanPriority
 {
-    use HandlesCarePlanAudit;
-
     /**
      * Update the care plan priority and record an audit log with the explicit reason.
      *
@@ -22,13 +20,9 @@ class UpdateCarePlanPriority
     {
         Gate::forUser($actor)->authorize('update', $plan);
 
-        if ($plan->status === 'cancelled') {
-            throw ValidationException::withMessages([
-                'priority' => 'Tidak dapat mengubah prioritas rencana perawatan yang telah dibatalkan.',
-            ]);
+        if (isset($attributes['reason']) && is_string($attributes['reason'])) {
+            $attributes['reason'] = trim($attributes['reason']);
         }
-
-        $attributes = $this->trimStringAttribute($attributes, 'reason');
 
         $data = Validator::make($attributes, [
             'priority' => ['bail', 'required', 'string', 'in:low,normal,medium,high,urgent'],
@@ -41,12 +35,20 @@ class UpdateCarePlanPriority
             'reason.max' => 'Alasan perubahan prioritas maksimal 500 karakter.',
         ])->validate();
 
-        return $this->persistCarePlanWithAudit($actor, $plan, function (CarePlan $target) use ($data): array {
-            $oldPriority = $target->priority ?? 'normal';
+        return DB::transaction(function () use ($actor, $plan, $data): CarePlan {
+            $plan = CarePlan::query()->lockForUpdate()->findOrFail($plan->getKey());
+            Gate::forUser($actor)->authorize('update', $plan);
+            if (! in_array($plan->status, ['draft', 'published'], true)) {
+                throw ValidationException::withMessages(['priority' => $plan->status === 'cancelled' ? 'Tidak dapat mengubah prioritas rencana perawatan yang telah dibatalkan.' : 'Prioritas hanya bisa diubah pada draf atau rencana terbit.']);
+            }
+            $oldPriority = $plan->priority ?? 'normal';
             $newPriority = $data['priority'];
-            $target->priority = $newPriority;
 
-            return [
+            $plan->priority = $newPriority;
+            $plan->save();
+
+            $plan->activityLogs()->create([
+                'actor_id' => $actor->getKey(),
                 'action' => 'care_plan.priority_updated',
                 'from_status' => null,
                 'to_status' => null,
@@ -55,7 +57,9 @@ class UpdateCarePlanPriority
                     'new_priority' => $newPriority,
                     'reason' => $data['reason'],
                 ],
-            ];
+            ]);
+
+            return $plan;
         });
     }
 }

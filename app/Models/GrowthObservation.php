@@ -2,15 +2,14 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\HasWorkflowAuditSummary;
+use App\Services\Audit\ActivityLogSummary;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class GrowthObservation extends Model
 {
-    use HasWorkflowAuditSummary;
-
     public const CONDITION_HEALTHY = 'healthy';
 
     public const CONDITION_FAIR = 'fair';
@@ -61,12 +60,38 @@ class GrowthObservation extends Model
         return $this->belongsTo(User::class, 'observed_by');
     }
 
-    /**
-     * @return array<string, string>
-     */
-    protected static function auditActionLabels(): array
+    public function verifier(): BelongsTo
     {
-        return self::defaultAuditActionLabels('growth_observation', 'Pengamatan Diajukan');
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function activityLogs(): MorphMany
+    {
+        return $this->morphMany(ActivityLog::class, 'subject');
+    }
+
+    /**
+     * Riwayat audit verifikasi dan perubahan keputusan secara kronologis.
+     */
+    public function auditTrail(): MorphMany
+    {
+        return $this->activityLogs()->with('actor')->orderBy('created_at', 'asc');
+    }
+
+    /**
+     * Ringkasan kronologis jejak audit pengamatan pertumbuhan.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getAuditSummary(): array
+    {
+        return ActivityLogSummary::project($this->auditTrail()->get(), [
+            'growth_observation.created' => 'Pengamatan Diajukan',
+            'growth_observation.verified' => 'Verifikasi Diterima',
+            'growth_observation.returned' => 'Dikembalikan untuk Perbaikan',
+            'growth_observation.corrected' => 'Koreksi Data Tercatat',
+            'growth_observation.resubmitted' => 'Diajukan Ulang setelah Perbaikan',
+        ]);
     }
 
     /**

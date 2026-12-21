@@ -1,107 +1,200 @@
 <x-hijauku.public-layout title="Hijauku - Adopsi pohon, rawat pertumbuhannya">
+    @php
+        $citizen = auth()->user()?->isCitizen();
+        $catalogUrl = $citizen ? url('/warga/adoption-requests/create') : route('login');
+        $catalogLabel = $citizen ? 'Ajukan Adopsi' : (auth()->check() ? 'Buka Panel' : 'Masuk sebagai Warga');
+    @endphp
     <main id="main-content" class="flex-1">
-        <section class="mx-auto grid max-w-7xl items-center gap-12 px-6 pb-16 pt-10 lg:grid-cols-[1.05fr_0.95fr] lg:px-10 lg:pb-24 lg:pt-16">
-            <div>
-                <p class="mb-5 inline-flex items-center gap-2 rounded-full border border-green-200 bg-white/80 px-4 py-2 text-sm text-slate-600">
-                    <span class="size-2 rounded-full bg-green-600"></span>
-                    Adopsi pohon tanpa pembayaran
-                </p>
-                <h1 class="max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-                    Kenali dan Dukung Perawatan Pohon di Sekitarmu
-                </h1>
-                <p class="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-                    Ajukan adopsi pohon tanpa biaya melalui akun warga dan ikuti komitmen perawatan bersama tim penghijauan.
-                </p>
-                <div class="mt-8 flex flex-wrap items-center gap-4">
-                    <a class="hijauku-public-button" href="#langkah">
-                        Cara Adopsi
-                    </a>
-                    <a class="hijauku-public-button hijauku-public-button-secondary" href="#kegiatan">
-                        Kegiatan Warga
-                    </a>
-                </div>
-            </div>
-
-            <div class="relative mx-auto w-full max-w-xl" aria-hidden="true">
-                <div class="absolute -left-5 top-10 size-24 rounded-full bg-[#dfe9d8] blur-2xl"></div>
-                <div class="absolute -right-3 bottom-4 size-28 rounded-full bg-[#e6ebce] blur-2xl"></div>
-                <div class="relative overflow-hidden hijauku-public-card p-6 sm:p-9">
-                    <div class="flex items-start justify-between gap-5">
-                        <div>
-                            <p class="text-sm font-medium text-slate-600">Hijauku</p>
-                            <p class="mt-2 text-2xl font-semibold tracking-tight">Tumbuh bersama, dirawat bersama</p>
+        <section class="relative overflow-hidden bg-white py-8 lg:py-24 shadow-sm">
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#a7f3d0]/20 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-surface-container/60 blur-3xl pointer-events-none"></div>
+            <div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-7 flex flex-col items-start">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-status-success-bg text-primary-container text-label-md mb-6 shadow-sm">
+                            <span class="text-base leading-none">🌿</span>
+                            <span>Inisiatif Penghijauan Komunitas</span>
                         </div>
-                        <span class="rounded-full bg-white/80 px-3 py-1.5 text-xs font-medium text-green-800">Pilih, Rawat, Pantau</span>
+                        <h1 class="text-on-surface font-bold tracking-tight text-3xl sm:text-4xl lg:text-[40px] lg:leading-[48px] mb-6">
+                            Kenali dan Dukung Perawatan Pohon di Sekitarmu
+                        </h1>
+                        <p class="text-body-md text-slate-500 mb-8 max-w-2xl leading-relaxed">
+                            Warga dapat mengajukan adopsi pohon tanpa pembayaran dan mengikuti perkembangan kondisi pohon secara berkala. Kolaborasi nyata menjaga ruang terbuka hijau kota.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-4 w-full sm:w-auto">
+                            <a class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-label-md bg-primary-container text-white hover:bg-[#00652c] transition-all shadow-sm" href="#katalog">
+                                <span>Jelajahi Pohon</span>
+                                <x-heroicon-o-arrow-right class="size-4" />
+                            </a>
+                            <a class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-label-md bg-white hover:bg-surface-container-low transition-all shadow-sm" href="#kegiatan">
+                                <x-heroicon-o-calendar-days class="size-4" />
+                                <span>Lihat Kegiatan</span>
+                            </a>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 sm:gap-6 sm:pt-10 mt-10 w-full bg-[#f8fafc]/60 rounded-xl p-4 shadow-sm">
+                            <div class="flex flex-col">
+                                <span class="text-headline-md font-bold text-primary-container">{{ number_format($treeCount, 0, ',', '.') }}</span>
+                                <span class="text-caption text-slate-500">Pohon Terdata</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-headline-md font-bold text-[#2e6a41]">{{ $siteCount }} Lokasi</span>
+                                <span class="text-caption text-slate-500">Program Aktif</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-headline-md font-bold text-on-surface">100% Gratis</span>
+                                <span class="text-caption text-slate-500">Komitmen Warga</span>
+                            </div>
+                        </div>
                     </div>
-                    <div class="mt-7 flex h-64 items-end justify-center overflow-hidden rounded-lg bg-gradient-to-b from-[#d8e7d2] to-[#b6d0ae]">
-                        <svg viewBox="0 0 360 250" class="h-full w-full" focusable="false">
-                            <path d="M0 210c58-20 111-14 163 0s111 17 197-7v47H0z" fill="#86ad82"/>
-                            <path d="M169 215c4-44 7-72 3-108h25c-4 36-2 65 5 108z" fill="#785b3e"/>
-                            <path d="M184 147c-24-24-40-43-57-70M187 130c27-24 42-43 60-73M183 107c-2-23-1-39 7-62" fill="none" stroke="#785b3e" stroke-linecap="round" stroke-width="12"/>
-                            <circle cx="118" cy="68" r="34" fill="#4f8d5d"/>
-                            <circle cx="158" cy="52" r="39" fill="#3c8051"/>
-                            <circle cx="199" cy="44" r="43" fill="#2f7148"/>
-                            <circle cx="239" cy="66" r="36" fill="#4b8957"/>
-                            <circle cx="204" cy="87" r="36" fill="#5b9863"/>
-                            <circle cx="157" cy="88" r="34" fill="#6aa26c"/>
-                            <circle cx="79" cy="209" r="5" fill="#f3f5e8"/>
-                            <circle cx="274" cy="197" r="4" fill="#f3f5e8"/>
-                            <circle cx="292" cy="219" r="3" fill="#f3f5e8"/>
-                        </svg>
+                    <div class="lg:col-span-5 flex items-center justify-center relative">
+                        <div class="relative w-full max-w-md aspect-square bg-surface-container-low rounded-2xl p-8 flex items-center justify-center shadow-md overflow-hidden">
+                            <div class="absolute inset-4 rounded-xl bg-white/50 pointer-events-none"></div>
+                            <svg aria-hidden="true" class="w-full h-full relative z-10" fill="none" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="200" cy="200" fill="#DCFCE7" fill-opacity="0.6" r="160"></circle>
+                                <circle cx="200" cy="200" fill="#A7F3D0" fill-opacity="0.4" r="110"></circle>
+                                <path d="M200 60 C260 60 300 110 300 170 C300 240 200 290 200 290 C200 290 100 240 100 170 C100 110 140 60 200 60 Z" fill="#15803D" fill-opacity="0.95"></path>
+                                <path d="M200 100 C240 100 270 140 270 180 C270 230 200 270 200 270 C200 270 130 230 130 180 C130 140 160 100 200 100 Z" fill="#22C55E" fill-opacity="0.85"></path>
+                                <path d="M200 140 C225 140 245 165 245 195 C245 225 200 250 200 250 C200 250 155 225 155 195 C155 165 175 140 200 140 Z" fill="#95F8A7" fill-opacity="0.75"></path>
+                                <path d="M194 240 L206 240 L209 340 L191 340 Z" fill="#2E6A41"></path>
+                                <circle cx="130" cy="150" fill="#15803D" r="14"></circle>
+                                <circle cx="270" cy="150" fill="#15803D" r="14"></circle>
+                                <circle cx="200" cy="80" fill="#15803D" r="16"></circle>
+                                <circle cx="160" cy="210" fill="#22C55E" r="10"></circle>
+                                <circle cx="240" cy="210" fill="#22C55E" r="10"></circle>
+                                <path d="M140 330 C170 345 230 345 260 330" stroke="#15803D" stroke-linecap="round" stroke-width="4"></path>
+                                <path d="M110 350 C160 370 240 370 290 350" stroke="#A7F3D0" stroke-linecap="round" stroke-width="4"></path>
+                            </svg>
+                            <div class="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm rounded-lg p-3 shadow-sm flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <img alt="" class="w-6 h-6 object-cover rounded-full" src="{{ asset('images/hijauku-icon.png') }}">
+                                    <span class="text-label-sm font-semibold">Adopsi Pohon</span>
+                                </div>
+                                <span class="inline-flex items-center text-primary-container text-xs font-medium gap-1">
+                                    <span class="w-2 h-2 rounded-full bg-status-success-text "></span>
+                                    Tanpa biaya
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
-
-        <section id="langkah" class="scroll-mt-8 border-y border-slate-200 bg-white/70">
-            <div class="mx-auto max-w-7xl px-6 py-14 lg:px-10 lg:py-16">
-                <div class="max-w-2xl">
-                    <p class="text-sm font-semibold text-green-700">Langkah mudah</p>
-                    <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Dukung pohon lewat perawatan yang berkelanjutan.</h2>
+        <section id="langkah" class="py-8 lg:py-20 bg-[#f8fafc]">
+            <div class="max-w-7xl mx-auto px-6 lg:px-12">
+                <div class="flex flex-col items-center text-center max-w-2xl mx-auto mb-14">
+                    <span class="text-label-md uppercase tracking-wider text-primary-container font-semibold mb-2">Alur Partisipasi</span>
+                    <h2 class="text-headline-lg font-bold">Cara Berpartisipasi</h2>
+                    <p class="text-body-md text-slate-500 mt-3">Mulai dari memilih pohon hingga mengikuti perkembangannya bersama petugas lapangan.</p>
                 </div>
-                <div class="mt-9 grid gap-8 md:grid-cols-3">
-                    <article>
-                        <p class="text-sm font-semibold text-green-700">01</p>
-                        <h3 class="mt-3 text-xl font-semibold">Pilih Pohon</h3>
-                        <p class="mt-2 leading-7 text-slate-600">Kenali pohon yang tersedia melalui alur adopsi warga.</p>
-                    </article>
-                    <article>
-                        <p class="text-sm font-semibold text-green-700">02</p>
-                        <h3 class="mt-3 text-xl font-semibold">Ajukan Adopsi</h3>
-                        <p class="mt-2 leading-7 text-slate-600">Sampaikan dukunganmu tanpa pembayaran dan tunggu kesepakatan dari pengelola.</p>
-                    </article>
-                    <article>
-                        <p class="text-sm font-semibold text-green-700">03</p>
-                        <h3 class="mt-3 text-xl font-semibold">Pantau Perawatan</h3>
-                        <p class="mt-2 leading-7 text-slate-600">Ikuti perkembangan dan kegiatan lapangan dari catatan yang telah ditinjau.</p>
-                    </article>
-                </div>
-                <div class="mt-7 flex flex-wrap items-center gap-3">
-                    @if(auth()->user()?->isCitizen())
-                        <a class="hijauku-public-button" href="{{ url('/warga/adoption-requests/create') }}">Ajukan Adopsi</a>
-                    @elseif(!auth()->check())
-                        <a class="hijauku-public-button" href="{{ route('login') }}">Masuk sebagai Warga</a>
-                    @else
-                        <a class="hijauku-public-button" href="{{ route('login') }}">Buka Panel</a>
-                    @endif
-                    <p class="text-sm text-slate-600">Pengajuan adopsi membutuhkan akun warga.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white rounded-xl p-8 shadow-sm flex flex-col relative transition-all duration-200 hover:shadow-md">
+                        <div class="w-12 h-12 rounded-lg bg-status-success-bg text-primary-container flex items-center justify-center text-headline-sm font-bold mb-6">
+                            1
+                        </div>
+                        <h3 class="text-headline-md font-semibold mb-3">1. Pilih Pohon</h3>
+                        <p class="text-body-md text-slate-500 leading-relaxed">
+                            Pilih pohon di ruang terbuka hijau melalui katalog publik terdaftar.
+                        </p>
+                        <div class="mt-8 pt-6 bg-surface-container-low/50 rounded-lg p-4 flex items-center gap-3">
+                            <x-heroicon-o-magnifying-glass class="size-6 shrink-0 text-primary-container" />
+                            <span class="text-caption font-medium">Lihat jenis dan jumlah pohon yang tersedia</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-8 shadow-sm flex flex-col relative transition-all duration-200 hover:shadow-md">
+                        <div class="w-12 h-12 rounded-lg bg-status-success-bg text-primary-container flex items-center justify-center text-headline-sm font-bold mb-6">
+                            2
+                        </div>
+                        <h3 class="text-headline-md font-semibold mb-3">2. Ajukan Adopsi</h3>
+                        <p class="text-body-md text-slate-500 leading-relaxed">
+                            Kirimkan permohonan komitmen adopsi tanpa dipungut biaya apa pun.
+                        </p>
+                        <div class="mt-8 pt-6 bg-surface-container-low/50 rounded-lg p-4 flex items-center gap-3">
+                            <x-heroicon-o-heart class="size-6 shrink-0 text-primary-container" />
+                            <span class="text-caption font-medium">Bebas biaya administrasi &amp; murni komitmen sosial</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-8 shadow-sm flex flex-col relative transition-all duration-200 hover:shadow-md">
+                        <div class="w-12 h-12 rounded-lg bg-status-success-bg text-primary-container flex items-center justify-center text-headline-sm font-bold mb-6">
+                            3
+                        </div>
+                        <h3 class="text-headline-md font-semibold mb-3">3. Pantau Perawatan</h3>
+                        <p class="text-body-md text-slate-500 leading-relaxed">
+                            Ikuti pembaruan catatan perawatan dan pertumbuhan dari petugas lapangan.
+                        </p>
+                        <div class="mt-8 pt-6 bg-surface-container-low/50 rounded-lg p-4 flex items-center gap-3">
+                            <x-heroicon-o-clipboard-document-check class="size-6 shrink-0 text-primary-container" />
+                            <span class="text-caption font-medium">Laporan berkala pemupukan, pemangkasan &amp; kesehatan</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
-
-        <section id="kegiatan" class="mx-auto max-w-7xl scroll-mt-6 px-6 py-12 lg:px-10">
-            <div class="hijauku-public-card flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-2xl font-semibold tracking-tight">Ikut kegiatan penghijauan</h2>
-                    <p class="mt-2 text-sm leading-6 text-slate-600">Daftar kegiatan tersedia dan pendaftaran dapat diakses melalui panel warga.</p>
+        <section id="katalog" class="py-8 lg:py-20 bg-white shadow-sm">
+            <div class="max-w-7xl mx-auto px-6 lg:px-12">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                    <div class="flex flex-col">
+                        <span class="text-label-md uppercase tracking-wider text-primary-container font-semibold mb-2">Katalog Pilihan</span>
+                        <h2 class="text-headline-lg font-bold">Jenis Pohon Tersedia</h2>
+                        <p class="text-body-md text-slate-500 mt-2">Pilihan diurutkan dari jenis dengan pohon paling banyak tersedia.</p>
+                    </div>
+                    <a href="#langkah" class="mt-4 inline-flex items-center gap-1 text-label-md font-semibold text-primary-container md:mt-0">Cara Adopsi <x-heroicon-o-arrow-right class="size-4" /></a>
                 </div>
-                @if(auth()->user()?->isCitizen())
-                    <a class="hijauku-public-button shrink-0" href="{{ url('/warga/activities') }}">Lihat Kegiatan Tersedia</a>
-                @elseif(!auth()->check())
-                    <a class="hijauku-public-button shrink-0" href="{{ route('login') }}">Masuk untuk melihat kegiatan</a>
-                @else
-                    <a class="hijauku-public-button shrink-0" href="{{ route('login') }}">Buka Panel</a>
+                <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+                    @forelse ($species as $item)
+                        <article class="flex flex-col justify-between gap-5 rounded-xl bg-surface-container-low p-6 shadow-sm transition-colors hover:bg-surface-container">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="grid size-12 place-items-center rounded-xl bg-status-success-bg text-primary-container">
+                                    <x-heroicon-o-sun class="size-6" />
+                                </span>
+                                <span class="rounded-full bg-status-success-bg px-2.5 py-1 text-caption font-semibold text-primary-container">Tersedia untuk Adopsi</span>
+                            </div>
+                            <h3 class="text-headline-md font-bold wrap-anywhere">{{ $item->name }}</h3>
+                            <details class="rounded-lg bg-white px-4 py-3 text-[13px] shadow-xs">
+                                <summary class="cursor-pointer font-semibold text-primary-container">{{ $item->available_count }} pohon · Lihat Detail</summary>
+                                <p class="mt-2">Pohon ini berada di petak yang masih dibuka. Masuk sebagai warga untuk melihat lokasi dan memilih pohon. Ketersediaan diperiksa lagi saat pengajuan.</p>
+                                <a class="mt-3 inline-block font-medium text-primary-container underline" href="{{ $catalogUrl }}">{{ $catalogLabel }}</a>
+                            </details>
+                        </article>
+                    @empty
+                        <p class="rounded-xl bg-surface-container-low p-6 text-sm md:col-span-3">Belum ada jenis pohon yang tersedia di halaman ini.</p>
+                    @endforelse
+                </div>
+                @if ($species->hasPages() || $species->currentPage() > 1)
+                    <nav aria-label="Halaman katalog" class="mt-6 flex justify-center gap-6 text-sm font-semibold text-primary-container">
+                        @if ($species->previousPageUrl())
+                            <a href="{{ $species->previousPageUrl() }}">Sebelumnya</a>
+                        @endif
+                        @if ($species->hasMorePages())
+                            <a href="{{ $species->nextPageUrl() }}">Selanjutnya</a>
+                        @endif
+                    </nav>
                 @endif
+            </div>
+        </section>
+        <section id="kegiatan" class="bg-white px-6 pb-10 lg:px-12">
+            <div class="mx-auto flex max-w-[1184px] flex-col justify-between gap-4 rounded-xl bg-[#f8fafc] p-6 sm:flex-row sm:items-center">
+                <div>
+                    <h2 class="text-headline-md font-bold">Kegiatan Warga</h2>
+                    <p class="mt-2 text-sm text-slate-600">{{ $nextActivity ? 'Jadwal terdekat pada '.\Illuminate\Support\Carbon::parse($nextActivity)->locale('id')->translatedFormat('j F Y').'.' : 'Belum ada jadwal baru yang dibuka.' }}</p>
+                </div>
+                <a class="hijauku-public-button" href="{{ $citizen ? url('/warga/activities') : route('login') }}">{{ $citizen ? 'Lihat Kegiatan Tersedia' : (auth()->check() ? 'Buka Panel' : 'Masuk untuk melihat kegiatan') }}</a>
+            </div>
+        </section>
+        <section class="py-8 bg-[#f8fafc]">
+            <div class="max-w-7xl mx-auto px-6 lg:px-12">
+                <div class="bg-primary-container rounded-2xl p-8 lg:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-8 shadow-sm">
+                    <div class="max-w-2xl">
+                        <h2 class="text-headline-lg text-white font-bold mb-3">Siap Menjadi Bagian dari Penghijauan Kota?</h2>
+                        <p class="text-body-md text-[#d3ffd5] leading-relaxed">
+                            Tidak diperlukan donasi finansial. Cukup pilih pohon yang ada di sekitarmu, kirimkan permohonan adopsi, dan bantu pastikan keberlangsungan hidupnya bersama komunitas.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto shrink-0">
+                        <a class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-white text-primary-container text-label-md hover:bg-surface-container-low transition-colors shadow-sm" href="{{ $catalogUrl }}">
+                            {{ $catalogLabel }}
+                        </a>
+                    </div>
+                </div>
             </div>
         </section>
     </main>

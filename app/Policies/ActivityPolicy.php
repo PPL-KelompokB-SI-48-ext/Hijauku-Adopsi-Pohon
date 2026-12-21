@@ -50,7 +50,7 @@ class ActivityPolicy extends ManagerOnlyPolicy
 
     public function update(User $user, Model $model): bool
     {
-        return false;
+        return $user->isManager() && $model instanceof Activity && $model->status === 'draft' && ! ($model->registrations_exists ?? $model->registrations()->exists()) && ! ($model->field_assignments_exists ?? $model->fieldAssignments()->exists());
     }
 
     public function delete(User $user, Model $model): bool

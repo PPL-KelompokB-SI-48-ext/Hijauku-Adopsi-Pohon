@@ -3,10 +3,13 @@
 namespace App\Filament\Manager\Resources\AdoptionRequests\Tables;
 
 use App\Actions\Adoptions\DecideAdoptionRequestAction;
+use App\Filament\Shared\Tables\ListControls;
 use App\Models\AdoptionRequest;
 use App\Models\User;
 use Filament\Actions\Action;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -15,7 +18,7 @@ class AdoptionRequestsTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari pemohon atau kode pohon...')
             ->columns([
                 TextColumn::make('requester.name')
                     ->label('Nama Pemohon')
@@ -39,15 +42,18 @@ class AdoptionRequestsTable
                     ->label('Status')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'draft' => 'Draf',
                         'submitted' => 'Menunggu Keputusan',
                         'approved' => 'Disetujui',
                         'rejected' => 'Ditolak',
-                        default => ucfirst($state),
+                        'withdrawn' => 'Ditarik',
+                        default => str($state)->headline()->toString(),
                     })
                     ->color(fn (string $state): string => match ($state) {
+                        'draft' => 'gray',
                         'submitted' => 'warning',
                         'approved' => 'success',
-                        'rejected' => 'danger',
+                        'rejected', 'withdrawn' => 'danger',
                         default => 'gray',
                     }),
 
@@ -64,15 +70,26 @@ class AdoptionRequestsTable
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->label('Filter Status')
+                    ->label('Status')
+                    ->placeholder('Semua Status')
+                    ->native(false)
                     ->options([
                         'submitted' => 'Menunggu Keputusan',
                         'approved' => 'Disetujui',
                         'rejected' => 'Ditolak',
+                        'withdrawn' => 'Ditarik',
                     ]),
             ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
+                ViewAction::make()->label('Lihat')->authorize('view')->modalHeading('Detail permohonan adopsi')
+                    ->schema([
+                        TextEntry::make('tree.code')->label('Kode pohon')->placeholder('Belum ada'),
+                        TextEntry::make('requester.name')->label('Pemohon')->placeholder('Belum ada'),
+                        TextEntry::make('reason')->label('Alasan pengajuan')->placeholder('Belum ada'),
+                        TextEntry::make('reviewer.name')->label('Pemeriksa')->placeholder('Belum ada'),
+                        TextEntry::make('decision_reason')->label('Alasan keputusan')->placeholder('Belum ada'),
+                    ]),
                 Action::make('approve')
                     ->label('Setujui')
                     ->button()

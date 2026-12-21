@@ -2,14 +2,13 @@
 
 namespace App\Filament\Manager\Resources\Sites\Tables;
 
-use App\Actions\Sites\DeleteUnusedSite;
 use App\Actions\Sites\UpdateSite;
 use App\Filament\Manager\Resources\Sites\Schemas\SiteForm;
+use App\Filament\Shared\Actions\RecordActions;
 use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\Site;
 use App\Models\User;
 use Filament\Actions\Action;
-use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -88,21 +87,8 @@ class SitesTable
                         app(UpdateSite::class)->handle($actor, $record, $data);
                     })
                     ->successNotificationTitle('Lokasi berhasil diperbarui.'),
-                DeleteAction::make()
-                    ->label('Hapus')
-                    ->authorize('delete')
-                    ->modalHeading('Hapus lokasi tanam')
-                    ->modalDescription('Lokasi hanya dapat dihapus jika belum dipakai petak tanam atau kegiatan.')
-                    ->modalSubmitActionLabel('Hapus lokasi')
-                    ->successNotificationTitle('Lokasi berhasil dihapus.')
-                    ->disabled(fn (Site $record): bool => $record->plots_count > 0 || $record->activities_count > 0)
-                    ->tooltip(fn (Site $record): ?string => self::deleteTooltip($record))
-                    ->action(function (Site $record): void {
-                        $actor = auth()->user();
-                        abort_unless($actor instanceof User, 403);
-
-                        app(DeleteUnusedSite::class)->handle($actor, $record);
-                    }),
+                RecordActions::delete('Hapus lokasi tanam', 'Lokasi hanya dapat dihapus jika belum dipakai petak tanam atau kegiatan.')->disabled(fn (Site $record): bool => $record->plots_count > 0 || $record->activities_count > 0)
+                    ->tooltip(fn (Site $record): ?string => self::deleteTooltip($record)),
             ])
             ->defaultPaginationPageOption(20)
             ->paginationPageOptions([20, 50])

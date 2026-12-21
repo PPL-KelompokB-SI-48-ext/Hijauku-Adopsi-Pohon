@@ -17,5 +17,5 @@ FLUSH PRIVILEGES;
 # DB_HOST=127.0.0.1
 # DB_PORT=3306
 # DB_DATABASE=hijauku_dev
-# DB_USERNAME=hijauku_dev
-# DB_PASSWORD=password-lokal-yang-anda-pilih
+# DB_USERNAME=root
+# DB_PASSWORD=

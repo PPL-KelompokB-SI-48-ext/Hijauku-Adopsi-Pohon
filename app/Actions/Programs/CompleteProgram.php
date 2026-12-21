@@ -3,54 +3,28 @@
 namespace App\Actions\Programs;
 
 use App\Models\Program;
-use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
-class CompleteProgram
+final class CompleteProgram extends ProgramTransition
 {
-    public function handle(User $actor, Program $program, string $reason): Program
+    public const ABILITY = 'complete';
+
+    public const FROM = 'active';
+
+    protected const TO = 'completed';
+
+    protected const EVENT = 'program.completed';
+
+    public const REASON_LABEL = 'penyelesaian';
+
+    protected const INVALID_STATUS = 'Hanya program berstatus aktif yang dapat diselesaikan.';
+
+    protected function prepare(Program $program): void
     {
-        $reason = trim($reason);
-
-        return DB::transaction(function () use ($actor, $program, $reason): Program {
-            $lockedProgram = Program::query()
-                ->lockForUpdate()
-                ->findOrFail($program->getKey());
-
-            Gate::forUser($actor)->authorize('complete', $lockedProgram);
-
-            Validator::make(['reason' => $reason], [
-                'reason' => ['required', 'string', 'max:1000'],
-            ], [
-                'reason.required' => 'Alasan penyelesaian wajib diisi.',
-            ])->validate();
-
-            if ($lockedProgram->status !== 'active') {
-                throw ValidationException::withMessages([
-                    'status' => 'Hanya program berstatus aktif yang dapat diselesaikan.',
-                ]);
-            }
-
-            if (! $lockedProgram->canBeCompleted()) {
-                throw ValidationException::withMessages([
-                    'ends_on' => 'Penyelesaian memerlukan periode yang valid dan tanggal akhir yang sudah tercapai.',
-                ]);
-            }
-
-            $lockedProgram->forceFill(['status' => 'completed'])->save();
-
-            $lockedProgram->activityLogs()->create([
-                'actor_id' => $actor->getKey(),
-                'action' => 'program.completed',
-                'from_status' => 'active',
-                'to_status' => 'completed',
-                'metadata' => ['reason' => $reason],
+        if (! $program->canBeCompleted()) {
+            throw ValidationException::withMessages([
+                'ends_on' => 'Penyelesaian memerlukan periode yang valid dan tanggal akhir yang sudah tercapai.',
             ]);
-
-            return $lockedProgram->refresh();
-        });
+        }
     }
 }

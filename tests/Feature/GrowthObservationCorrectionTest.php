@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Actions\GrowthObservations\CorrectGrowthObservation;
 use App\Enums\UserRole;
+use App\Filament\FieldStaff\Resources\GrowthObservations\Pages\ListGrowthObservations as FieldStaffListGrowthObservations;
 use App\Filament\Manager\Resources\GrowthObservations\Pages\ListGrowthObservations as ManagerListGrowthObservations;
 use App\Models\GrowthObservation;
 use App\Models\Plot;
@@ -546,5 +547,40 @@ class GrowthObservationCorrectionTest extends TestCase
 
         $this->assertSame(188.0, (float) $log->metadata['changes']['height_cm']['from']);
         $this->assertSame(195.0, (float) $log->metadata['changes']['height_cm']['to']);
+    }
+
+    public function test_growth_observation_filters_keep_role_scopes_and_condition_sorting(): void
+    {
+        $manager = $this->manager();
+        $staff = $this->fieldStaff();
+        $otherStaff = $this->fieldStaff();
+        $treeA = $this->createTree('KOR-KONTROL-A');
+        $treeB = $this->createTree('KOR-KONTROL-B');
+
+        $ownHealthy = $this->createObservation($staff, $treeA, '2026-06-21');
+        $otherHealthy = $this->createObservation($otherStaff, $treeA, '2026-06-22');
+        $ownRecovery = $this->createObservation($staff, $treeB, '2026-06-23', condition: GrowthObservation::CONDITION_NEEDS_RECOVERY);
+
+        $this->openManagerPanelAs($manager);
+        $managerTable = Livewire::test(ManagerListGrowthObservations::class)
+            ->assertCanSeeTableRecords([$ownHealthy, $otherHealthy, $ownRecovery])
+            ->filterTable('tree_id', $treeA->id)
+            ->filterTable('condition', GrowthObservation::CONDITION_HEALTHY)
+            ->assertCanSeeTableRecords([$ownHealthy, $otherHealthy])
+            ->assertCanNotSeeTableRecords([$ownRecovery]);
+
+        $this->assertTrue($managerTable->instance()->getTable()->getColumn('condition')->isSortable());
+
+        $this->actingAs($staff);
+        Filament::setCurrentPanel('petugas');
+        $staffTable = Livewire::test(FieldStaffListGrowthObservations::class)
+            ->assertCanSeeTableRecords([$ownHealthy, $ownRecovery])
+            ->assertCanNotSeeTableRecords([$otherHealthy])
+            ->filterTable('tree_id', $treeA->id)
+            ->filterTable('condition', GrowthObservation::CONDITION_HEALTHY)
+            ->assertCanSeeTableRecords([$ownHealthy])
+            ->assertCanNotSeeTableRecords([$otherHealthy, $ownRecovery]);
+
+        $this->assertFalse($staffTable->instance()->getTable()->getColumn('condition')->isSortable());
     }
 }

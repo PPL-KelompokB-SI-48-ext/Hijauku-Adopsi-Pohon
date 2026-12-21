@@ -18,11 +18,13 @@ class CompleteExpiredAdoptionAgreementAction
                 ->first();
 
             if (! $lockedAgreement
-                || $lockedAgreement->status !== 'active'
+                || ! in_array($lockedAgreement->status, ['active', 'awaiting_acceptance'], true)
                 || ! $lockedAgreement->ends_on
                 || ! today()->gt($lockedAgreement->ends_on)) {
                 return null;
             }
+
+            $fromStatus = $lockedAgreement->status;
 
             Tree::query()
                 ->whereKey($lockedAgreement->tree_id)
@@ -31,10 +33,13 @@ class CompleteExpiredAdoptionAgreementAction
 
             $allocation = TreeAdoptionAllocation::query()
                 ->where('agreement_id', $lockedAgreement->getKey())
+                ->where('request_id', $lockedAgreement->request_id)
+                ->where('tree_id', $lockedAgreement->tree_id)
                 ->lockForUpdate()
                 ->first();
 
-            if (! $allocation || $allocation->status !== 'active') {
+            if (($fromStatus === 'active' && ! $allocation)
+                || ($allocation && $allocation->status !== $fromStatus)) {
                 return null;
             }
 
@@ -42,18 +47,21 @@ class CompleteExpiredAdoptionAgreementAction
                 'status' => 'completed',
             ])->save();
 
-            $allocation->forceFill([
-                'status' => TreeAdoptionAllocation::RELEASED_STATUS,
-            ])->save();
+            if ($allocation) {
+                $allocation->forceFill([
+                    'status' => TreeAdoptionAllocation::RELEASED_STATUS,
+                ])->save();
+            }
 
             $lockedAgreement->activityLogs()->create([
                 'actor_id' => null,
                 'action' => 'adoption_agreement.completed',
-                'from_status' => 'active',
+                'from_status' => $fromStatus,
                 'to_status' => 'completed',
                 'metadata' => [
                     'reason' => 'Masa kesepakatan telah berakhir.',
-                    'allocation_id' => $allocation->getKey(),
+                    'allocation_id' => $allocation?->getKey(),
+                    'allocation_released' => $allocation !== null,
                     'tree_id' => $lockedAgreement->tree_id,
                     'completed_at' => now()->toDateTimeString(),
                     'completed_automatically' => true,
