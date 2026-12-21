@@ -2,14 +2,14 @@
 
 namespace App\Actions\GrowthObservations;
 
+use App\Actions\GrowthObservations\Concerns\HandlesGrowthObservationReview;
 use App\Models\GrowthObservation;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 
 class VerifyGrowthObservation
 {
+    use HandlesGrowthObservationReview;
+
     /**
      * Verifikasi hasil pengamatan pertumbuhan pohon oleh pengelola.
      *
@@ -20,50 +20,24 @@ class VerifyGrowthObservation
      */
     public function handle(User $actor, GrowthObservation $observation, ?string $note = null): GrowthObservation
     {
-        Gate::forUser($actor)->authorize('verify', $observation);
+        $trimmedNote = $note !== null ? trim($note) : null;
 
-        if ((int) $actor->getKey() === (int) $observation->observed_by) {
-            throw ValidationException::withMessages([
-                'verifier' => 'Verifikator harus berbeda dari pengamat pengirim laporan.',
-            ]);
-        }
-
-        return DB::transaction(function () use ($actor, $observation, $note): GrowthObservation {
-            $locked = GrowthObservation::query()
-                ->whereKey($observation->getKey())
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($locked->status !== 'submitted') {
-                throw ValidationException::withMessages([
-                    'status' => 'Hanya pengamatan pertumbuhan berstatus diajukan yang dapat diverifikasi.',
-                ]);
-            }
-
-            $fromStatus = $locked->status;
-            $trimmedNote = $note !== null ? trim($note) : null;
-
-            $locked->status = 'verified';
-            $locked->verified_by = $actor->getKey();
-            $locked->verified_at = now();
-            if ($trimmedNote !== null && $trimmedNote !== '') {
-                $locked->review_note = $trimmedNote;
-            }
-            $locked->save();
-
-            $locked->activityLogs()->create([
-                'actor_id' => $actor->getKey(),
-                'action' => 'growth_observation.verified',
-                'from_status' => $fromStatus,
+        return $this->transitionSubmittedObservation(
+            actor: $actor,
+            observation: $observation,
+            transition: [
+                'not_submitted_message' => 'Hanya pengamatan pertumbuhan berstatus diajukan yang dapat diverifikasi.',
+                'audit_action' => 'growth_observation.verified',
                 'to_status' => 'verified',
                 'metadata' => array_filter([
                     'note' => $trimmedNote,
                 ], fn ($value): bool => $value !== null && $value !== ''),
-            ]);
-
-            $observation->setRawAttributes($locked->getAttributes(), true);
-
-            return $locked;
-        });
+            ],
+            applyTransition: function (GrowthObservation $locked) use ($trimmedNote): void {
+                if ($trimmedNote !== null && $trimmedNote !== '') {
+                    $locked->review_note = $trimmedNote;
+                }
+            },
+        );
     }
 }

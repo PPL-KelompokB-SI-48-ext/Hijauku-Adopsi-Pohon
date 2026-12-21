@@ -2,15 +2,15 @@
 
 namespace App\Actions\CareRecords;
 
+use App\Actions\CareRecords\Concerns\HandlesCareRecordReview;
 use App\Models\CareRecord;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 
 class ReturnCareRecord
 {
+    use HandlesCareRecordReview;
+
     /**
      * Kembalikan / tolak realisasi perawatan dengan catatan alasan yang wajib diisi.
      *
@@ -23,20 +23,6 @@ class ReturnCareRecord
      */
     public function handle(User $actor, CareRecord $record, array $attributes): CareRecord
     {
-        Gate::forUser($actor)->authorize('verify', $record);
-
-        if ((int) $actor->getKey() === (int) $record->performed_by) {
-            throw ValidationException::withMessages([
-                'verifier' => 'Verifikator harus berbeda dari pengirim laporan.',
-            ]);
-        }
-
-        if (! in_array($record->status, ['submitted', 'verified'], true)) {
-            throw ValidationException::withMessages([
-                'status' => 'Hanya realisasi perawatan berstatus diajukan atau terverifikasi yang dapat dikembalikan.',
-            ]);
-        }
-
         if (isset($attributes['review_note']) && is_string($attributes['review_note'])) {
             $attributes['review_note'] = trim($attributes['review_note']);
         }
@@ -50,26 +36,21 @@ class ReturnCareRecord
             'review_note.max' => 'Alasan penolakan maksimal 1000 karakter.',
         ])->validate();
 
-        return DB::transaction(function () use ($actor, $record, $data): CareRecord {
-            $fromStatus = $record->status;
-
-            $record->status = 'returned';
-            $record->verified_by = $actor->getKey();
-            $record->verified_at = now();
-            $record->review_note = $data['review_note'];
-            $record->save();
-
-            $record->activityLogs()->create([
-                'actor_id' => $actor->getKey(),
-                'action' => 'care_record.returned',
-                'from_status' => $fromStatus,
+        return $this->transitionReviewedCareRecord(
+            actor: $actor,
+            record: $record,
+            transition: [
+                'allowed_statuses' => ['submitted', 'verified'],
+                'invalid_status_message' => 'Hanya realisasi perawatan berstatus diajukan atau terverifikasi yang dapat dikembalikan.',
+                'audit_action' => 'care_record.returned',
                 'to_status' => 'returned',
                 'metadata' => [
                     'reason' => $data['review_note'],
                 ],
-            ]);
-
-            return $record;
-        });
+            ],
+            applyTransition: function (CareRecord $target) use ($data): void {
+                $target->review_note = $data['review_note'];
+            },
+        );
     }
 }

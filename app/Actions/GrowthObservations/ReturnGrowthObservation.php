@@ -2,15 +2,15 @@
 
 namespace App\Actions\GrowthObservations;
 
+use App\Actions\GrowthObservations\Concerns\HandlesGrowthObservationReview;
 use App\Models\GrowthObservation;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 
 class ReturnGrowthObservation
 {
+    use HandlesGrowthObservationReview;
+
     /**
      * Kembalikan pengamatan pertumbuhan yang bermasalah dengan alasan wajib diisi.
      *
@@ -23,14 +23,6 @@ class ReturnGrowthObservation
      */
     public function handle(User $actor, GrowthObservation $observation, array $attributes): GrowthObservation
     {
-        Gate::forUser($actor)->authorize('verify', $observation);
-
-        if ((int) $actor->getKey() === (int) $observation->observed_by) {
-            throw ValidationException::withMessages([
-                'verifier' => 'Verifikator harus berbeda dari pengamat pengirim laporan.',
-            ]);
-        }
-
         if (isset($attributes['review_note']) && is_string($attributes['review_note'])) {
             $attributes['review_note'] = trim($attributes['review_note']);
         }
@@ -44,39 +36,20 @@ class ReturnGrowthObservation
             'review_note.max' => 'Alasan pengembalian maksimal 1000 karakter.',
         ])->validate();
 
-        return DB::transaction(function () use ($actor, $observation, $data): GrowthObservation {
-            $locked = GrowthObservation::query()
-                ->whereKey($observation->getKey())
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($locked->status !== 'submitted') {
-                throw ValidationException::withMessages([
-                    'status' => 'Hanya pengamatan pertumbuhan berstatus diajukan yang dapat dikembalikan.',
-                ]);
-            }
-
-            $fromStatus = $locked->status;
-
-            $locked->status = 'returned';
-            $locked->verified_by = $actor->getKey();
-            $locked->verified_at = now();
-            $locked->review_note = $data['review_note'];
-            $locked->save();
-
-            $locked->activityLogs()->create([
-                'actor_id' => $actor->getKey(),
-                'action' => 'growth_observation.returned',
-                'from_status' => $fromStatus,
+        return $this->transitionSubmittedObservation(
+            actor: $actor,
+            observation: $observation,
+            transition: [
+                'not_submitted_message' => 'Hanya pengamatan pertumbuhan berstatus diajukan yang dapat dikembalikan.',
+                'audit_action' => 'growth_observation.returned',
                 'to_status' => 'returned',
                 'metadata' => [
                     'reason' => $data['review_note'],
                 ],
-            ]);
-
-            $observation->setRawAttributes($locked->getAttributes(), true);
-
-            return $locked;
-        });
+            ],
+            applyTransition: function (GrowthObservation $locked) use ($data): void {
+                $locked->review_note = $data['review_note'];
+            },
+        );
     }
 }

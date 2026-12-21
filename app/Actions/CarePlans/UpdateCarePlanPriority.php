@@ -2,15 +2,17 @@
 
 namespace App\Actions\CarePlans;
 
+use App\Actions\CarePlans\Concerns\HandlesCarePlanAudit;
 use App\Models\CarePlan;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class UpdateCarePlanPriority
 {
+    use HandlesCarePlanAudit;
+
     /**
      * Update the care plan priority and record an audit log with the explicit reason.
      *
@@ -26,9 +28,7 @@ class UpdateCarePlanPriority
             ]);
         }
 
-        if (isset($attributes['reason']) && is_string($attributes['reason'])) {
-            $attributes['reason'] = trim($attributes['reason']);
-        }
+        $attributes = $this->trimStringAttribute($attributes, 'reason');
 
         $data = Validator::make($attributes, [
             'priority' => ['bail', 'required', 'string', 'in:low,normal,medium,high,urgent'],
@@ -41,15 +41,12 @@ class UpdateCarePlanPriority
             'reason.max' => 'Alasan perubahan prioritas maksimal 500 karakter.',
         ])->validate();
 
-        return DB::transaction(function () use ($actor, $plan, $data): CarePlan {
-            $oldPriority = $plan->priority ?? 'normal';
+        return $this->persistCarePlanWithAudit($actor, $plan, function (CarePlan $target) use ($data): array {
+            $oldPriority = $target->priority ?? 'normal';
             $newPriority = $data['priority'];
+            $target->priority = $newPriority;
 
-            $plan->priority = $newPriority;
-            $plan->save();
-
-            $plan->activityLogs()->create([
-                'actor_id' => $actor->getKey(),
+            return [
                 'action' => 'care_plan.priority_updated',
                 'from_status' => null,
                 'to_status' => null,
@@ -58,9 +55,7 @@ class UpdateCarePlanPriority
                     'new_priority' => $newPriority,
                     'reason' => $data['reason'],
                 ],
-            ]);
-
-            return $plan;
+            ];
         });
     }
 }

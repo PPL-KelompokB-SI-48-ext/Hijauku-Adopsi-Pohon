@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasWorkflowAuditSummary;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class GrowthObservation extends Model
 {
+    use HasWorkflowAuditSummary;
+
     public const CONDITION_HEALTHY = 'healthy';
 
     public const CONDITION_FAIR = 'fair';
@@ -59,55 +61,12 @@ class GrowthObservation extends Model
         return $this->belongsTo(User::class, 'observed_by');
     }
 
-    public function verifier(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'verified_by');
-    }
-
-    public function activityLogs(): MorphMany
-    {
-        return $this->morphMany(ActivityLog::class, 'subject');
-    }
-
     /**
-     * Riwayat audit verifikasi dan perubahan keputusan secara kronologis.
+     * @return array<string, string>
      */
-    public function auditTrail(): MorphMany
+    protected static function auditActionLabels(): array
     {
-        return $this->activityLogs()->with('actor')->orderBy('created_at', 'asc');
-    }
-
-    /**
-     * Ringkasan kronologis jejak audit pengamatan pertumbuhan.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function getAuditSummary(): array
-    {
-        return $this->activityLogs()
-            ->with('actor')
-            ->orderBy('created_at', 'asc')
-            ->get()
-            ->map(function (ActivityLog $log): array {
-                return [
-                    'time' => $log->created_at?->format('d M Y H:i:s'),
-                    'actor' => $log->actor?->name ?? 'Sistem',
-                    'role' => $log->actor?->role instanceof \BackedEnum ? $log->actor->role->value : (string) ($log->actor?->role ?? '-'),
-                    'action' => match ($log->action) {
-                        'growth_observation.created' => 'Pengamatan Diajukan',
-                        'growth_observation.verified' => 'Verifikasi Diterima',
-                        'growth_observation.returned' => 'Dikembalikan untuk Perbaikan',
-                        'growth_observation.corrected' => 'Koreksi Data Tercatat',
-                        'growth_observation.resubmitted' => 'Diajukan Ulang setelah Perbaikan',
-                        default => $log->action,
-                    },
-                    'from_status' => $log->from_status,
-                    'to_status' => $log->to_status,
-                    'note' => $log->metadata['decision_reason'] ?? $log->metadata['reason'] ?? $log->metadata['note'] ?? null,
-                    'changes' => $log->metadata['changes'] ?? null,
-                ];
-            })
-            ->all();
+        return self::defaultAuditActionLabels('growth_observation', 'Pengamatan Diajukan');
     }
 
     /**
