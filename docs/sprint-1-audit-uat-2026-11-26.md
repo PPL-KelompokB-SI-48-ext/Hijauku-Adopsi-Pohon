@@ -9,7 +9,8 @@
 - Sprint 1 ditutup dengan 37 dari 37 item berstatus Done: 30 story, 5 task persiapan PR anggota, dan 2 task integrasi/penutupan.
 - Perubahan Sprint 1 seluruh anggota sudah masuk `main` melalui PR #20, #24, #30, #28, dan #29. CI pada PR tersebut lulus. CI `main` pada commit `8bc3b1b` juga lulus.
 - HAP-14/HJK-008 sudah memenuhi acceptance yang diperiksa, tes lokal dan CI lulus, serta UAT kapasitas dilakukan pada manager dan petugas. Implementasinya ada di branch `yoga`, belum di `main`, sesuai jadwal integrasi Sprint 2.
-- Tidak ditemukan blocker fungsional pada acceptance Sprint 1 yang diuji. Namun, audit ini bukan klaim bahwa setiap tombol di semua layar sudah diklik manual. Beberapa modul belum punya tes Dusk khusus dan harus masuk checklist UAT lintas modul Sprint 2.
+- Mayoritas alur lintas peran yang diuji berjalan di database uji. Audit browser menemukan satu cacat UI bersama: pada lebar 1024 px, modal aksi tabel tertutup sidebar dan tombolnya tidak dapat ditekan. Alur tambah pohon M05 karena itu belum lulus UAT pada ukuran tersebut.
+- Audit ini bukan klaim bahwa setiap tombol dan setiap variasi data di 30 story sudah diklik manual. Bukti CI dan tes otomatis melengkapi UAT terarah, tetapi penerimaan semua kriteria tetap perlu dicocokkan dengan checklist Jira.
 - UI memakai shell dan tema bersama. Klaim 1:1 hanya berlaku untuk elemen pada frame Stitch yang tersedia. Form dan detail tanpa frame mengikuti komponen Filament bersama.
 
 ## Sumber dan snapshot
@@ -96,16 +97,43 @@ UI yang sudah diperiksa memakai pola bersama, tetapi tingkat pembanding Stitch b
 - Tabel pada viewport kecil boleh bergulir di wadah tabel. Seluruh halaman tidak boleh melebar horizontal.
 - Tidak ada endpoint REST baru dalam acceptance Sprint 1. Alur fitur menggunakan Filament/Livewire.
 
+## UAT browser tambahan pada 26 November
+
+UAT tambahan memakai aplikasi dari worktree `origin/main` pada SHA `8bc3b`, tiga sesi browser terpisah untuk pengelola, petugas, dan warga, serta SQLite sementara di direktori Temp. Fixture dan perubahan data hanya ada di database uji; akun berasal dari seeder proyek. UAT ini tidak membaca `.env` atau database MySQL milik Yoga.
+
+| Alur | Hasil yang terlihat di browser |
+| --- | --- |
+| Login dan logout tiga role | Pengelola, petugas, dan warga berhasil masuk lewat panel masing-masing. Tombol keluar mengakhiri sesi dan kembali ke halaman login. |
+| Batas panel | Petugas dan warga menerima HTTP 403 saat membuka rute pengelola `/app`. Ini sesuai pembatasan role. |
+| Pendaftaran kegiatan M07/M08 | Warga mendaftar kegiatan demo. Status tampil sebagai Terdaftar; halaman kegiatan menandai pendaftaran ulang sebagai Sudah Terdaftar. Pengelola melihat baris pendaftaran. Aksi kehadiran dibuka, tetapi tidak disimpan karena kegiatan demo masih dijadwalkan pada masa depan. Pencatatan kehadiran belum terverifikasi lewat browser. |
+| Adopsi M10/M11 | Warga membuat permohonan, pengelola menyetujui dan membuat kesepakatan, lalu warga menerima kesepakatan. Status akhir tampil Aktif. |
+| Perawatan M13/M14 | Dengan fixture penugasan M09 sementara, pengelola membuat dan menerbitkan rencana. Petugas mengirim realisasi tanpa foto karena bukti foto tidak wajib pada form. Pengelola memverifikasi dan status berubah menjadi Terverifikasi. |
+| Kelompok penanaman M05 | Petugas membuat kelompok uji. Daftar menampilkan kelompok baru. Aksi Tambah Pohon membuka modal, tetapi modal tersebut tidak dapat dipakai pada lebar 1024 px karena tertutup sidebar. Aksi tidak disimpan. |
+| Tampilan responsif | Layar M14 pengelola dan halaman kesepakatan warga diperiksa pada lebar 390 px. Tidak ditemukan pelebaran seluruh halaman; tabel tetap memakai gulir horizontalnya. Modal M05 terlihat dan tombolnya dapat dijangkau pada 390 px saat sidebar tertutup, serta terlihat utuh pada 1440 px. |
+| Log browser dan request | Pada alur aplikasi yang diuji tidak ada error JavaScript. Satu respons 403 yang tercatat berasal dari percobaan warga membuka rute pengelola dan memang diharapkan. Request Livewire yang terkait alur uji merespons normal. |
+
+### Bukti masalah modal M05
+
+Pada lebar 1024 px, `.fi-modal-window-ctn` berada di `z-index: 40`, sedangkan `.fi-sidebar` fixed memakai `z-index: 50`. Modal selebar 896 px diposisikan di tengah viewport, sehingga sisi kirinya berada di bawah sidebar. Pemeriksaan `elementFromPoint` pada tombol Submit mengenai navigasi sidebar, bukan tombol. Di 1440 px modal berada di kanan sidebar dan terlihat penuh. Pada 390 px sidebar tertutup dan modal muat di viewport.
+
+- [Screenshot modal terhalang pada 1024 px](assets/audit/sprint1-2026-11-26/modal-1024.png)
+- [Screenshot modal pada 1440 px](assets/audit/sprint1-2026-11-26/modal-1440.png)
+- [Screenshot modal pada 390 px](assets/audit/sprint1-2026-11-26/modal-390.png)
+
+Masalah ini berasal dari lapisan shell bersama, jadi modal lain di panel berpotensi terdampak pada rentang lebar yang sama. Belum ada perbaikan kode pada snapshot `origin/main` yang diaudit. Saran perbaikan adalah mengatur urutan layer modal di atas sidebar, kemudian menambahkan regresi browser untuk aksi modal pada 1024 px, 1280 px, 1440 px, dan 390 px. Setelah perbaikan, ulangi aksi tambah pohon sampai tersimpan dan cek modal form di panel lain.
+
 ## Temuan dan tindak lanjut
 
-Tidak ditemukan cacat penerimaan Sprint 1 pada hasil merge dan CI, dan HAP-14 lulus pada branch Yoga. Ada satu perbaikan keandalan tes Dusk lintas bulan yang perlu dibawa ke backlog/PR berikutnya. Hal berikut tetap perlu dicatat agar rencana tes tidak berlebihan:
+CI dan tes otomatis Sprint 1 pada hasil merge berstatus lulus. UAT browser tambahan menemukan cacat modal responsif bersama di `origin/main`; karena itu Sprint 1 belum bisa disebut bebas gap UI. HAP-14 lulus pada branch Yoga, tetapi belum ada di `main`. Tindak lanjut:
 
-1. Dusk main belum memiliki tes browser khusus untuk M05, M07/M08, M13, dan M14. Tes Feature tersedia, tetapi uji klik browser untuk alur tersebut perlu dimasukkan ke HAP-69 saat UAT lintas modul Sprint 2.
-2. Tes tanggal kesepakatan Dusk memilih hari yang berada di bulan berikutnya tanpa menavigasi kalender. Perbaiki helper tes supaya memilih bulan/tahun yang benar, lalu jalankan ulang tes Dusk pada PR berikutnya. Jangan mengubah acceptance bisnis hanya untuk melewati tes.
-3. Audit manual ini tidak mencoba setiap kemungkinan tombol pada seluruh data dan variasi status. Setiap acceptance Jira tetap menjadi checklist UAT pemilik modul; laporkan bug dengan langkah reproduksi, peran, data uji, hasil yang diharapkan, dan hasil aktual.
-4. Kesetaraan UI 1:1 tidak dapat dinilai pada layar tanpa frame Stitch. Gunakan pola Filament reusable dan catat keterbatasan, jangan membuat klaim di luar frame yang tersedia.
-5. HAP-14 sudah ada di branch `yoga` dan CI lulus, tetapi belum ada di `main`. Jangan menutup integrasi HAP-67/HAP-68 sebelum PR Yoga masuk, konflik selesai, CI setelah merge lulus, dan tes lintas modul selesai.
-6. HAP-14 memiliki original estimate 6 jam dan remaining 0, tetapi belum ada work log. Angka aktual tetap tidak dicatat; jangan membuat work log retrospektif.
+1. Perbaiki z-index modal dan tambahkan tes regresi layar lebar menengah. Ulangi aksi M05 Tambah Pohon pada 1024 px sampai tersimpan. Jangan menandai hasil ini selesai sebelum tes lulus di browser dan CI.
+2. Dusk `main` belum memiliki tes browser khusus untuk M05, M07/M08, M13, dan M14. UAT manual tambahan sudah mencakup sebagian alur M05, M07/M08, M13/M14, tetapi ini bukan pengganti tes otomatis Dusk. Catat cakupan regresi pada HAP-69.
+3. Aksi kehadiran M08 belum dikirim dalam UAT browser karena tanggal kegiatan demo masih di masa depan. Verifikasi dengan fixture kegiatan uji yang sudah berlangsung atau tes khusus yang aman.
+4. Tes tanggal kesepakatan Dusk memilih hari pada bulan berikutnya tanpa menavigasi kalender. Perbaiki helper agar memilih bulan/tahun yang benar, lalu jalankan ulang tes Dusk. Jangan mengubah acceptance bisnis hanya untuk melewati tes.
+5. Audit manual ini belum mengklik semua tindakan, menguji semua kombinasi status, atau memeriksa semua halaman pada setiap breakpoint. Gunakan acceptance Jira sebagai checklist UAT pemilik modul dan catat hasil per kriteria.
+6. Kesetaraan UI 1:1 hanya bisa dinilai untuk layar yang punya frame Stitch. Gunakan pola Filament reusable dan catat batas frame yang tersedia.
+7. HAP-14 sudah ada di branch `yoga` dan CI lulus, tetapi belum ada di `main`. Jangan menutup integrasi HAP-67/HAP-68 sebelum PR Yoga masuk, konflik selesai, CI setelah merge lulus, dan tes lintas modul selesai.
+8. HAP-14 memiliki original estimate 6 jam dan remaining 0, tetapi belum ada work log. Angka aktual tetap tidak dicatat; jangan membuat work log retrospektif.
 
 ## Jadwal Sprint 2 yang relevan
 

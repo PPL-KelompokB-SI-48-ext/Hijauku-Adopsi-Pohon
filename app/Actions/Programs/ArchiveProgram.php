@@ -2,49 +2,17 @@
 
 namespace App\Actions\Programs;
 
-use App\Models\Program;
-use App\Models\User;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
-
-class ArchiveProgram
+final class ArchiveProgram extends ProgramTransition
 {
-    public function handle(User $actor, Program $program, string $reason): Program
-    {
-        $reason = trim($reason);
+    public const ABILITY = 'archive';
 
-        return DB::transaction(function () use ($actor, $program, $reason): Program {
-            $lockedProgram = Program::query()
-                ->lockForUpdate()
-                ->findOrFail($program->getKey());
+    public const FROM = 'completed';
 
-            Gate::forUser($actor)->authorize('archive', $lockedProgram);
+    protected const TO = 'archived';
 
-            Validator::make(['reason' => $reason], [
-                'reason' => ['required', 'string', 'max:1000'],
-            ], [
-                'reason.required' => 'Alasan pengarsipan wajib diisi.',
-            ])->validate();
+    protected const EVENT = 'program.archived';
 
-            if ($lockedProgram->status !== 'completed') {
-                throw ValidationException::withMessages([
-                    'status' => 'Hanya program berstatus selesai yang dapat diarsipkan.',
-                ]);
-            }
+    public const REASON_LABEL = 'pengarsipan';
 
-            $lockedProgram->forceFill(['status' => 'archived'])->save();
-
-            $lockedProgram->activityLogs()->create([
-                'actor_id' => $actor->getKey(),
-                'action' => 'program.archived',
-                'from_status' => 'completed',
-                'to_status' => 'archived',
-                'metadata' => ['reason' => $reason],
-            ]);
-
-            return $lockedProgram->refresh();
-        });
-    }
+    protected const INVALID_STATUS = 'Hanya program berstatus selesai yang dapat diarsipkan.';
 }

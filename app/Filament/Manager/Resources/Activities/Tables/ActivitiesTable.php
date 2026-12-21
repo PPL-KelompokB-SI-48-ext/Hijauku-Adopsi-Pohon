@@ -5,9 +5,12 @@ namespace App\Filament\Manager\Resources\Activities\Tables;
 use App\Actions\Activities\CancelActivity;
 use App\Actions\Activities\CloseActivity;
 use App\Actions\Activities\OpenActivity;
+use App\Actions\Activities\UpdateActivity;
 use App\Actions\Activities\UpdateActivityQuota;
+use App\Filament\Manager\Resources\Activities\Schemas\ActivityForm;
 use App\Filament\Manager\Resources\FieldAssignments\FieldAssignmentResource;
 use App\Filament\Manager\Resources\Registrations\RegistrationResource;
+use App\Filament\Shared\Actions\RecordActions;
 use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\Activity;
 use App\Models\User;
@@ -17,6 +20,7 @@ use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Grid;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
@@ -127,6 +131,9 @@ class ActivitiesTable
     private static function activityActions(): ActionGroup
     {
         return ActionGroup::make([
+            RecordActions::edit('Edit draf', 'Edit draf kegiatan', UpdateActivity::class)
+                ->mutateRecordDataUsing(fn (array $data, Activity $record) => array_replace($data, ['starts_at' => $record->starts_at?->toDateTimeString(), 'ends_at' => $record->ends_at?->toDateTimeString()]))
+                ->schema([Grid::make(2)->schema([...ActivityForm::fields(), RecordActions::reason()])]),
             self::openActivityAction(),
             self::updateQuotaAction(),
             self::closeActivityAction(),

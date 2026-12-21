@@ -16,6 +16,10 @@ class ManagerOnlyPolicy
             return false;
         }
 
+        if (in_array($ability, ['delete', 'deleteAny', 'forceDelete', 'forceDeleteAny', 'restore', 'restoreAny'], true)) {
+            return null;
+        }
+
         if ($user->isManager() && ! in_array($ability, $this->managerRestrictedAbilities(), true)) {
             return true;
         }

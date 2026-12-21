@@ -1,0 +1,457 @@
+{
+  "base": "http://127.0.0.1:8185",
+  "results": [
+    {
+      "label": "home 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Hijauku - Adopsi pohon, rawat pertumbuhannya",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Kenali dan Dukung Perawatan Pohon di Sekitarmu"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "login 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Masuk - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Masuk ke akun"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "home 390",
+      "status": 200,
+      "width": 390,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Hijauku - Adopsi pohon, rawat pertumbuhannya",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Kenali dan Dukung Perawatan Pohon di Sekitarmu"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "login 390",
+      "status": 200,
+      "width": 390,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Masuk - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Masuk ke akun"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "mobile menu click and close",
+      "visible": true,
+      "closed": true,
+      "hash": "#langkah",
+      "pass": true
+    },
+    {
+      "label": "manager login",
+      "pass": true,
+      "route": "/app"
+    },
+    {
+      "label": "manager dashboard 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Dasbor - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Dasbor"
+      ],
+      "hasQuickAccess": true,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "manager dashboard 390",
+      "status": 200,
+      "width": 390,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Dasbor - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Dasbor"
+      ],
+      "hasQuickAccess": true,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/programs 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Program Penghijauan - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Program Penghijauan"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/programs 390",
+      "status": 200,
+      "width": 390,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Program Penghijauan - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Program Penghijauan"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/sites 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Lokasi Tanam - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Lokasi Tanam"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/sites 390",
+      "status": 200,
+      "width": 390,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Lokasi Tanam - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Lokasi Tanam"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/plots 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Petak Tanam - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Petak Tanam"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/plots 390",
+      "status": 200,
+      "width": 390,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Petak Tanam - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Petak Tanam"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/programs/create 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Tambah Program Penghijauan - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Tambah Program Penghijauan"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/programs/create 390",
+      "status": 200,
+      "width": 390,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Tambah Program Penghijauan - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Tambah Program Penghijauan"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/sites/create 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Tambah Lokasi Tanam - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Tambah Lokasi Tanam"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/sites/create 390",
+      "status": 200,
+      "width": 390,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Tambah Lokasi Tanam - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Tambah Lokasi Tanam"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/plots/create 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Tambah Petak Tanam - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Tambah Petak Tanam"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "/app/plots/create 390",
+      "status": 200,
+      "width": 390,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Tambah Petak Tanam - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Tambah Petak Tanam"
+      ],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "M01 search clear",
+      "empty": false,
+      "reset": true,
+      "pass": false
+    },
+    {
+      "label": "M03 reset search and filters",
+      "search": "not-found-hap83",
+      "pass": false
+    },
+    {
+      "label": "staff login",
+      "pass": true,
+      "route": "/petugas"
+    },
+    {
+      "label": "staff dashboard 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Dasbor - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Dasbor"
+      ],
+      "hasQuickAccess": true,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "staff dashboard 390",
+      "status": 200,
+      "width": 390,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Dasbor - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Dasbor"
+      ],
+      "hasQuickAccess": true,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "citizen login",
+      "pass": true,
+      "route": "/warga"
+    },
+    {
+      "label": "citizen dashboard 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Dasbor - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Dasbor"
+      ],
+      "hasQuickAccess": true,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "citizen dashboard 390",
+      "status": 200,
+      "width": 390,
+      "overflow": false,
+      "logo": "http://127.0.0.1:8185/images/hijauku-logo.png",
+      "logoLoaded": true,
+      "fontLoaded": true,
+      "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+      "title": "Dasbor - Hijauku",
+      "bodyColor": "rgb(248, 250, 252)",
+      "heading": [
+        "Dasbor"
+      ],
+      "hasQuickAccess": true,
+      "pagination": [],
+      "pass": true
+    },
+    {
+      "label": "home authenticated actions",
+      "links": [
+        {
+          "label": "Cara Adopsi",
+          "href": "/"
+        },
+        {
+          "label": "Kegiatan Warga",
+          "href": "/"
+        },
+        {
+          "label": "Ajukan Adopsi",
+          "href": "/warga/adoption-requests/create"
+        },
+        {
+          "label": "Lihat Kegiatan Tersedia",
+          "href": "/warga/activities"
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "errors": []
+}

@@ -41,7 +41,7 @@ Panel gate bukan pengganti Policy. Model baru harus memiliki Policy sebelum Reso
 ### Policy dasar yang sudah dipasang
 
 - Master data dan akun: pengelola saja.
-- Program M01: hanya pengelola yang dapat membuat draf, mengaktifkan program yang datanya lengkap, atau mengarsipkan program berstatus selesai. Aktivasi dan pengarsipan memakai service transaksional serta mencatat aktor, alasan, waktu, dan perubahan status pada `activity_logs`. Arsip tidak menghapus lokasi atau pohon yang terkait.
+- Pada M01, pengelola bisa mengoreksi draf atau menghapus draf tanpa lokasi. Saat aktif, hanya nama dan tujuan yang bisa diubah. Setelah selesai, program dapat diarsipkan. Semua perubahan ini dicatat dalam transaksi, termasuk pelaku, waktu dan alasan.
 - Penugasan: petugas boleh melihat penugasan dengan assignee_id miliknya; tidak dapat mengubah assignment.
 - Pendaftaran kegiatan: warga dapat membuat dan melihat pendaftaran miliknya.
 - Kehadiran M08 direncanakan untuk pengelola pada HAP-29. `ActivityRegistrationPolicy::viewAny()` pada scaffold masih membatasi daftar ke warga; implementasi HAP-29 harus menyesuaikan izin/query yang diperlukan dan menguji manager serta batas record. Panel manager saja tidak mengizinkan daftar secara otomatis.
@@ -98,13 +98,7 @@ Rancangan awal mengusulkan PostgreSQL 18. Untuk starter Sprint 0, PM menetapkan 
 
 ## 8. Yang sudah tersedia dan yang belum
 
-**Sudah tersedia di `main`:** fondasi Laravel/Filament, tiga panel dan gate role, Policy dasar, model/migration awal, seeder demo, beranda publik, serta modul Sprint 1 yang sudah diterima. M01-M02 ada di PR sebelumnya dan PR #20; M04-M05 masuk melalui PR #24; M07-M08 melalui PR #30; M10-M11 melalui PR #28; M13-M14 melalui PR #29. Lima PR anggota tersebut sudah merged dan pemeriksaan CI `main` terbaru lulus. Rincian tampilan per modul dan batas frame Stitch ada di `docs/ui-design.md`.
-
-**Belum masuk `main`:** M03 HJK-007/HJK-008 (HAP-13/HAP-14) sudah selesai dan CI pada branch Yoga lulus, tetapi menunggu PR integrasi Sprint 2 sesuai jadwal. HJK-009/HAP-15 belum dikerjakan. M06, M09, M12, dan M15 juga masih dikerjakan di Sprint 2. Jangan membaca status Jira Done pada branch pribadi sebagai bukti bahwa perubahan sudah ada di `main`.
-
-**M12 HJK-034-HJK-036 pada branch `arif`:** warga dan petugas dapat mengirim laporan untuk pohon yang menjadi hak aksesnya, dengan foto privat dan tingkat penanganan wajib. Pengelola dapat menolak laporan dengan alasan, atau memilih petugas lapangan aktif untuk mengubah status `submitted` menjadi `in_progress`. Petugas yang ditugaskan dapat mengisi catatan penyelesaian dan mengubah status menjadi `resolved`. Actor, transisi, waktu, alasan/catatan, dan penugasan tercatat melalui `activity_logs`; pelapor tetap dapat melihat status dan catatan. Perubahan ini belum masuk `main`.
-
-**Belum dianggap selesai:** story Sprint 2 yang masih In Progress/To Do, tes UAT lintas modul setelah integrasi PR, pemeriksaan deploy dan dokumentasi rilis. Pekerjaan tambahan seperti filter ownership, upload bukti privat, dashboard berisi metrik, dan notifikasi hanya dikerjakan jika acceptance story mencakupnya. Fitur tidak dianggap selesai hanya karena tabel/model atau shell panel tersedia.
+Modul M01 sampai M15 sudah terhubung di aplikasi. Lihat [aturan perubahan per modul](audit-crud.md) dan [acuan tampilan](ui-design.md). Untuk memastikan versi yang berjalan, cocokkan revisi server dengan commit rilis di GitHub.
 
 Program adalah master data yang bisa dilihat lintas pengelola. `created_by` mencatat pembuat, dan status awal selalu `draft` (HJK-001). Pengelola mengaktifkan draf setelah nama, tujuan, dan periode lolos validasi (HJK-002). Mulai tanggal akhir program menurut kalender aplikasi (WIB), pengelola dapat memilih **Selesaikan** untuk mengubah status `active` menjadi `completed` (HAP-74). Setelah itu, pengelola dapat memilih **Arsipkan** (HJK-003). Program, lokasi, dan pohon tetap tersimpan. Setiap transisi mengambil aktor dari sesi, meminta alasan, dan mencatat perubahan beserta waktunya dalam transaksi.
 

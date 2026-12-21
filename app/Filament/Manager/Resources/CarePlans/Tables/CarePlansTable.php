@@ -5,6 +5,7 @@ namespace App\Filament\Manager\Resources\CarePlans\Tables;
 use App\Actions\CarePlans\CancelCarePlan;
 use App\Actions\CarePlans\CorrectCarePlan;
 use App\Actions\CarePlans\UpdateCarePlanPriority;
+use App\Filament\Shared\Actions\RecordActions;
 use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\CarePlan;
 use App\Models\Site;
@@ -25,6 +26,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class CarePlansTable
 {
@@ -216,6 +218,8 @@ class CarePlansTable
                 $actor = auth()->user();
 
                 DB::transaction(function () use ($record, $actor): void {
+                    $record = CarePlan::query()->lockForUpdate()->findOrFail($record->getKey());
+                    Gate::forUser($actor)->authorize('publish', $record);
                     $oldStatus = $record->status;
                     $record->status = 'published';
                     $record->save();
@@ -346,14 +350,7 @@ class CarePlansTable
                 ->visible(fn (CarePlan $record): bool => in_array($record->status, ['draft', 'published'], true)),
 
             // Hapus Draf (HANYA untuk status draft, TIDAK untuk rencana yang sudah berjalan/dibatalkan - AC 1 HJK-039)
-            DeleteAction::make('delete_draft')
-                ->label('Hapus Draf')
-                ->icon(Heroicon::OutlinedTrash)
-                ->color('danger')
-                ->modalHeading('Hapus Draf Rencana Perawatan')
-                ->modalDescription('Apakah Anda yakin ingin menghapus draf ini secara permanen?')
-                ->modalSubmitActionLabel('Ya, Hapus Draf')
-                ->visible(fn (CarePlan $record): bool => $record->status === 'draft'),
+            RecordActions::delete('Hapus Draf Rencana Perawatan', 'Hanya draf tanpa laporan perawatan yang bisa dihapus.', 'delete_draft')->label('Hapus Draf'),
 
             // Aliasing internal untuk kompatibilitas skema lama (hidden agar tidak duplikat di menu UI)
             DeleteAction::make('delete_more')

@@ -11,30 +11,33 @@ class ProgramForm
 {
     public static function configure(Schema $schema): Schema
     {
-        return $schema
-            ->components([
-                TextInput::make('name')
-                    ->label('Nama program')
-                    ->required()
-                    ->maxLength(255),
-                Textarea::make('objective')
-                    ->label('Tujuan program')
-                    ->required()
-                    ->rows(4)
-                    ->columnSpanFull(),
-                DatePicker::make('starts_on')
-                    ->label('Tanggal mulai')
-                    ->required()
-                    ->native(false),
-                DatePicker::make('ends_on')
-                    ->label('Tanggal akhir')
-                    ->required()
-                    ->after('starts_on')
-                    ->native(false)
-                    ->validationMessages([
-                        'after' => 'Tanggal akhir harus setelah tanggal mulai.',
-                    ]),
-            ])
-            ->columns(2);
+        return $schema->components(self::fields())->columns(2);
+    }
+
+    public static function fields(bool $lockDates = false): array
+    {
+        return [
+            TextInput::make('name')
+                ->label('Nama program')
+                ->required()
+                ->maxLength(255),
+            Textarea::make('objective')
+                ->label('Tujuan program')
+                ->required()
+                ->rows(4)
+                ->columnSpanFull(),
+            DatePicker::make('starts_on')->disabled($lockDates)
+                ->label('Tanggal mulai')
+                ->required()
+                ->native(false),
+            DatePicker::make('ends_on')->disabled($lockDates)
+                ->label('Tanggal akhir')
+                ->required()
+                ->after('starts_on')
+                ->native(false)
+                ->validationMessages([
+                    'after' => 'Tanggal akhir harus setelah tanggal mulai.',
+                ]),
+        ];
     }
 }

@@ -1,0 +1,30 @@
+[
+  {
+    "route": "programs",
+    "before": 1,
+    "after": 1,
+    "search": "",
+    "pass": true
+  },
+  {
+    "route": "sites",
+    "before": 1,
+    "after": 1,
+    "search": "",
+    "pass": true
+  },
+  {
+    "route": "plots",
+    "before": 1,
+    "after": 1,
+    "search": "",
+    "pass": true
+  },
+  {
+    "route": "mobile-brand",
+    "visible": true,
+    "loaded": true,
+    "overflow": false,
+    "pass": true
+  }
+]

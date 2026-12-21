@@ -108,7 +108,7 @@ Di isi PR, sertakan:
 - screenshot bila UI berubah;
 - risiko, batasan, atau pekerjaan lanjutan.
 
-Anggota meminta review dari @mygads dan tidak merge PR sendiri. Satu PR menghubungkan seluruh HAP yang diselesaikan anggota pada sprint tersebut. Jika ada story yang belum siap, jangan menyatakan story itu Done dan jangan mencantumkan pekerjaannya sebagai selesai di PR.
+Anggota meminta review dan approval dari @mygads. Setelah approval, CI, percakapan review, dan syarat branch protection semuanya lulus, penulis PR boleh menggabungkan PR-nya sendiri. Satu PR menghubungkan seluruh HAP yang diselesaikan anggota pada sprint tersebut. Jika ada story yang belum siap, jangan menyatakan story itu Done dan jangan mencantumkan pekerjaannya sebagai selesai di PR.
 
 ## 7. Review dan merge
 
@@ -117,7 +117,7 @@ Anggota meminta review dari @mygads dan tidak merge PR sendiri. Satu PR menghubu
 - PR anggota wajib mendapat satu approval dari PM.
 - Kebijakan tim membolehkan PR yang dibuat PM tanpa self-approval, lalu PM dapat memakai admin bypass setelah CI lulus. Periksa gate pada PR karena aturan GitHub yang aktif bisa tetap meminta satu approval; jangan menganggap bypass sudah terjadi sebelum status PR mengonfirmasinya.
 - Selesaikan semua komentar dan percakapan review. Penulis memperbaiki kode dan menyelesaikan konflik pada branch personalnya.
-- Hanya PM yang menggabungkan PR ke `main`. Riwayat PR repo saat ini memakai merge commit; pertahankan cara itu agar branch personal dapat disinkronkan tanpa force push.
+- Penulis PR menggabungkan PR miliknya setelah approval PM, CI terbaru lulus, percakapan review selesai, dan branch mengikuti `main` terbaru. Jangan merge PR anggota sebelum seluruh syarat itu terpenuhi. Riwayat PR repo saat ini memakai merge commit; pertahankan cara itu agar branch personal dapat disinkronkan tanpa force push.
 - Jangan hapus branch personal setelah merge. Tarik `main` terbaru ke branch personal sebelum mengambil story berikutnya.
 - Hapus remote branch sementara hanya setelah PR terkait merged/closed, tidak ada PR terbuka lain yang memakai branch itu, dan `git log origin/main..branch-lama` tidak menunjukkan commit unik. Pemilik branch mengonfirmasi tidak ada pekerjaan lokal yang belum dipindahkan. Jangan hapus branch personal.
 - Bila review atau CI integrasi menemukan acceptance yang gagal, kembalikan story terkait ke In Progress. Perbaiki di branch pemilik, push, jalankan tes ulang, lalu perbarui PR.

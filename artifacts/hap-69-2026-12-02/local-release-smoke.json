@@ -1,0 +1,9 @@
+{
+  "Environment": "production",
+  "Health": 200,
+  "Login": 200,
+  "Asset": 200,
+  "SessionDriver": "database",
+  "Database": "isolated SQLite",
+  "ConfigCache": true
+}

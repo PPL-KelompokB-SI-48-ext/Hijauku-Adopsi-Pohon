@@ -1,0 +1,64 @@
+[
+  {
+    "label": "M01-03 page size programs",
+    "first": "20",
+    "options": [
+      "20",
+      "50"
+    ],
+    "fifty": "50",
+    "twenty": "20",
+    "pass": true
+  },
+  {
+    "label": "M01-03 filter and reset programs",
+    "filterText": "Draf",
+    "pass": false
+  },
+  {
+    "label": "M01-03 page size sites",
+    "first": "20",
+    "options": [
+      "20",
+      "50"
+    ],
+    "fifty": "50",
+    "twenty": "20",
+    "pass": true
+  },
+  {
+    "label": "M01-03 filter and reset sites",
+    "pass": false,
+    "error": "locator.waitFor: Timeout 15000ms exceeded."
+  },
+  {
+    "label": "read-only detail sites",
+    "editableFields": 0,
+    "pass": true
+  },
+  {
+    "label": "M01-03 page size plots",
+    "first": "20",
+    "options": [
+      "20",
+      "50"
+    ],
+    "fifty": "50",
+    "twenty": "20",
+    "pass": true
+  },
+  {
+    "label": "M01-03 filter and reset plots",
+    "pass": false,
+    "error": "locator.waitFor: Timeout 15000ms exceeded."
+  },
+  {
+    "label": "read-only detail plots",
+    "editableFields": 0,
+    "pass": true
+  },
+  {
+    "label": "logout manager",
+    "pass": true
+  }
+]

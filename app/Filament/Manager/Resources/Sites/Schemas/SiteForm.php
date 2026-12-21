@@ -2,6 +2,8 @@
 
 namespace App\Filament\Manager\Resources\Sites\Schemas;
 
+use App\Models\Program;
+use App\Models\Site;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -25,7 +27,10 @@ class SiteForm
         $components = [
             Select::make('program_id')
                 ->label('Program induk')
-                ->relationship('program', 'name')
+                ->options(fn () => Program::query()->orderBy('name')->pluck('name', 'id'))
+                ->disabled(fn (?Site $record) => $includeReason && ($record?->plots_count > 0 || $record?->activities_count > 0))
+                ->dehydrated()
+                ->helperText(fn (?Site $record) => $includeReason && ($record?->plots_count > 0 || $record?->activities_count > 0) ? 'Program induk terkunci karena lokasi sudah dipakai.' : null)
                 ->required()
                 ->searchable()
                 ->preload()
