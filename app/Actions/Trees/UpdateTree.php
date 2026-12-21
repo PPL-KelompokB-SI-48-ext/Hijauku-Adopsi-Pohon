@@ -38,72 +38,17 @@ class UpdateTree
                 ->lockForUpdate()
                 ->findOrFail($tree->getKey());
 
-            if (isset($validated['code']) && $validated['code'] !== $lockedTree->code) {
-                if ($lockedTree->hasTransactions()) {
-                    throw ValidationException::withMessages([
-                        'code' => 'Kode pohon tidak dapat diubah karena pohon sudah memiliki riwayat transaksi.',
-                    ]);
-                }
-            }
+            $this->ensureCodeCanChange($lockedTree, $validated);
 
             if (isset($validated['plot_id']) && (int) $validated['plot_id'] !== (int) $lockedTree->plot_id) {
-                $currentPlot = Plot::query()->findOrFail($lockedTree->plot_id);
-                $targetPlot = Plot::query()
-                    ->lockForUpdate()
-                    ->findOrFail($validated['plot_id']);
-
-                if ((int) $targetPlot->site_id !== (int) $currentPlot->site_id) {
-                    $hasConflictingActiveAssignment = $lockedTree->fieldAssignments()
-                        ->whereIn('status', [
-                            FieldAssignment::STATUS_ASSIGNED,
-                            FieldAssignment::STATUS_CONFIRMED,
-                        ])
-                        ->whereHas('activity', fn ($query) => $query->where('site_id', '!=', $targetPlot->site_id))
-                        ->exists();
-
-                    if ($hasConflictingActiveAssignment) {
-                        throw ValidationException::withMessages([
-                            'plot_id' => 'Pohon tidak dapat dipindahkan ke lokasi lain karena masih memiliki penugasan lapangan aktif pada lokasi kegiatan saat ini.',
-                        ]);
-                    }
-                }
-
-                if ($targetPlot->status !== 'open') {
-                    throw ValidationException::withMessages([
-                        'plot_id' => "Petak {$targetPlot->code} sedang tidak dibuka untuk penanaman.",
-                    ]);
-                }
-
-                if ($targetPlot->trees()->count() >= (int) $targetPlot->capacity) {
-                    throw ValidationException::withMessages([
-                        'plot_id' => "Petak {$targetPlot->code} sudah mencapai kapasitas maksimum ({$targetPlot->capacity} pohon).",
-                    ]);
-                }
+                $this->ensurePlotCanAcceptTree($lockedTree, (int) $validated['plot_id']);
             }
 
-            $oldAttributes = [
-                'species_id' => $lockedTree->species_id,
-                'plot_id' => $lockedTree->plot_id,
-                'batch_id' => $lockedTree->batch_id,
-                'code' => $lockedTree->code,
-                'planted_on' => $lockedTree->planted_on?->toDateString(),
-                'initial_condition' => $lockedTree->initial_condition,
-            ];
+            $oldAttributes = $this->snapshotAttributes($lockedTree);
 
             $lockedTree->fill($validated);
-            $changes = $lockedTree->getDirty();
-
-            if (! empty($changes)) {
+            if ($lockedTree->isDirty()) {
                 $lockedTree->save();
-
-                $newAttributes = [
-                    'species_id' => $lockedTree->species_id,
-                    'plot_id' => $lockedTree->plot_id,
-                    'batch_id' => $lockedTree->batch_id,
-                    'code' => $lockedTree->code,
-                    'planted_on' => $lockedTree->planted_on?->toDateString(),
-                    'initial_condition' => $lockedTree->initial_condition,
-                ];
 
                 $lockedTree->activityLogs()->create([
                     'actor_id' => $actor->getKey(),
@@ -112,7 +57,7 @@ class UpdateTree
                     'to_status' => $lockedTree->initial_condition,
                     'metadata' => [
                         'old' => $oldAttributes,
-                        'new' => $newAttributes,
+                        'new' => $this->snapshotAttributes($lockedTree),
                         'reason' => $reason,
                     ],
                 ]);
@@ -120,6 +65,73 @@ class UpdateTree
 
             return $lockedTree;
         });
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function ensureCodeCanChange(Tree $lockedTree, array $validated): void
+    {
+        if (! isset($validated['code']) || $validated['code'] === $lockedTree->code) {
+            return;
+        }
+
+        if ($lockedTree->hasTransactions()) {
+            throw ValidationException::withMessages([
+                'code' => 'Kode pohon tidak dapat diubah karena pohon sudah memiliki riwayat transaksi.',
+            ]);
+        }
+    }
+
+    private function ensurePlotCanAcceptTree(Tree $lockedTree, int $targetPlotId): void
+    {
+        $currentPlot = Plot::query()->findOrFail($lockedTree->plot_id);
+        $targetPlot = Plot::query()
+            ->lockForUpdate()
+            ->findOrFail($targetPlotId);
+
+        if ((int) $targetPlot->site_id !== (int) $currentPlot->site_id) {
+            $hasConflictingActiveAssignment = $lockedTree->fieldAssignments()
+                ->whereIn('status', [
+                    FieldAssignment::STATUS_ASSIGNED,
+                    FieldAssignment::STATUS_CONFIRMED,
+                ])
+                ->whereHas('activity', fn ($query) => $query->where('site_id', '!=', $targetPlot->site_id))
+                ->exists();
+
+            if ($hasConflictingActiveAssignment) {
+                throw ValidationException::withMessages([
+                    'plot_id' => 'Pohon tidak dapat dipindahkan ke lokasi lain karena masih memiliki penugasan lapangan aktif pada lokasi kegiatan saat ini.',
+                ]);
+            }
+        }
+
+        if ($targetPlot->status !== 'open') {
+            throw ValidationException::withMessages([
+                'plot_id' => "Petak {$targetPlot->code} sedang tidak dibuka untuk penanaman.",
+            ]);
+        }
+
+        if ($targetPlot->trees()->count() >= (int) $targetPlot->capacity) {
+            throw ValidationException::withMessages([
+                'plot_id' => "Petak {$targetPlot->code} sudah mencapai kapasitas maksimum ({$targetPlot->capacity} pohon).",
+            ]);
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function snapshotAttributes(Tree $tree): array
+    {
+        return [
+            'species_id' => $tree->species_id,
+            'plot_id' => $tree->plot_id,
+            'batch_id' => $tree->batch_id,
+            'code' => $tree->code,
+            'planted_on' => $tree->planted_on?->toDateString(),
+            'initial_condition' => $tree->initial_condition,
+        ];
     }
 
     /**
