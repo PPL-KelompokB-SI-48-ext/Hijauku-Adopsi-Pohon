@@ -17,6 +17,7 @@ use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\BaseFilter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -41,7 +42,8 @@ class WorkflowTableComponents
     {
         return $table
             ->columns($config['columns'])
-            ->filters($config['filters'])
+            ->filters($config['filters'], layout: FiltersLayout::AboveContent)
+            ->deferFilters(false)
             ->recordActionsColumnLabel('Aksi')
             ->recordActions($config['actions'])
             ->searchPlaceholder($config['searchPlaceholder'])

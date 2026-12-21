@@ -6,10 +6,41 @@ use App\Models\CarePlan;
 use App\Models\FieldAssignment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 trait HandlesCarePlanAudit
 {
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @param  array<string, array<int, string>>  $extraRules
+     * @param  array<string, string>  $extraMessages
+     * @return array<string, mixed>
+     */
+    private function authorizeAndValidateReason(
+        User $actor,
+        CarePlan $plan,
+        array $attributes,
+        string $reasonLabel,
+        array $extraRules = [],
+        array $extraMessages = [],
+    ): array {
+        Gate::forUser($actor)->authorize('update', $plan);
+        $attributes = $this->trimStringAttribute($attributes, 'reason');
+
+        $rules = array_merge($extraRules, [
+            'reason' => ['bail', 'required', 'string', 'min:3', 'max:500'],
+        ]);
+        $messages = array_merge($extraMessages, [
+            'reason.required' => "{$reasonLabel} wajib diisi.",
+            'reason.min' => "{$reasonLabel} minimal 3 karakter.",
+            'reason.max' => "{$reasonLabel} maksimal 500 karakter.",
+        ]);
+
+        return Validator::make($attributes, $rules, $messages)->validate();
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      * @return array<string, mixed>
@@ -40,21 +71,40 @@ trait HandlesCarePlanAudit
     /**
      * @param  callable(CarePlan): array{action: string, from_status: ?string, to_status: ?string, metadata: array<string, mixed>}  $mutate
      */
-    private function persistCarePlanWithAudit(User $actor, CarePlan $plan, callable $mutate): CarePlan
+    private function persistLockedCarePlanUpdate(User $actor, CarePlan $plan, callable $mutate): CarePlan
     {
         return DB::transaction(function () use ($actor, $plan, $mutate): CarePlan {
-            $audit = $mutate($plan);
-            $plan->save();
+            $locked = CarePlan::query()->lockForUpdate()->findOrFail($plan->getKey());
+            Gate::forUser($actor)->authorize('update', $locked);
 
-            $plan->activityLogs()->create([
-                'actor_id' => $actor->getKey(),
-                'action' => $audit['action'],
-                'from_status' => $audit['from_status'],
-                'to_status' => $audit['to_status'],
-                'metadata' => $audit['metadata'],
-            ]);
-
-            return $plan;
+            return $this->saveAndLogCarePlan($actor, $locked, $mutate);
         });
+    }
+
+    /**
+     * @param  callable(CarePlan): array{action: string, from_status: ?string, to_status: ?string, metadata: array<string, mixed>}  $mutate
+     */
+    private function persistCarePlanWithAudit(User $actor, CarePlan $plan, callable $mutate): CarePlan
+    {
+        return DB::transaction(fn (): CarePlan => $this->saveAndLogCarePlan($actor, $plan, $mutate));
+    }
+
+    /**
+     * @param  callable(CarePlan): array{action: string, from_status: ?string, to_status: ?string, metadata: array<string, mixed>}  $mutate
+     */
+    private function saveAndLogCarePlan(User $actor, CarePlan $plan, callable $mutate): CarePlan
+    {
+        $audit = $mutate($plan);
+        $plan->save();
+
+        $plan->activityLogs()->create([
+            'actor_id' => $actor->getKey(),
+            'action' => $audit['action'],
+            'from_status' => $audit['from_status'],
+            'to_status' => $audit['to_status'],
+            'metadata' => $audit['metadata'],
+        ]);
+
+        return $plan;
     }
 }

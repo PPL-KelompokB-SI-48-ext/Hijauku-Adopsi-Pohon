@@ -2,14 +2,13 @@
 
 namespace App\Actions\CareRecords;
 
-use App\Actions\CareRecords\Concerns\HandlesCareRecordReview;
+use App\Actions\Concerns\HandlesSubmissionReview;
 use App\Models\CareRecord;
 use App\Models\User;
-use Illuminate\Support\Facades\Validator;
 
 class ReturnCareRecord
 {
-    use HandlesCareRecordReview;
+    use HandlesSubmissionReview;
 
     /**
      * Kembalikan / tolak realisasi perawatan dengan catatan alasan yang wajib diisi.
@@ -23,34 +22,22 @@ class ReturnCareRecord
      */
     public function handle(User $actor, CareRecord $record, array $attributes): CareRecord
     {
-        if (isset($attributes['review_note']) && is_string($attributes['review_note'])) {
-            $attributes['review_note'] = trim($attributes['review_note']);
-        }
+        $reviewNote = $this->validateReturnNote($attributes, 'Alasan penolakan');
 
-        $data = Validator::make($attributes, [
-            'review_note' => ['bail', 'required', 'string', 'min:5', 'max:1000'],
-        ], [
-            'review_note.required' => 'Alasan penolakan wajib diisi.',
-            'review_note.string' => 'Alasan penolakan harus berupa teks.',
-            'review_note.min' => 'Alasan penolakan minimal 5 karakter.',
-            'review_note.max' => 'Alasan penolakan maksimal 1000 karakter.',
-        ])->validate();
-
-        return $this->transitionReviewedCareRecord(
-            actor: $actor,
-            record: $record,
-            transition: [
-                'allowed_statuses' => ['submitted', 'verified'],
-                'invalid_status_message' => 'Hanya realisasi perawatan berstatus diajukan atau terverifikasi yang dapat dikembalikan.',
-                'audit_action' => 'care_record.returned',
-                'to_status' => 'returned',
-                'metadata' => [
-                    'reason' => $data['review_note'],
-                ],
+        /** @var CareRecord */
+        return $this->transitionReviewedSubmission($record, [
+            'actor' => $actor,
+            'owner_column' => 'performed_by',
+            'self_verify_message' => 'Verifikator harus berbeda dari pengirim laporan.',
+            'allowed_statuses' => ['submitted', 'verified'],
+            'invalid_status_message' => 'Hanya realisasi perawatan berstatus diajukan atau terverifikasi yang dapat dikembalikan.',
+            'audit_action' => 'care_record.returned',
+            'to_status' => 'returned',
+            'metadata' => [
+                'reason' => $reviewNote,
             ],
-            applyTransition: function (CareRecord $target) use ($data): void {
-                $target->review_note = $data['review_note'];
-            },
-        );
+        ], function (CareRecord $target) use ($reviewNote): void {
+            $target->review_note = $reviewNote;
+        });
     }
 }
