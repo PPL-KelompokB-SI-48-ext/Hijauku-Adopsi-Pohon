@@ -7,8 +7,6 @@ use App\Models\Plot;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class UpdatePlantingBatch
@@ -29,48 +27,7 @@ class UpdatePlantingBatch
             ]);
         }
 
-        $targetPlotId = isset($attributes['plot_id']) ? (int) $attributes['plot_id'] : (int) $batch->plot_id;
-
-        $input = array_intersect_key($attributes, array_flip([
-            'plot_id',
-            'code',
-            'planted_on',
-            'notes',
-        ]));
-
-        if (isset($input['code']) && is_string($input['code'])) {
-            $input['code'] = trim($input['code']);
-        }
-
-        if (array_key_exists('notes', $input) && is_string($input['notes'])) {
-            $input['notes'] = trim($input['notes']);
-            if ($input['notes'] === '') {
-                $input['notes'] = null;
-            }
-        }
-
-        $validated = Validator::make($input, [
-            'plot_id' => ['sometimes', 'required', 'exists:plots,id'],
-            'code' => [
-                'sometimes',
-                'required',
-                'string',
-                'max:40',
-                Rule::unique('planting_batches', 'code')
-                    ->where('plot_id', $targetPlotId)
-                    ->ignore($batch->getKey()),
-            ],
-            'planted_on' => ['sometimes', 'required', 'date', 'before_or_equal:today'],
-            'notes' => ['nullable', 'string'],
-        ], [
-            'code.required' => 'Kode kelompok wajib diisi.',
-            'code.unique' => 'Kode kelompok sudah digunakan pada petak ini.',
-            'code.max' => 'Kode kelompok maksimal 40 karakter.',
-            'planted_on.required' => 'Tanggal tanam wajib diisi.',
-            'planted_on.before_or_equal' => 'Tanggal tanam tidak boleh di masa depan.',
-            'plot_id.required' => 'Petak wajib dipilih.',
-            'plot_id.exists' => 'Petak yang dipilih tidak valid.',
-        ])->validate();
+        $validated = PlantingBatchInput::validate($attributes, $batch);
 
         return DB::transaction(function () use ($actor, $batch, $validated, $reason): PlantingBatch {
             $lockedBatch = PlantingBatch::query()

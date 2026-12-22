@@ -16,69 +16,23 @@ use Filament\Tables\Table;
 
 class AdoptionRequestsTable
 {
+    private const STATUSES = [
+        'submitted' => 'Menunggu Keputusan',
+        'approved' => 'Disetujui',
+        'rejected' => 'Ditolak',
+        'withdrawn' => 'Ditarik',
+    ];
+
     public static function configure(Table $table): Table
     {
         return ListControls::apply($table, 'Cari pemohon atau kode pohon...')
-            ->columns([
-                TextColumn::make('requester.name')
-                    ->label('Nama Pemohon')
-                    ->searchable()
-                    ->sortable(),
-
-                TextColumn::make('tree.code')
-                    ->label('Kode Pohon')
-                    ->description(fn (AdoptionRequest $record): ?string => $record->tree
-                        ? $record->tree->species?->name
-                        : null)
-                    ->searchable()
-                    ->sortable(),
-
-                TextColumn::make('reason')
-                    ->label('Alasan Pengajuan')
-                    ->limit(60)
-                    ->wrap(),
-
-                TextColumn::make('status')
-                    ->label('Status')
-                    ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'draft' => 'Draf',
-                        'submitted' => 'Menunggu Keputusan',
-                        'approved' => 'Disetujui',
-                        'rejected' => 'Ditolak',
-                        'withdrawn' => 'Ditarik',
-                        default => str($state)->headline()->toString(),
-                    })
-                    ->color(fn (string $state): string => match ($state) {
-                        'draft' => 'gray',
-                        'submitted' => 'warning',
-                        'approved' => 'success',
-                        'rejected', 'withdrawn' => 'danger',
-                        default => 'gray',
-                    }),
-
-                TextColumn::make('decision_reason')
-                    ->label('Alasan Keputusan')
-                    ->state(fn (AdoptionRequest $record): string => $record->decision_reason ?: '-')
-                    ->limit(60)
-                    ->wrap(),
-
-                TextColumn::make('created_at')
-                    ->label('Tanggal Pengajuan')
-                    ->dateTime('d M Y H:i')
-                    ->sortable(),
-            ])
+            ->columns(self::columns())
             ->filters([
                 SelectFilter::make('status')
                     ->label('Status')
                     ->placeholder('Semua Status')
                     ->native(false)
-                    ->options([
-                        'submitted' => 'Menunggu Keputusan',
-                        'approved' => 'Disetujui',
-                        'rejected' => 'Ditolak',
-                        'withdrawn' => 'Ditarik',
-                    ]),
+                    ->options(self::STATUSES),
             ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
@@ -90,34 +44,17 @@ class AdoptionRequestsTable
                         TextEntry::make('reviewer.name')->label('Pemeriksa')->placeholder('Belum ada'),
                         TextEntry::make('decision_reason')->label('Alasan keputusan')->placeholder('Belum ada'),
                     ]),
-                Action::make('approve')
+                self::decision('approve')
                     ->label('Setujui')
-                    ->button()
                     ->color('success')
-                    ->size('xs')
                     ->requiresConfirmation()
                     ->modalHeading('Setujui Permohonan Adopsi')
                     ->modalDescription('Apakah Anda yakin ingin menyetujui permohonan adopsi ini?')
-                    ->modalSubmitActionLabel('Ya, Setujui')
-                    ->visible(fn (AdoptionRequest $record): bool => $record->status === 'submitted'
-                        && (bool) (auth()->user()?->can('review', $record) ?? false))
-                    ->action(function (AdoptionRequest $record): void {
-                        $actor = auth()->user();
+                    ->modalSubmitActionLabel('Ya, Setujui'),
 
-                        abort_unless($actor instanceof User, 403);
-
-                        app(DecideAdoptionRequestAction::class)->handle(
-                            $actor,
-                            $record,
-                            ['decision' => 'approved']
-                        );
-                    }),
-
-                Action::make('reject')
+                self::decision('reject')
                     ->label('Tolak')
-                    ->button()
                     ->color('danger')
-                    ->size('xs')
                     ->modalHeading('Tolak Permohonan Adopsi')
                     ->modalDescription('Masukkan alasan penolakan permohonan adopsi.')
                     ->modalSubmitActionLabel('Tolak Permohonan')
@@ -128,26 +65,75 @@ class AdoptionRequestsTable
                             ->required()
                             ->maxLength(1000)
                             ->rows(4),
-                    ])
-                    ->visible(fn (AdoptionRequest $record): bool => $record->status === 'submitted'
-                        && (bool) (auth()->user()?->can('review', $record) ?? false))
-                    ->action(function (AdoptionRequest $record, array $data): void {
-                        $actor = auth()->user();
-
-                        abort_unless($actor instanceof User, 403);
-
-                        app(DecideAdoptionRequestAction::class)->handle(
-                            $actor,
-                            $record,
-                            [
-                                'decision' => 'rejected',
-                                'decision_reason' => $data['decision_reason'],
-                            ]
-                        );
-                    }),
+                    ]),
             ])
             ->emptyStateHeading('Belum ada permohonan adopsi')
             ->emptyStateDescription('Permohonan adopsi dari warga akan muncul di halaman ini.')
             ->defaultSort('created_at', 'desc');
+    }
+
+    private static function decision(string $name): Action
+    {
+        return Action::make($name)
+            ->button()
+            ->size('xs')
+            ->visible(fn (AdoptionRequest $record): bool => $record->status === 'submitted'
+                && (bool) auth()->user()?->can('review', $record))
+            ->action(function (AdoptionRequest $record, array $data) use ($name): void {
+                $actor = auth()->user();
+                abort_unless($actor instanceof User, 403);
+
+                $decision = $name === 'approve'
+                    ? ['decision' => 'approved']
+                    : ['decision' => 'rejected', 'decision_reason' => $data['decision_reason'] ?? null];
+
+                app(DecideAdoptionRequestAction::class)->handle($actor, $record, $decision);
+            });
+    }
+
+    private static function columns(): array
+    {
+        return [
+            TextColumn::make('requester.name')
+                ->label('Nama Pemohon')
+                ->searchable()
+                ->sortable(),
+
+            TextColumn::make('tree.code')
+                ->label('Kode Pohon')
+                ->description(fn (AdoptionRequest $record): ?string => $record->tree?->species?->name)
+                ->searchable()
+                ->sortable(),
+
+            TextColumn::make('reason')
+                ->label('Alasan Pengajuan')
+                ->limit(60)
+                ->wrap(),
+
+            TextColumn::make('status')
+                ->label('Status')
+                ->badge()
+                ->formatStateUsing(fn (string $state): string => $state === 'draft'
+                    ? 'Draf'
+                    : (self::STATUSES[$state] ?? str($state)->headline()->toString()))
+                ->color(fn (string $state): string => match ($state) {
+                    'draft' => 'gray',
+                    'submitted' => 'warning',
+                    'approved' => 'success',
+                    'rejected', 'withdrawn' => 'danger',
+                    default => 'gray',
+                }),
+
+            TextColumn::make('decision_reason')
+                ->label('Alasan Keputusan')
+                ->state(fn (AdoptionRequest $record): string => $record->decision_reason ?: '-')
+                ->limit(60)
+                ->wrap(),
+
+            TextColumn::make('created_at')
+                ->label('Tanggal Pengajuan')
+                ->dateTime('d M Y H:i')
+                ->sortable(),
+        ];
     }
 }
