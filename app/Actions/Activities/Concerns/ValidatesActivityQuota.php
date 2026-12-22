@@ -11,7 +11,7 @@ trait ValidatesActivityQuota
     /**
      * @return list<string|int>
      */
-    protected function quotaRules(): array
+    public static function quotaRules(): array
     {
         return ['nullable', 'integer', 'min:1', 'max:65535'];
     }
@@ -19,7 +19,7 @@ trait ValidatesActivityQuota
     /**
      * @return array<string, string>
      */
-    protected function quotaMessages(): array
+    public static function quotaMessages(): array
     {
         return [
             'quota.integer' => 'Kuota berupa bilangan positif bila diisi.',
@@ -28,7 +28,7 @@ trait ValidatesActivityQuota
         ];
     }
 
-    protected function normalizeRawQuota(mixed $rawQuota): mixed
+    public static function normalizeRawQuota(mixed $rawQuota): mixed
     {
         return ($rawQuota === '' || $rawQuota === null) ? null : $rawQuota;
     }
@@ -44,9 +44,9 @@ trait ValidatesActivityQuota
             : ($attributes['quota'] ?? null);
 
         $validated = Validator::make(
-            ['quota' => $this->normalizeRawQuota($rawQuota)],
-            ['quota' => $this->quotaRules()],
-            $this->quotaMessages(),
+            ['quota' => self::normalizeRawQuota($rawQuota)],
+            ['quota' => self::quotaRules()],
+            self::quotaMessages(),
         )->validate();
 
         $newQuota = $validated['quota'];

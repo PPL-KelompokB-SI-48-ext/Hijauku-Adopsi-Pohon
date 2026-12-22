@@ -2,6 +2,7 @@
 
 namespace App\Actions\Activities;
 
+use App\Actions\Activities\Concerns\ValidatesActivityQuota;
 use App\Models\Activity;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\Validator;
 
 class CreateDraftActivity
 {
+    use ValidatesActivityQuota;
+
     /**
      * Create a draft activity and its initial audit event.
      *
@@ -43,8 +46,8 @@ class CreateDraftActivity
             }
         }
 
-        if (array_key_exists('quota', $attributes) && ($attributes['quota'] === '' || $attributes['quota'] === null)) {
-            $attributes['quota'] = null;
+        if (array_key_exists('quota', $attributes)) {
+            $attributes['quota'] = self::normalizeRawQuota($attributes['quota']);
         }
 
         return Validator::make($attributes, [
@@ -53,8 +56,8 @@ class CreateDraftActivity
             'kind' => ['required', 'string', 'max:32'],
             'starts_at' => ['bail', 'required', 'date'],
             'ends_at' => ['bail', 'required', 'date', 'after:starts_at'],
-            'quota' => ['nullable', 'integer', 'min:1', 'max:65535'],
-        ], [
+            'quota' => self::quotaRules(),
+        ], array_merge([
             'title.required' => 'Judul kegiatan wajib diisi.',
             'site_id.required' => 'Kegiatan wajib terikat pada satu lokasi.',
             'site_id.exists' => 'Lokasi yang dipilih tidak valid.',
@@ -64,10 +67,7 @@ class CreateDraftActivity
             'ends_at.required' => 'Waktu selesai kegiatan wajib diisi.',
             'ends_at.date' => 'Waktu selesai harus berupa tanggal dan waktu yang valid.',
             'ends_at.after' => 'Waktu akhir harus setelah waktu awal.',
-            'quota.integer' => 'Kuota berupa bilangan positif bila diisi.',
-            'quota.min' => 'Kuota berupa bilangan positif bila diisi.',
-            'quota.max' => 'Kuota peserta tidak boleh melebihi 65535.',
-        ])->validate();
+        ], self::quotaMessages()))->validate();
     }
 
     /**
