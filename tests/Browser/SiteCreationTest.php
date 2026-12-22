@@ -39,7 +39,9 @@ class SiteCreationTest extends DuskTestCase
                 ->assertVisible('.fi-ta-search-field')
                 ->assertScript('(() => { const filter = document.querySelector(".fi-ta-filters-above-content-ctn .fi-select-input-btn"); return filter && filter.getBoundingClientRect().width > 0; })()')
                 ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
-                ->assertScript('(() => { const table = document.querySelector(".fi-ta-content-ctn"); return table && table.scrollWidth > table.clientWidth; })()');
+                ->assertVisible('.fi-ta-table-stacked-on-mobile .fi-ta-cell-label')
+                ->assertVisible('.fi-ta-table-stacked-on-mobile tbody .fi-ta-actions')
+                ->assertScript('(() => { const table = document.querySelector(".fi-ta-content-ctn"); return table && table.scrollWidth <= table.clientWidth + 1; })()');
         });
     }
 

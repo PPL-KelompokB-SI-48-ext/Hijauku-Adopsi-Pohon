@@ -220,7 +220,7 @@ class TreeIssueWorkflowTest extends DuskTestCase
 
                 $browser->assertScript('window.innerWidth === 1920')
                     ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
-                    ->assertSee('Reset')
+                    ->assertSee('Atur Ulang')
                     ->screenshot('m12-tree-issues-list-desktop');
 
                 $this->setViewport($browser, 390, 844, true);

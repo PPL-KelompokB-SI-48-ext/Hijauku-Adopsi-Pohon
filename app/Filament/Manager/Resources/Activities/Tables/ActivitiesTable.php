@@ -5,13 +5,17 @@ namespace App\Filament\Manager\Resources\Activities\Tables;
 use App\Actions\Activities\CancelActivity;
 use App\Actions\Activities\CloseActivity;
 use App\Actions\Activities\OpenActivity;
+use App\Actions\Activities\UpdateActivity;
 use App\Actions\Activities\UpdateActivityQuota;
+use App\Filament\Manager\Resources\Activities\Schemas\ActivityForm;
 use App\Filament\Manager\Resources\FieldAssignments\FieldAssignmentResource;
 use App\Filament\Manager\Resources\Registrations\RegistrationResource;
+use App\Filament\Shared\Actions\RecordActions;
 use App\Filament\Shared\Actions\ResetTableControls;
 use App\Filament\Shared\Tables\ActivityTableControls;
 use App\Models\Activity;
 use Filament\Actions\ActionGroup;
+use Filament\Schemas\Components\Grid;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Table;
@@ -122,9 +126,10 @@ class ActivitiesTable
                 'label' => 'Batalkan Kegiatan',
                 'icon' => 'heroicon-o-x-circle',
                 'color' => 'danger',
-                'visible' => fn (Activity $record): bool => auth()->user()?->can('cancel', $record) ?? false,
+                'visible' => fn (Activity $record): bool => config('hijauku.activity_cancellation_enabled', false)
+                    && (auth()->user()?->can('cancel', $record) ?? false),
                 'heading' => 'Batalkan Kegiatan Lapangan',
-                'description' => 'Perhatian: Membatalkan kegiatan akan mengubah status seluruh pendaftar aktif menjadi dibatalkan. Masukkan alasan pembatalan.',
+                'description' => 'Pendaftar aktif dan penugasan yang belum selesai ikut dibatalkan. Kehadiran, tugas selesai, dan riwayat tetap tersimpan. Masukkan alasan pembatalan.',
                 'submitLabel' => 'Batalkan Kegiatan',
                 'form' => [
                     ActivityTableControls::reasonTextarea(
@@ -140,7 +145,15 @@ class ActivitiesTable
             ],
         ];
 
-        $actions = [];
+        $actions = [
+            RecordActions::edit('Edit draf', 'Edit draf kegiatan', UpdateActivity::class)
+                ->mutateRecordDataUsing(fn (array $data, Activity $record) => array_replace($data, [
+                    'starts_at' => $record->starts_at?->toDateTimeString(),
+                    'ends_at' => $record->ends_at?->toDateTimeString(),
+                ]))
+                ->schema([Grid::make(2)->schema([...ActivityForm::fields(), RecordActions::reason()])]),
+        ];
+
         foreach ($lifecycleDefinitions as $name => $config) {
             $actions[] = ActivityTableControls::lifecycleAction($name, $config);
         }

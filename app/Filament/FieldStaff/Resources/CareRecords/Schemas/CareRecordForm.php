@@ -2,12 +2,12 @@
 
 namespace App\Filament\FieldStaff\Resources\CareRecords\Schemas;
 
+use App\Filament\Shared\Tables\WorkflowTableComponents;
 use App\Models\CarePlan;
 use App\Models\FieldAssignment;
 use App\Models\Tree;
 use App\Models\User;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
@@ -94,17 +94,11 @@ class CareRecordForm
                     ->maxDate(now())
                     ->columnSpan(1),
 
-                FileUpload::make('photo')
-                    ->label('Bukti Foto')
-                    ->image()
-                    ->disk('private')
-                    ->directory('care-records/photos')
-                    ->visibility('private')
-                    ->preventFilePathTampering()
-                    ->maxSize(5120)
-                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                    ->columnSpan(1)
-                    ->helperText('Opsional. Format JPG, PNG, atau WebP, maksimal 5 MB.'),
+                WorkflowTableComponents::privatePhotoUpload(
+                    directory: 'care-records/photos',
+                    label: 'Bukti Foto',
+                    helperText: 'Opsional. Format JPG, PNG, atau WebP, maksimal 5 MB.',
+                )->columnSpan(1),
 
                 Textarea::make('action')
                     ->label('Deskripsi Tindakan')

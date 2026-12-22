@@ -4,25 +4,17 @@ Hijauku dipakai untuk mencatat program penghijauan, kegiatan lapangan, adopsi po
 
 ## Kondisi proyek
 
-Status berikut dicek pada 11 November 2026. Jira menjadi sumber status dan tanggal pekerjaan. GitHub menjadi sumber branch, pull request, dan hasil CI.
+Pemeriksaan 16 Desember 2026. Seluruh 45 cerita pengguna dari lima epik sudah Done di Jira. Sprint 1 mencakup 30 cerita dan Sprint 2 mencakup 15 cerita. HAP-67 dan HAP-68 sudah diverifikasi setelah integrasi. Hasil rilis dan pemeriksaan akhir dicatat terpisah di [HAP-69](https://myogaadi1234567.atlassian.net/browse/HAP-69) dan [HAP-73](https://myogaadi1234567.atlassian.net/browse/HAP-73).
 
-- Backlog aktif berisi 5 epic dan 45 story HJK-001 sampai HJK-045 untuk M01 sampai M15.
-- Tim berisi Yoga, Bitari, Arif, Wira, dan Rofii. Dinda bukan anggota.
-- Sprint 0 sudah ditutup. Sprint 1 berlangsung 19 Oktober sampai 22 November. Sprint 2 berlangsung 23 November sampai 27 Desember 2026.
-- Dari 45 story aktif, 10 Done, 7 In Progress, dan 28 To Do. HAP-10/11/12 untuk M02 sudah Done dan masuk `main` melalui PR #20; HAP-62 untuk persiapan PR juga Done.
-- HAP-6 dan M16-M18 sudah di luar scope aktif. Beberapa tabel/model lama masih ada sebagai scaffold; jangan membangun halaman atau alur untuk area itu tanpa keputusan scope baru.
+| Anggota | Modul | Jira | PR utama Sprint 2 |
+| --- | --- | --- | --- |
+| Yoga | M01-M03 • Program, lokasi dan petak | HAP-7 sampai HAP-15 | #33 dan #37 |
+| Rofii | M04-M06 • Jenis, kelompok penanaman dan inventaris | HAP-16 sampai HAP-24 | #35 |
+| Bitari | M07-M09 • Kegiatan, pendaftaran dan penugasan | HAP-25 sampai HAP-33 | #38 |
+| Arif | M10-M12 • Permohonan, kesepakatan dan masalah pohon | HAP-34 sampai HAP-42 | #32 |
+| Wira | M13-M15 • Rencana, perawatan dan pertumbuhan | HAP-43 sampai HAP-51 | #36 |
 
-### Fitur yang sudah masuk ke `main`
-
-| Modul | Isi yang sudah diterima | Status |
-| --- | --- | --- |
-| M01 | HJK-001 sampai HJK-003: buat program sebagai draf, aktifkan program, dan arsipkan program selesai | Selesai, PR #2, #4, dan #17 |
-| M02 | HJK-004 sampai HJK-006: catat lokasi, cari/filter per program, dan ubah atau hapus lokasi dengan batas relasi | Selesai, PR #20; CI run 42930124355 lulus |
-| M07 | HJK-019: catat rencana kegiatan | Selesai, PR #11 |
-| M13 | HJK-037 sampai HJK-039: susun rencana perawatan, atur prioritas, koreksi atau batalkan rencana | Selesai, PR #13 dan #16 |
-| M14 | HJK-040 sampai HJK-042: catat realisasi perawatan dan bukti foto, verifikasi laporan, serta kembalikan atau koreksi realisasi | Selesai, PR #29 |
-
-Story lain belum otomatis selesai hanya karena tabel atau panel dasarnya sudah tersedia. PR #12, #14, dan #15 sudah ditutup tanpa merge. Branch personal pemiliknya masih menyimpan commit unik dan perlu disinkronkan ke `main` sebelum PR pengganti dibuat. Snapshot commit dan jarak branch ada di [audit sumber](docs/source-audit.md).
+Lihat [laporan dan panduan demo](docs/review-sprint-2.md) serta [presentasi lima menit](docs/presentasi-sprint-2.pdf). Jadwal Sprint 2 mengikuti kalender 23 November sampai 27 Desember 2026. HAP-6 dan M16-M18 berada di luar lingkup.
 
 ## Tampilan dan API
 
@@ -55,15 +47,15 @@ Jangan arahkan migration, seeder, atau browser test ke database pribadi atau dat
 
 ## Akun demo lokal
 
-Seeder menyediakan akun untuk tiga role. Password dibaca dari `DEMO_PASSWORD` pada `.env`; nilai awal `demo-hijauku` hanya untuk lokal.
+Seeder menyediakan tiga akun. Pada setup lokal standar, password ketiganya `demo-hijauku`.
 
-| Role | Email |
-| --- | --- |
-| Pengelola | `pengelola@hijauku.test` |
-| Petugas lapangan | `petugas@hijauku.test` |
-| Warga | `warga@hijauku.test` |
+| Role | Email | Panel |
+| --- | --- | --- |
+| Pengelola | `pengelola@hijauku.test` | `/app` |
+| Petugas lapangan | `petugas@hijauku.test` | `/petugas` |
+| Warga | `warga@hijauku.test` | `/warga` |
 
-Panelnya: Pengelola `/app`, Petugas `/petugas`, dan Warga `/warga`. Jangan memakai akun demo di deployment.
+Semua akun masuk dari <http://127.0.0.1:8000/login>. Password dapat diganti lewat `DEMO_PASSWORD` pada `.env`. Untuk database demo terpisah dan panduan presentasi, ikuti [Demo Hijauku untuk dosen](docs/demo-presentasi.md). Jangan memakai akun demo di deployment.
 
 ## Pemeriksaan
 
@@ -80,7 +72,7 @@ Sebelum menjalankan Dusk secara lokal, siapkan database SQLite khusus Dusk sesua
 
 Setiap anggota memakai satu branch personal untuk seluruh story miliknya. Nama branch yang saat ini terlihat di GitHub adalah Yoga `yoga`, Bitari `bitaridamar`, Arif `arif`, Wira `ayuwira`, dan Rofii `Rofii`. Perbedaan huruf besar atau nama branch sedikit berbeda sudah diterima PM; jangan mengganti nama branch aktif. Sertakan key HAP kapital di setiap commit dan PR.
 
-Story baru boleh ditandai Done setelah acceptance dan tes terpenuhi pada branch personal yang sudah di-push, CI terbaru lulus, serta review dan penerimaan PM selesai. Pada akhir sprint, setiap anggota membuka satu PR yang berisi story sprintnya. Penulis menyinkronkan `main` dan menyelesaikan konflik; PM mengatur urutan review dan menjadi satu-satunya pihak yang merge. PR anggota perlu approval PM dan CI hijau. PR PM tidak membutuhkan self-review, tetapi CI tetap harus hijau. Task integrasi sprint ditutup setelah PR terkait merged dan CI akhir lulus. Jika integrasi menemukan acceptance yang gagal, story terkait dibuka kembali.
+Story baru boleh ditandai Done setelah acceptance dan tes terpenuhi pada branch personal yang sudah di-push, CI terbaru lulus, serta review dan penerimaan PM selesai. Pada akhir sprint, setiap anggota membuka satu PR yang berisi story sprintnya. Penulis menyinkronkan `main` dan menyelesaikan konflik. PM mengatur urutan review dan memberi approval untuk PR anggota; setelah semua syarat branch protection lulus, penulis PR menggabungkan PR-nya sendiri. CI harus hijau dan percakapan review selesai. PR PM tetap harus memenuhi pemeriksaan yang diwajibkan GitHub; jangan menganggap pengecualian self-review aktif sebelum status PR mengonfirmasinya. Task integrasi sprint ditutup setelah PR terkait merged dan CI akhir lulus. Jika integrasi menemukan acceptance yang gagal, story terkait dibuka kembali.
 
 Rencana terbaru memuat 30 story Sprint 1, enam per anggota dari dua modul utuh, dan 15 story Sprint 2, tiga per anggota dari satu modul. Tiga story Sprint 2 per anggota dijadwalkan dua di minggu 11 dan satu di minggu 12. Minggu 13 dipakai untuk integrasi PR, minggu 14 untuk UAT, pemeriksaan deploy, dan dokumentasi rilis, lalu minggu 15 untuk perbaikan temuan, laporan akhir, dan persiapan presentasi. Rincian issue dan tanggal ada di [jadwal story](docs/task-schedule.md).
 
@@ -99,6 +91,7 @@ Panduan lengkap ada di [CONTRIBUTING.md](CONTRIBUTING.md), termasuk cara memperb
 | [Alur Jira](docs/jira-workflow.md) | Acceptance criteria, estimasi, work log, branch, commit, dan PR |
 | [CI dan sinkronisasi branch](docs/ci-workflow.md) | Pemicu CI, sinkronisasi `main`, konflik, dan checklist sebelum merge |
 | [Setup lokal](docs/local-setup.md) | Clone, `.env`, database, seed, login, Dusk, dan perintah harian |
+| [Demo presentasi](docs/demo-presentasi.md) | Database demo terpisah, akun, data contoh, dan batas fitur yang bisa ditunjukkan |
 | [Onboarding agent](docs/agent-onboarding.md) | Urutan baca dan instruksi AI agent |
 
 ## Catatan keamanan

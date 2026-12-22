@@ -25,7 +25,7 @@ class CarePlanTableControlsTest extends DuskTestCase
                     'planned_on' => now()->addYears(2)->addDays($counter)->toDateString(),
                     'action' => $prefix.sprintf('%02d', $counter),
                     'priority' => 'normal',
-                    'status' => 'published',
+                    'status' => $counter === 21 ? 'draft' : 'published',
                 ])->getKey();
             }
 
@@ -36,6 +36,14 @@ class CarePlanTableControlsTest extends DuskTestCase
                     ->waitForText($prefix.'21')
                     ->assertSee($prefix.'02')
                     ->assertDontSee($prefix.'01');
+
+                // Menu baris pertama menutupi kolom aksi baris berikutnya.
+                $browser->click('tbody tr:first-child .fi-dropdown-trigger button')
+                    ->waitForText('Hapus Draf')
+                    ->press('Hapus Draf')
+                    ->waitForText('Hapus Draf Rencana Perawatan')
+                    ->visit('/app/care-plans')
+                    ->waitForText($prefix.'21');
 
                 $browser->click('.fi-pagination li[rel="next"] button')
                     ->waitForText($prefix.'01')

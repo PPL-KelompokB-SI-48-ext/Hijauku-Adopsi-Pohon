@@ -18,7 +18,7 @@ Dokumen ini merangkum hasil Sprint 0 dan jadwal pengembangan. Jira tetap menjadi
 4. Dokumen arsitektur, kebutuhan, database, keputusan, audit sumber, kontribusi, dan setup tersedia di repo.
 5. Starter Laravel 13 + Filament 5 memiliki `.env.example`, migration, seeder demo, tiga panel role, Policy dasar, dan panduan setup.
 6. CI memeriksa dependency, migration/seeder SQLite dan MySQL, route, tes PHP, build aset, serta tes Dusk.
-7. Panduan tim menjelaskan satu branch per anggota, commit dengan key HAP, PR, konflik, review, merge oleh PM, dan pencatatan work log yang jujur.
+7. Panduan tim menjelaskan satu branch per anggota, commit dengan key HAP, PR, konflik, review dan approval PM, merge oleh penulis setelah seluruh gate lulus, serta pencatatan work log yang jujur.
 
 HAP-61 mempertahankan Original estimate 18 jam dan remaining estimate 0 jam. Tidak ada work log aktual yang dibuat. HAP-1 ditutup setelah pemeriksaan fondasi, sedangkan pertanyaan dosen tentang jumlah anggota tetap menjadi tindak lanjut tim.
 

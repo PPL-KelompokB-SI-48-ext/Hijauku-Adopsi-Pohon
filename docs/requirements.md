@@ -80,6 +80,10 @@ HAP-6, yang dahulu menampung M16-M18, sudah dihapus permanen atas keputusan PM. 
 
 Judul, tujuan, acceptance criteria, dan status story tetap dibaca dari Jira. Perubahan requirement harus memperbarui issue dan dokumen ini bila berdampak pada scope, owner, modul, atau hitungan.
 
+## Koreksi saat UAT 17 Desember 2026
+
+Batas perubahan data dan cara menguji setiap jenis aksi dijelaskan di [panduan CRUD](audit-crud.md). Gunakan panduan ini untuk demo. Catatan November di bawah merupakan riwayat pemeriksaan.
+
 ## Status pengerjaan yang diperiksa 11 November 2026
 
 Setelah PR #20 merged pada 11 November, Jira memuat 45 story: 10 Done, 7 In Progress, dan 28 To Do. Yang Done: HAP-7/8/9/10/11/12 (M01-M02), HAP-25 (M07), dan HAP-43/44/45 (M13). Yang In Progress: HAP-16/17/18 (M04), HAP-26/27 (M07), dan HAP-34/35 (M10). Story lainnya To Do.
@@ -95,3 +99,19 @@ Semua 45 story Sprint 1 dan Sprint 2 memakai instruksi teknis yang sama: ikuti f
 - Jika story tidak muat dalam sprint atau bergantung pada modul lain, bicarakan kontrak data dan acceptance sebelum coding.
 - Sertakan key HAP pada commit dan PR agar Jira dapat menautkan Development work. Branch personal mengikuti panduan satu branch per anggota di [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Jangan memasukkan M16-M18 ke sprint aktif tanpa keputusan scope baru dan issue Jira yang sesuai.
+
+
+### Pembatalan kegiatan dan penugasan (M07 → M09)
+
+Saat Pengelola membatalkan kegiatan, tugas aktif berstatus Ditugaskan atau
+Dikonfirmasi ikut menjadi Dibatalkan. Status tugas selesai dan ditolak serta
+seluruh riwayatnya dipertahankan. Pembatalan, audit dengan alasan, dan notifikasi
+dalam aplikasi untuk Petugas terkait disimpan dalam satu transaksi. Tugas yang
+dibatalkan tetap dapat dilihat, tetapi tidak dapat dikonfirmasi, ditolak, atau
+diubah lagi. Untuk melanjutkan pekerjaan, buat penugasan baru pada kegiatan
+yang tidak dibatalkan. Tugas yang ikut dibatalkan tidak menghalangi koreksi
+pohon lintas lokasi; penugasan aktif lain tetap berlaku.
+
+Aturan ini tidak menulis ulang data lama. Jika ada penugasan berstatus aktif
+pada kegiatan yang sudah dibatalkan sebelum perubahan ini, perlakukan datanya
+sebagai kasus peninjauan terpisah, tanpa menghapus riwayat.

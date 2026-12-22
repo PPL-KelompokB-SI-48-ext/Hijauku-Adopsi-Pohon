@@ -85,6 +85,7 @@ class FieldAssignmentsTable
                     'confirmed' => 'Dikonfirmasi',
                     'rejected' => 'Ditolak',
                     'completed' => 'Selesai',
+                    FieldAssignment::STATUS_CANCELLED => 'Dibatalkan',
                     default => ucfirst(str_replace('_', ' ', $state)),
                 })
                 ->color(fn (string $state): string => match ($state) {
@@ -99,6 +100,7 @@ class FieldAssignmentsTable
                         ->first(fn (ActivityLog $entry): bool => in_array($entry->action, [
                             'field_assignment.confirmed',
                             'field_assignment.rejected',
+                            'field_assignment.cancelled',
                         ], true));
 
                     if (! $log) {
@@ -109,6 +111,7 @@ class FieldAssignmentsTable
 
                     return match ($record->status) {
                         'confirmed' => 'Dikonfirmasi '.$timestamp,
+                        FieldAssignment::STATUS_CANCELLED => 'Dibatalkan '.$timestamp,
                         'rejected' => 'Ditolak '.$timestamp
                             .(isset($log->metadata['reason']) ? ': '.Str::limit((string) $log->metadata['reason'], 45) : ''),
                         default => null,
@@ -128,6 +131,7 @@ class FieldAssignmentsTable
                     'confirmed' => 'Dikonfirmasi',
                     'rejected' => 'Ditolak',
                     'completed' => 'Selesai',
+                    FieldAssignment::STATUS_CANCELLED => 'Dibatalkan',
                 ])
                 ->native(false),
 
@@ -155,7 +159,10 @@ class FieldAssignmentsTable
                 ->icon(Heroicon::OutlinedPencilSquare)
                 ->color('gray')
                 ->authorize('update')
-                ->visible(fn (FieldAssignment $record): bool => $record->status !== FieldAssignment::STATUS_COMPLETED)
+                ->visible(fn (FieldAssignment $record): bool => ! in_array($record->status, [
+                    FieldAssignment::STATUS_COMPLETED,
+                    FieldAssignment::STATUS_CANCELLED,
+                ], true) && $record->activity?->status !== 'cancelled')
                 ->modalHeading('Ubah penugasan lapangan')
                 ->modalDescription('Perubahan penugasan mencatat alasan serta pelaksana dan mengirim notifikasi ke petugas sebelumnya.')
                 ->modalSubmitActionLabel('Simpan perubahan')

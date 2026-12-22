@@ -1,0 +1,4458 @@
+{
+  "origin": "https://hijauku.genfity.my.id",
+  "started": "2026-12-03T01:53:56.604Z",
+  "rows": [
+    {
+      "label": "public-home",
+      "route": "/",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "public-home-1440.png",
+      "path": "/",
+      "title": "Hijauku - Adopsi pohon, rawat pertumbuhannya",
+      "heading": [
+        "Kenali dan Dukung Perawatan Pohon di Sekitarmu"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 1164,
+        "font": "Inter, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+        "background": "rgb(247, 248, 242)",
+        "color": "rgb(24, 59, 44)",
+        "radius": "0px"
+      },
+      "sidebar": null,
+      "topbar": null,
+      "main": null,
+      "brand": [
+        {
+          "src": null,
+          "alt": null,
+          "width": 129,
+          "height": 44,
+          "objectFit": "fill",
+          "naturalWidth": null,
+          "naturalHeight": null
+        }
+      ],
+      "nav": [
+        {
+          "label": "Beranda",
+          "href": "#beranda"
+        },
+        {
+          "label": "Katalog Pohon",
+          "href": "#langkah"
+        },
+        {
+          "label": "Kegiatan",
+          "href": "#kegiatan"
+        }
+      ],
+      "tableCount": 0,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 0
+    },
+    {
+      "label": "public-home",
+      "route": "/",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "public-home-390.png",
+      "path": "/",
+      "title": "Hijauku - Adopsi pohon, rawat pertumbuhannya",
+      "heading": [
+        "Kenali dan Dukung Perawatan Pohon di Sekitarmu"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 1859,
+        "font": "Inter, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+        "background": "rgb(247, 248, 242)",
+        "color": "rgb(24, 59, 44)",
+        "radius": "0px"
+      },
+      "sidebar": null,
+      "topbar": null,
+      "main": null,
+      "brand": [
+        {
+          "src": null,
+          "alt": null,
+          "width": 129,
+          "height": 44,
+          "objectFit": "fill",
+          "naturalWidth": null,
+          "naturalHeight": null
+        }
+      ],
+      "nav": [],
+      "tableCount": 0,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 0
+    },
+    {
+      "label": "public-login",
+      "route": "/login",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "public-login-1440.png",
+      "path": "/login",
+      "title": "Masuk - Hijauku",
+      "heading": [
+        "Selamat datang kembali."
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "Inter, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+        "background": "rgb(244, 247, 243)",
+        "color": "oklch(0.208 0.042 265.755)",
+        "radius": "0px"
+      },
+      "sidebar": null,
+      "topbar": null,
+      "main": null,
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "",
+          "width": 44,
+          "height": 44,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [],
+      "tableCount": 0,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 0
+    },
+    {
+      "label": "public-login",
+      "route": "/login",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "public-login-390.png",
+      "path": "/login",
+      "title": "Masuk - Hijauku",
+      "heading": [],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "Inter, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\"",
+        "background": "rgb(244, 247, 243)",
+        "color": "oklch(0.208 0.042 265.755)",
+        "radius": "0px"
+      },
+      "sidebar": null,
+      "topbar": null,
+      "main": null,
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "",
+          "width": 40,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [],
+      "tableCount": 0,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 0
+    },
+    {
+      "label": "manager--app",
+      "route": "/app",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-1440.png",
+      "path": "/app",
+      "title": "Dasbor - Hijauku",
+      "heading": [
+        "Dasbor"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 516,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 0,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 0
+    },
+    {
+      "label": "manager--app",
+      "route": "/app",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-390.png",
+      "path": "/app",
+      "title": "Dasbor - Hijauku",
+      "heading": [
+        "Dasbor"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 508,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 0,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 0
+    },
+    {
+      "label": "manager--app-programs",
+      "route": "/app/programs",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-programs-1440.png",
+      "path": "/app/programs",
+      "title": "Program Penghijauan - Hijauku",
+      "heading": [
+        "Program Penghijauan"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 431,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 1
+    },
+    {
+      "label": "manager--app-programs",
+      "route": "/app/programs",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-programs-390.png",
+      "path": "/app/programs",
+      "title": "Program Penghijauan - Hijauku",
+      "heading": [
+        "Program Penghijauan"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 568,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 1
+    },
+    {
+      "label": "manager--app-sites",
+      "route": "/app/sites",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-sites-1440.png",
+      "path": "/app/sites",
+      "title": "Lokasi Tanam - Hijauku",
+      "heading": [
+        "Lokasi Tanam"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 443,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 5
+    },
+    {
+      "label": "manager--app-sites",
+      "route": "/app/sites",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-sites-390.png",
+      "path": "/app/sites",
+      "title": "Lokasi Tanam - Hijauku",
+      "heading": [
+        "Lokasi Tanam"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 568,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 5
+    },
+    {
+      "label": "manager--app-plots",
+      "route": "/app/plots",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-plots-1440.png",
+      "path": "/app/plots",
+      "title": "Petak Tanam - Hijauku",
+      "heading": [
+        "Petak Tanam"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 615,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 7
+    },
+    {
+      "label": "manager--app-plots",
+      "route": "/app/plots",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-plots-390.png",
+      "path": "/app/plots",
+      "title": "Petak Tanam - Hijauku",
+      "heading": [
+        "Petak Tanam"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 917,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 853,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 7
+    },
+    {
+      "label": "manager--app-tree-species",
+      "route": "/app/tree-species",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-tree-species-1440.png",
+      "path": "/app/tree-species",
+      "title": "Jenis Pohon - Hijauku",
+      "heading": [
+        "Jenis Pohon"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 391,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 3
+    },
+    {
+      "label": "manager--app-tree-species",
+      "route": "/app/tree-species",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-tree-species-390.png",
+      "path": "/app/tree-species",
+      "title": "Jenis Pohon - Hijauku",
+      "heading": [
+        "Jenis Pohon"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 431,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 3
+    },
+    {
+      "label": "manager--app-planting-batches",
+      "route": "/app/planting-batches",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-planting-batches-1440.png",
+      "path": "/app/planting-batches",
+      "title": "Kelompok Penanaman - Hijauku",
+      "heading": [
+        "Kelompok Penanaman"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 367,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 4
+    },
+    {
+      "label": "manager--app-planting-batches",
+      "route": "/app/planting-batches",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-planting-batches-390.png",
+      "path": "/app/planting-batches",
+      "title": "Kelompok Penanaman - Hijauku",
+      "heading": [
+        "Kelompok Penanaman"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 331,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 4
+    },
+    {
+      "label": "manager--app-activities",
+      "route": "/app/activities",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-activities-1440.png",
+      "path": "/app/activities",
+      "title": "Kegiatan Lapangan - Hijauku",
+      "heading": [
+        "Kegiatan Lapangan"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 351,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 2
+    },
+    {
+      "label": "manager--app-activities",
+      "route": "/app/activities",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-activities-390.png",
+      "path": "/app/activities",
+      "title": "Kegiatan Lapangan - Hijauku",
+      "heading": [
+        "Kegiatan Lapangan"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 419,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 2
+    },
+    {
+      "label": "manager--app-registrations",
+      "route": "/app/registrations",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-registrations-1440.png",
+      "path": "/app/registrations",
+      "title": "Kehadiran Peserta Kegiatan - Hijauku",
+      "heading": [
+        "Kehadiran Peserta Kegiatan"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 351,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 3
+    },
+    {
+      "label": "manager--app-registrations",
+      "route": "/app/registrations",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-registrations-390.png",
+      "path": "/app/registrations",
+      "title": "Kehadiran Peserta Kegiatan - Hijauku",
+      "heading": [
+        "Kehadiran Peserta Kegiatan"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 363,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 3
+    },
+    {
+      "label": "manager--app-adoption-requests",
+      "route": "/app/adoption-requests",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-adoption-requests-1440.png",
+      "path": "/app/adoption-requests",
+      "title": "Permohonan Adopsi - Hijauku",
+      "heading": [
+        "Permohonan Adopsi"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 466,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 3
+    },
+    {
+      "label": "manager--app-adoption-requests",
+      "route": "/app/adoption-requests",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-adoption-requests-390.png",
+      "path": "/app/adoption-requests",
+      "title": "Permohonan Adopsi - Hijauku",
+      "heading": [
+        "Permohonan Adopsi"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 470,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 3
+    },
+    {
+      "label": "manager--app-adoption-agreements",
+      "route": "/app/adoption-agreements",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-adoption-agreements-1440.png",
+      "path": "/app/adoption-agreements",
+      "title": "Kesepakatan Adopsi - Hijauku",
+      "heading": [
+        "Kesepakatan Adopsi"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 498,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 2
+    },
+    {
+      "label": "manager--app-adoption-agreements",
+      "route": "/app/adoption-agreements",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-adoption-agreements-390.png",
+      "path": "/app/adoption-agreements",
+      "title": "Kesepakatan Adopsi - Hijauku",
+      "heading": [
+        "Kesepakatan Adopsi"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 587,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 2
+    },
+    {
+      "label": "manager--app-care-plans",
+      "route": "/app/care-plans",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-care-plans-1440.png",
+      "path": "/app/care-plans",
+      "title": "Rencana Perawatan - Hijauku",
+      "heading": [
+        "Rencana Perawatan"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 499,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 3
+    },
+    {
+      "label": "manager--app-care-plans",
+      "route": "/app/care-plans",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-care-plans-390.png",
+      "path": "/app/care-plans",
+      "title": "Rencana Perawatan - Hijauku",
+      "heading": [
+        "Rencana Perawatan"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 539,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 3
+    },
+    {
+      "label": "manager--app-care-records",
+      "route": "/app/care-records",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-care-records-1440.png",
+      "path": "/app/care-records",
+      "title": "Realisasi Perawatan - Hijauku",
+      "heading": [
+        "Realisasi Perawatan"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 486,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 4
+    },
+    {
+      "label": "manager--app-care-records",
+      "route": "/app/care-records",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "manager--app-care-records-390.png",
+      "path": "/app/care-records",
+      "title": "Realisasi Perawatan - Hijauku",
+      "heading": [
+        "Realisasi Perawatan"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 526,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/app"
+        },
+        {
+          "label": "Program Penghijauan",
+          "href": "https://hijauku.genfity.my.id/app/programs"
+        },
+        {
+          "label": "Lokasi Tanam",
+          "href": "https://hijauku.genfity.my.id/app/sites"
+        },
+        {
+          "label": "Petak Tanam",
+          "href": "https://hijauku.genfity.my.id/app/plots"
+        },
+        {
+          "label": "Jenis Pohon",
+          "href": "https://hijauku.genfity.my.id/app/tree-species"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/app/planting-batches"
+        },
+        {
+          "label": "Kegiatan Lapangan",
+          "href": "https://hijauku.genfity.my.id/app/activities"
+        },
+        {
+          "label": "Kehadiran Peserta",
+          "href": "https://hijauku.genfity.my.id/app/registrations"
+        },
+        {
+          "label": "Permohonan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-requests"
+        },
+        {
+          "label": "Kesepakatan Adopsi",
+          "href": "https://hijauku.genfity.my.id/app/adoption-agreements"
+        },
+        {
+          "label": "Rencana Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-plans"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/app/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 4
+    },
+    {
+      "label": "field_staff--petugas",
+      "route": "/petugas",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "field-staff--petugas-1440.png",
+      "path": "/petugas",
+      "title": "Dasbor - Hijauku",
+      "heading": [
+        "Dasbor"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 212,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/petugas"
+        },
+        {
+          "label": "Inventaris Pohon",
+          "href": "https://hijauku.genfity.my.id/petugas/trees"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/petugas/planting-batches"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/petugas/care-records"
+        }
+      ],
+      "tableCount": 0,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 0
+    },
+    {
+      "label": "field_staff--petugas",
+      "route": "/petugas",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "field-staff--petugas-390.png",
+      "path": "/petugas",
+      "title": "Dasbor - Hijauku",
+      "heading": [
+        "Dasbor"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 204,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/petugas"
+        },
+        {
+          "label": "Inventaris Pohon",
+          "href": "https://hijauku.genfity.my.id/petugas/trees"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/petugas/planting-batches"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/petugas/care-records"
+        }
+      ],
+      "tableCount": 0,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 0
+    },
+    {
+      "label": "field_staff--petugas-trees",
+      "route": "/petugas/trees",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "field-staff--petugas-trees-1440.png",
+      "path": "/petugas/trees",
+      "title": "Inventaris Pohon - Hijauku",
+      "heading": [
+        "Inventaris Pohon"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 375,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/petugas"
+        },
+        {
+          "label": "Inventaris Pohon",
+          "href": "https://hijauku.genfity.my.id/petugas/trees"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/petugas/planting-batches"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/petugas/care-records"
+        },
+        {
+          "label": "Inventaris Pohon",
+          "href": "https://hijauku.genfity.my.id/petugas/trees"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 4
+    },
+    {
+      "label": "field_staff--petugas-trees",
+      "route": "/petugas/trees",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "field-staff--petugas-trees-390.png",
+      "path": "/petugas/trees",
+      "title": "Inventaris Pohon - Hijauku",
+      "heading": [
+        "Inventaris Pohon"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 415,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/petugas"
+        },
+        {
+          "label": "Inventaris Pohon",
+          "href": "https://hijauku.genfity.my.id/petugas/trees"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/petugas/planting-batches"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/petugas/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 4
+    },
+    {
+      "label": "field_staff--petugas-planting-batches",
+      "route": "/petugas/planting-batches",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "field-staff--petugas-planting-batches-1440.png",
+      "path": "/petugas/planting-batches",
+      "title": "Kelompok Penanaman - Hijauku",
+      "heading": [
+        "Kelompok Penanaman"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 391,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/petugas"
+        },
+        {
+          "label": "Inventaris Pohon",
+          "href": "https://hijauku.genfity.my.id/petugas/trees"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/petugas/planting-batches"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/petugas/care-records"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/petugas/planting-batches"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 4
+    },
+    {
+      "label": "field_staff--petugas-planting-batches",
+      "route": "/petugas/planting-batches",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "field-staff--petugas-planting-batches-390.png",
+      "path": "/petugas/planting-batches",
+      "title": "Kelompok Penanaman - Hijauku",
+      "heading": [
+        "Kelompok Penanaman"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 431,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/petugas"
+        },
+        {
+          "label": "Inventaris Pohon",
+          "href": "https://hijauku.genfity.my.id/petugas/trees"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/petugas/planting-batches"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/petugas/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 4
+    },
+    {
+      "label": "field_staff--petugas-care-records",
+      "route": "/petugas/care-records",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "field-staff--petugas-care-records-1440.png",
+      "path": "/petugas/care-records",
+      "title": "Realisasi Perawatan - Hijauku",
+      "heading": [
+        "Realisasi Perawatan"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 466,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/petugas"
+        },
+        {
+          "label": "Inventaris Pohon",
+          "href": "https://hijauku.genfity.my.id/petugas/trees"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/petugas/planting-batches"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/petugas/care-records"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/petugas/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 2
+    },
+    {
+      "label": "field_staff--petugas-care-records",
+      "route": "/petugas/care-records",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "field-staff--petugas-care-records-390.png",
+      "path": "/petugas/care-records",
+      "title": "Realisasi Perawatan - Hijauku",
+      "heading": [
+        "Realisasi Perawatan"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 526,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/petugas"
+        },
+        {
+          "label": "Inventaris Pohon",
+          "href": "https://hijauku.genfity.my.id/petugas/trees"
+        },
+        {
+          "label": "Kelompok Penanaman",
+          "href": "https://hijauku.genfity.my.id/petugas/planting-batches"
+        },
+        {
+          "label": "Realisasi Perawatan",
+          "href": "https://hijauku.genfity.my.id/petugas/care-records"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 2
+    },
+    {
+      "label": "citizen--warga",
+      "route": "/warga",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "citizen--warga-1440.png",
+      "path": "/warga",
+      "title": "Dasbor - Hijauku",
+      "heading": [
+        "Dasbor"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 212,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/warga"
+        },
+        {
+          "label": "Kegiatan Tersedia",
+          "href": "https://hijauku.genfity.my.id/warga/activities"
+        },
+        {
+          "label": "Pendaftaran Saya",
+          "href": "https://hijauku.genfity.my.id/warga/registrations"
+        },
+        {
+          "label": "Adopsi Saya",
+          "href": "https://hijauku.genfity.my.id/warga/adopsi-saya"
+        }
+      ],
+      "tableCount": 0,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 0
+    },
+    {
+      "label": "citizen--warga",
+      "route": "/warga",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "citizen--warga-390.png",
+      "path": "/warga",
+      "title": "Dasbor - Hijauku",
+      "heading": [
+        "Dasbor"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 204,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/warga"
+        },
+        {
+          "label": "Kegiatan Tersedia",
+          "href": "https://hijauku.genfity.my.id/warga/activities"
+        },
+        {
+          "label": "Pendaftaran Saya",
+          "href": "https://hijauku.genfity.my.id/warga/registrations"
+        },
+        {
+          "label": "Adopsi Saya",
+          "href": "https://hijauku.genfity.my.id/warga/adopsi-saya"
+        }
+      ],
+      "tableCount": 0,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 0
+    },
+    {
+      "label": "citizen--warga-activities",
+      "route": "/warga/activities",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "citizen--warga-activities-1440.png",
+      "path": "/warga/activities",
+      "title": "Kegiatan Tersedia - Hijauku",
+      "heading": [
+        "Kegiatan Tersedia"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 351,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/warga"
+        },
+        {
+          "label": "Kegiatan Tersedia",
+          "href": "https://hijauku.genfity.my.id/warga/activities"
+        },
+        {
+          "label": "Pendaftaran Saya",
+          "href": "https://hijauku.genfity.my.id/warga/registrations"
+        },
+        {
+          "label": "Adopsi Saya",
+          "href": "https://hijauku.genfity.my.id/warga/adopsi-saya"
+        },
+        {
+          "label": "Kegiatan Tersedia",
+          "href": "https://hijauku.genfity.my.id/warga/activities"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 3
+    },
+    {
+      "label": "citizen--warga-activities",
+      "route": "/warga/activities",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "citizen--warga-activities-390.png",
+      "path": "/warga/activities",
+      "title": "Kegiatan Tersedia - Hijauku",
+      "heading": [
+        "Kegiatan Tersedia"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 363,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/warga"
+        },
+        {
+          "label": "Kegiatan Tersedia",
+          "href": "https://hijauku.genfity.my.id/warga/activities"
+        },
+        {
+          "label": "Pendaftaran Saya",
+          "href": "https://hijauku.genfity.my.id/warga/registrations"
+        },
+        {
+          "label": "Adopsi Saya",
+          "href": "https://hijauku.genfity.my.id/warga/adopsi-saya"
+        }
+      ],
+      "tableCount": 1,
+      "empty": false,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 3
+    },
+    {
+      "label": "citizen--warga-registrations",
+      "route": "/warga/registrations",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "citizen--warga-registrations-1440.png",
+      "path": "/warga/registrations",
+      "title": "Pendaftaran Saya - Hijauku",
+      "heading": [
+        "Pendaftaran Saya"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 442,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/warga"
+        },
+        {
+          "label": "Kegiatan Tersedia",
+          "href": "https://hijauku.genfity.my.id/warga/activities"
+        },
+        {
+          "label": "Pendaftaran Saya",
+          "href": "https://hijauku.genfity.my.id/warga/registrations"
+        },
+        {
+          "label": "Adopsi Saya",
+          "href": "https://hijauku.genfity.my.id/warga/adopsi-saya"
+        },
+        {
+          "label": "Pendaftaran Saya",
+          "href": "https://hijauku.genfity.my.id/warga/registrations"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 4
+    },
+    {
+      "label": "citizen--warga-registrations",
+      "route": "/warga/registrations",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "citizen--warga-registrations-390.png",
+      "path": "/warga/registrations",
+      "title": "Pendaftaran Saya - Hijauku",
+      "heading": [
+        "Pendaftaran Saya"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 426,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/warga"
+        },
+        {
+          "label": "Kegiatan Tersedia",
+          "href": "https://hijauku.genfity.my.id/warga/activities"
+        },
+        {
+          "label": "Pendaftaran Saya",
+          "href": "https://hijauku.genfity.my.id/warga/registrations"
+        },
+        {
+          "label": "Adopsi Saya",
+          "href": "https://hijauku.genfity.my.id/warga/adopsi-saya"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 4
+    },
+    {
+      "label": "citizen--warga-adopsi-saya",
+      "route": "/warga/adopsi-saya",
+      "width": 1440,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "citizen--warga-adopsi-saya-1440.png",
+      "path": "/warga/adopsi-saya",
+      "title": "Kesepakatan Adopsi Saya - Hijauku",
+      "heading": [
+        "Dokumen Legalitas & Komitmen\n        \n        Kesepakatan Adopsi Saya"
+      ],
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "body": {
+        "width": 1440,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 900,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 1184,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 1184,
+        "height": 798,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/warga"
+        },
+        {
+          "label": "Kegiatan Tersedia",
+          "href": "https://hijauku.genfity.my.id/warga/activities"
+        },
+        {
+          "label": "Pendaftaran Saya",
+          "href": "https://hijauku.genfity.my.id/warga/registrations"
+        },
+        {
+          "label": "Adopsi Saya",
+          "href": "https://hijauku.genfity.my.id/warga/adopsi-saya"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 1
+    },
+    {
+      "label": "citizen--warga-adopsi-saya",
+      "route": "/warga/adopsi-saya",
+      "width": 390,
+      "status": 200,
+      "slot": "blue",
+      "screenshot": "citizen--warga-adopsi-saya-390.png",
+      "path": "/warga/adopsi-saya",
+      "title": "Kesepakatan Adopsi Saya - Hijauku",
+      "heading": [
+        "Dokumen Legalitas & Komitmen\n        \n        Kesepakatan Adopsi Saya"
+      ],
+      "viewport": 390,
+      "documentWidth": 390,
+      "body": {
+        "width": 390,
+        "height": 1369,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(248, 250, 252)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "sidebar": {
+        "width": 256,
+        "height": 844,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "topbar": {
+        "width": 390,
+        "height": 64,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(255, 255, 255, 0.9)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "main": {
+        "width": 390,
+        "height": 1305,
+        "font": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(19, 27, 46)",
+        "radius": "0px"
+      },
+      "brand": [
+        {
+          "src": "https://hijauku.genfity.my.id/images/hijauku-brand-sheet.png",
+          "alt": "Logo Hijauku",
+          "width": 171,
+          "height": 40,
+          "objectFit": "cover",
+          "naturalWidth": 512,
+          "naturalHeight": 384
+        }
+      ],
+      "nav": [
+        {
+          "label": "Dasbor",
+          "href": "https://hijauku.genfity.my.id/warga"
+        },
+        {
+          "label": "Kegiatan Tersedia",
+          "href": "https://hijauku.genfity.my.id/warga/activities"
+        },
+        {
+          "label": "Pendaftaran Saya",
+          "href": "https://hijauku.genfity.my.id/warga/registrations"
+        },
+        {
+          "label": "Adopsi Saya",
+          "href": "https://hijauku.genfity.my.id/warga/adopsi-saya"
+        }
+      ],
+      "tableCount": 1,
+      "empty": true,
+      "modalOpen": false,
+      "brokenImages": 0,
+      "smallButtons": 1
+    }
+  ],
+  "checks": [
+    {
+      "type": "public-links",
+      "links": [
+        {
+          "label": "hijauku\nadopsi pohon",
+          "href": "#beranda"
+        },
+        {
+          "label": "Beranda",
+          "href": "#beranda"
+        },
+        {
+          "label": "Katalog Pohon",
+          "href": "#langkah"
+        },
+        {
+          "label": "Kegiatan",
+          "href": "#kegiatan"
+        },
+        {
+          "label": "Masuk",
+          "href": "https://hijauku.genfity.my.id/login"
+        },
+        {
+          "label": "Jelajahi Pohon",
+          "href": "#langkah"
+        },
+        {
+          "label": "Lihat Kegiatan",
+          "href": "#kegiatan"
+        },
+        {
+          "label": "Kembali ke atas",
+          "href": "#beranda"
+        }
+      ]
+    },
+    {
+      "type": "guest-panel",
+      "route": "/app",
+      "status": 200,
+      "final": "/login"
+    },
+    {
+      "type": "guest-panel",
+      "route": "/petugas",
+      "status": 200,
+      "final": "/login"
+    },
+    {
+      "type": "guest-panel",
+      "route": "/warga",
+      "status": 200,
+      "final": "/login"
+    },
+    {
+      "type": "role-login",
+      "role": "manager",
+      "pass": true
+    },
+    {
+      "type": "role-menu",
+      "role": "manager",
+      "targets": [
+        [
+          "/app",
+          "dashboard"
+        ],
+        [
+          "/app/programs",
+          "Program Penghijauan"
+        ],
+        [
+          "/app/sites",
+          "Lokasi Tanam"
+        ],
+        [
+          "/app/plots",
+          "Petak Tanam"
+        ],
+        [
+          "/app/tree-species",
+          "Jenis Pohon"
+        ],
+        [
+          "/app/planting-batches",
+          "Kelompok Penanaman"
+        ],
+        [
+          "/app/activities",
+          "Kegiatan Lapangan"
+        ],
+        [
+          "/app/registrations",
+          "Kehadiran Peserta"
+        ],
+        [
+          "/app/adoption-requests",
+          "Permohonan Adopsi"
+        ],
+        [
+          "/app/adoption-agreements",
+          "Kesepakatan Adopsi"
+        ],
+        [
+          "/app/care-plans",
+          "Rencana Perawatan"
+        ],
+        [
+          "/app/care-records",
+          "Realisasi Perawatan"
+        ]
+      ]
+    },
+    {
+      "type": "cross-role",
+      "role": "manager",
+      "route": "/petugas",
+      "status": 403,
+      "final": "/petugas"
+    },
+    {
+      "type": "cross-role",
+      "role": "manager",
+      "route": "/warga",
+      "status": 403,
+      "final": "/warga"
+    },
+    {
+      "type": "role-login",
+      "role": "field_staff",
+      "pass": true
+    },
+    {
+      "type": "role-menu",
+      "role": "field_staff",
+      "targets": [
+        [
+          "/petugas",
+          "dashboard"
+        ],
+        [
+          "/petugas/trees",
+          "Inventaris Pohon"
+        ],
+        [
+          "/petugas/planting-batches",
+          "Kelompok Penanaman"
+        ],
+        [
+          "/petugas/care-records",
+          "Realisasi Perawatan"
+        ]
+      ]
+    },
+    {
+      "type": "cross-role",
+      "role": "field_staff",
+      "route": "/app",
+      "status": 403,
+      "final": "/app"
+    },
+    {
+      "type": "cross-role",
+      "role": "field_staff",
+      "route": "/warga",
+      "status": 403,
+      "final": "/warga"
+    },
+    {
+      "type": "role-login",
+      "role": "citizen",
+      "pass": true
+    },
+    {
+      "type": "role-menu",
+      "role": "citizen",
+      "targets": [
+        [
+          "/warga",
+          "dashboard"
+        ],
+        [
+          "/warga/activities",
+          "Kegiatan Tersedia"
+        ],
+        [
+          "/warga/registrations",
+          "Pendaftaran Saya"
+        ],
+        [
+          "/warga/adopsi-saya",
+          "Adopsi Saya"
+        ]
+      ]
+    },
+    {
+      "type": "cross-role",
+      "role": "citizen",
+      "route": "/app",
+      "status": 403,
+      "final": "/app"
+    },
+    {
+      "type": "cross-role",
+      "role": "citizen",
+      "route": "/petugas",
+      "status": 403,
+      "final": "/petugas"
+    }
+  ],
+  "errors": []
+}

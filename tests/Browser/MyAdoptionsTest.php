@@ -93,6 +93,7 @@ class MyAdoptionsTest extends DuskTestCase
                     ->waitFor('[data-testid="m10-summary"]')
                     ->assertScript('window.innerWidth === 390')
                     ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
+                    ->assertScript('Array.from(document.querySelectorAll(".m11-table-content .fi-ta-content-ctn, .m11-table-content .fi-ta-content")).every(el => el.scrollWidth <= el.clientWidth + 1)')
                     ->screenshot('m10-adoptions-list-mobile')
                     ->with($requestRow, function (Browser $row): void {
                         $row->clickLink('Lihat');
@@ -130,6 +131,7 @@ class MyAdoptionsTest extends DuskTestCase
                     ->waitFor('[data-testid="m11-summary"]')
                     ->assertScript('window.innerWidth === 390')
                     ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
+                    ->assertScript('Array.from(document.querySelectorAll(".m11-table-content .fi-ta-content-ctn, .m11-table-content .fi-ta-content")).every(el => el.scrollWidth <= el.clientWidth + 1)')
                     ->screenshot('m11-adoptions-list-mobile')
                     ->with($agreementRow, function (Browser $row): void {
                         $row->press('Lihat');
