@@ -41,6 +41,22 @@ class PlotCapacityTest extends TestCase
         Livewire::test(PlotsOverviewWidget::class)->assertSee('1 tempat tersisa');
     }
 
+    public function test_closed_plot_keeps_its_occupancy_warning_without_offering_new_spaces(): void
+    {
+        $this->openManagerPanelAs($this->manager());
+        $closed = Plot::factory()->create(['capacity' => 10, 'status' => 'closed']);
+        Tree::factory()->count(9)->for($closed)->create();
+
+        foreach ([PlotCapacityWidget::class, ListPlots::class] as $component) {
+            Livewire::test($component)
+                ->assertSee('Ditutup')
+                ->assertSee('90%')
+                ->assertSee('Hampir penuh');
+        }
+
+        Livewire::test(PlotsOverviewWidget::class)->assertSee('0 tempat tersisa');
+    }
+
     public function test_dashboard_handles_empty_full_and_paginated_plots(): void
     {
         $this->openManagerPanelAs($this->manager());
