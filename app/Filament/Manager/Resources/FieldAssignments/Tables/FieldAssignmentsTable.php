@@ -18,6 +18,8 @@ use Illuminate\Support\Str;
 
 class FieldAssignmentsTable
 {
+    private const DISPLAY_DATE_FORMAT = 'd M Y, H:i';
+
     public static function configure(Table $table): Table
     {
         return $table
@@ -69,9 +71,9 @@ class FieldAssignmentsTable
 
             TextColumn::make('due_at')
                 ->label('Tenggat')
-                ->dateTime('d M Y, H:i')
+                ->dateTime(self::DISPLAY_DATE_FORMAT)
                 ->formatStateUsing(fn (FieldAssignment $record): string => $record->due_at
-                    ? $record->due_at->format('d M Y, H:i').' WIB'
+                    ? $record->due_at->format(self::DISPLAY_DATE_FORMAT).' WIB'
                     : '-')
                 ->sortable(),
 
@@ -103,7 +105,7 @@ class FieldAssignmentsTable
                         return null;
                     }
 
-                    $timestamp = $log->created_at?->format('d M Y, H:i').' WIB';
+                    $timestamp = $log->created_at?->format(self::DISPLAY_DATE_FORMAT).' WIB';
 
                     return match ($record->status) {
                         'confirmed' => 'Dikonfirmasi '.$timestamp,
