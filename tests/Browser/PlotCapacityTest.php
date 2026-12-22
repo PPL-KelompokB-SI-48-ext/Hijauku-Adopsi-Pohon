@@ -11,6 +11,31 @@ use Tests\DuskTestCase;
 
 class PlotCapacityTest extends DuskTestCase
 {
+    public function test_manager_can_read_occupancy_and_warning_on_the_dashboard(): void
+    {
+        $plot = Plot::factory()->create(['code' => '00-'.Str::upper(Str::random(6)), 'capacity' => 10]);
+        Tree::factory()->count(9)->for($plot)->create();
+
+        $this->browse(function (Browser $browser) use ($plot): void {
+            $browser->driver->manage()->deleteAllCookies();
+            $browser->visit('/login')
+                ->type('input[type="email"]', 'pengelola@hijauku.test')
+                ->type('input[type="password"]', (string) env('DEMO_PASSWORD', 'demo-hijauku'))
+                ->click('form button[type=submit]')
+                ->waitForLocation('/app', 15)
+                ->waitFor('[data-plot-capacity]', 15)
+                ->within('[wire\\:key="capacity-'.$plot->id.'"]', function (Browser $card) use ($plot): void {
+                    $card->assertSee($plot->code)
+                        ->assertSee('9 dari 10 pohon')
+                        ->assertSee('90%')
+                        ->assertSee('Hampir penuh');
+                })
+                ->clickLink('Lihat semua petak')
+                ->waitForLocation('/app/plots', 15)
+                ->waitForText($plot->code, 15);
+        });
+    }
+
     public function test_manager_sees_the_near_capacity_warning_on_the_plot_list(): void
     {
         $species = TreeSpecies::factory()->create(['is_active' => true]);
