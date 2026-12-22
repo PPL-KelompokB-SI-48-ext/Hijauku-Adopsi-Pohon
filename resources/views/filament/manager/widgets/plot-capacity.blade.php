@@ -11,22 +11,25 @@
                 @php
                     $occupancy = $plot->occupancy();
                     $status = $plot->capacityStatus();
-                    $warning = $status === 'Tersedia' && $occupancy['warning'];
+                    $warning = $occupancy['warning'];
                 @endphp
                 <article wire:key="capacity-{{ $plot->id }}" class="min-w-0 rounded-lg border border-slate-200 p-4 text-sm">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="font-semibold wrap-anywhere text-slate-900">{{ $plot->code }}</h3>
-                        <x-filament::badge :color="$warning ? 'warning' : match ($status) {
+                        <x-filament::badge :color="match ($status) {
                             'Tersedia' => 'success',
                             'Penuh' => 'info',
                             default => 'gray',
                         }">
-                            {{ $warning ? 'Hampir penuh' : $status }}
+                            {{ $status }}
                         </x-filament::badge>
                     </div>
                     <p class="mt-1 wrap-anywhere text-slate-600">{{ $plot->site->name }} · {{ $plot->site->program->name }}</p>
                     <div class="mt-3 flex flex-wrap items-center justify-between gap-1 font-medium tabular-nums">
                         <span>{{ $occupancy['count'] }} dari {{ $plot->capacity }} pohon</span>
+                        @if ($warning)
+                            <x-filament::badge color="warning">Hampir penuh</x-filament::badge>
+                        @endif
                         <span>{{ $occupancy['percentage'] }}%</span>
                     </div>
                     <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
@@ -35,7 +38,7 @@
                             'bg-amber-500' => $warning,
                             'bg-green-700' => ! $warning && $status === 'Tersedia',
                             'bg-sky-600' => $status === 'Penuh',
-                            'bg-slate-400' => $plot->status !== 'open',
+                            'bg-slate-400' => ! $warning && $plot->status !== 'open',
                         ]) style="width: {{ min(100, $occupancy['percentage']) }}%"></div>
                     </div>
                 </article>
