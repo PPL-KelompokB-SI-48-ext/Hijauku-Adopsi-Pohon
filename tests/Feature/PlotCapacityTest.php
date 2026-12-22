@@ -71,10 +71,10 @@ class PlotCapacityTest extends TestCase
             ->assertSee('1 dari 1 pohon')
             ->assertSee('Penuh')
             ->assertDontSee('Hampir penuh')
-            ->assertDontSee('A07')
+            ->assertViewHas('plots', fn ($plots) => $plots->pluck('code')->all() === ['A01', 'A02', 'A03', 'A04', 'A05', 'A06'])
             ->call('nextPage', 'petak')
-            ->assertSee('A07')
-            ->assertDontSee('A01');
+            ->assertSeeText('A07')
+            ->assertViewHas('plots', fn ($plots) => $plots->pluck('code')->all() === ['A07']);
     }
 
     public function test_capacity_widget_rejects_other_roles_and_inactive_managers(): void
