@@ -10,9 +10,4 @@ class ListRegistrations extends ListRecords
     protected static string $resource = RegistrationResource::class;
 
     protected static ?string $title = 'Pendaftaran Saya';
-
-    protected function getHeaderActions(): array
-    {
-        return [];
-    }
 }

@@ -3,8 +3,8 @@
 namespace App\Filament\FieldStaff\Resources\Trees\Tables;
 
 use App\Filament\Shared\Tables\ListControls;
+use App\Filament\Shared\Tables\TreeColumns;
 use App\Filament\Shared\Tables\TreeConditionColumn;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class TreesTable
@@ -14,30 +14,11 @@ class TreesTable
         return ListControls::apply($table, 'Cari kode atau jenis pohon...')
             ->filters([ListControls::speciesFilter(), ListControls::plotFilter()])
             ->columns([
-                TextColumn::make('code')
-                    ->label('Kode Pohon')
-                    ->searchable()
-                    ->sortable(),
-
-                TextColumn::make('species.name')
-                    ->label('Jenis Pohon')
-                    ->searchable()
-                    ->sortable()
-                    ->default('-'),
-
-                TextColumn::make('plot.code')
-                    ->label('Petak')
-                    ->searchable()
-                    ->sortable()
-                    ->default('-'),
-
+                TreeColumns::code(mediumWeight: false),
+                TreeColumns::species(),
+                TreeColumns::plot(),
                 TreeConditionColumn::make(),
-
-                TextColumn::make('planted_on')
-                    ->label('Tanggal Tanam')
-                    ->date('d/m/Y')
-                    ->sortable()
-                    ->placeholder('-'),
+                TreeColumns::plantedOn(),
             ])
             ->emptyStateHeading('Belum ada pohon')
             ->emptyStateDescription('Mulai mencatat pohon baru untuk inventaris.')
