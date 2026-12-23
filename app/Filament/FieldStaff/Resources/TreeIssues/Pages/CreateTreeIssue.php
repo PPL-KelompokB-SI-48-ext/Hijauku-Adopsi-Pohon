@@ -2,22 +2,15 @@
 
 namespace App\Filament\FieldStaff\Resources\TreeIssues\Pages;
 
-use App\Filament\Concerns\CreatesTreeIssue;
 use App\Filament\FieldStaff\Resources\TreeIssues\TreeIssueResource;
-use Filament\Resources\Pages\CreateRecord;
+use App\Filament\Shared\Pages\CreateTreeIssueRecord;
 
-class CreateTreeIssue extends CreateRecord
+class CreateTreeIssue extends CreateTreeIssueRecord
 {
-    use CreatesTreeIssue;
-
     protected static string $resource = TreeIssueResource::class;
 
-    protected static ?string $title = 'Laporkan Masalah Pohon';
-
-    protected static bool $canCreateAnother = false;
-
-    protected function getRedirectUrl(): string
+    protected function getTreeIssueResource(): string
     {
-        return TreeIssueResource::getUrl('index');
+        return TreeIssueResource::class;
     }
 }

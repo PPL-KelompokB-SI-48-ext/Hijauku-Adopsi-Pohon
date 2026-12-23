@@ -40,47 +40,96 @@ class TreeIssueTable
             ]);
     }
 
-    public static function configure(Table $table): Table
+    public static function descriptionColumn(string $label, bool $wrap = false): TextColumn
+    {
+        $column = TextColumn::make('description')
+            ->label($label)
+            ->limit(70);
+
+        return $wrap ? $column->wrap() : $column;
+    }
+
+    public static function severityColumn(string $label, bool $withColor = false): TextColumn
+    {
+        $column = TextColumn::make('severity')
+            ->label($label)
+            ->formatStateUsing(fn (string $state): string => TreeIssue::SEVERITY_OPTIONS[$state] ?? $state)
+            ->badge();
+
+        return $withColor
+            ? $column->color(fn (string $state): string => match ($state) {
+                'urgent' => 'danger',
+                'high' => 'warning',
+                'normal' => 'info',
+                default => 'gray',
+            })
+            : $column;
+    }
+
+    public static function statusColumn(bool $showAssignee = false): TextColumn
+    {
+        $column = TextColumn::make('status')
+            ->label('Status')
+            ->formatStateUsing(fn (string $state): string => match ($state) {
+                'submitted' => 'Dilaporkan',
+                'in_progress' => 'Ditangani',
+                'rejected' => 'Ditolak',
+                'resolved' => 'Selesai',
+                default => str($state)->headline()->toString(),
+            })
+            ->badge()
+            ->color(fn (string $state): string => match ($state) {
+                'submitted' => 'warning',
+                'in_progress' => 'success',
+                'rejected' => 'danger',
+                'resolved' => 'success',
+                default => 'gray',
+            });
+
+        return $showAssignee
+            ? $column->description(fn (TreeIssue $record): ?string => $record->assignee?->name)
+            : $column;
+    }
+
+    public static function downloadEvidenceAction(
+        bool $requireEvidence = false,
+        ?string $icon = null,
+    ): Action {
+        $action = Action::make('downloadEvidence')
+            ->label('Unduh Bukti')
+            ->url(fn (TreeIssue $record): string => route('tree-issues.evidence', $record));
+
+        if ($icon !== null) {
+            $action->icon($icon);
+        }
+
+        return $action->visible(fn (TreeIssue $record): bool => (! $requireEvidence || $record->evidence_path !== null)
+            && (bool) (auth()->user()?->can('downloadEvidence', $record) ?? false));
+    }
+
+    public static function applyDefaults(Table $table, string $emptyDescription): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
+            ->paginated([10, 20, 50])
+            ->defaultPaginationPageOption(20)
+            ->emptyStateHeading('Belum ada laporan masalah pohon')
+            ->emptyStateDescription($emptyDescription);
+    }
+
+    public static function configure(Table $table): Table
+    {
+        return self::applyDefaults($table
             ->columns([
                 TextColumn::make('tree.code')
                     ->label('Kode Pohon')
                     ->searchable(),
 
-                TextColumn::make('description')
-                    ->label('Masalah')
-                    ->limit(70)
-                    ->wrap(),
+                self::descriptionColumn('Masalah', wrap: true),
 
-                TextColumn::make('severity')
-                    ->label('Penanganan')
-                    ->formatStateUsing(fn (string $state): string => TreeIssue::SEVERITY_OPTIONS[$state] ?? $state)
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'urgent' => 'danger',
-                        'high' => 'warning',
-                        'normal' => 'info',
-                        default => 'gray',
-                    }),
+                self::severityColumn('Penanganan', withColor: true),
 
-                TextColumn::make('status')
-                    ->label('Status')
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'submitted' => 'Dilaporkan',
-                        'in_progress' => 'Ditangani',
-                        'rejected' => 'Ditolak',
-                        'resolved' => 'Selesai',
-                        default => str($state)->headline()->toString(),
-                    })
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'submitted' => 'warning',
-                        'in_progress' => 'success',
-                        'rejected' => 'danger',
-                        'resolved' => 'success',
-                        default => 'gray',
-                    }),
+                self::statusColumn(),
 
                 TextColumn::make('resolution')
                     ->label('Catatan tindak lanjut')
@@ -120,16 +169,7 @@ class TreeIssueTable
                         app(ResolveTreeIssue::class)->handle($actor, $record, $data['resolution']);
                     }),
 
-                Action::make('downloadEvidence')
-                    ->label('Unduh Bukti')
-                    ->icon('heroicon-o-arrow-down-tray')
-                    ->url(fn (TreeIssue $record): string => route('tree-issues.evidence', $record))
-                    ->visible(fn (TreeIssue $record): bool => auth()->user()?->can('downloadEvidence', $record) ?? false),
-            ])
-            ->defaultSort('created_at', 'desc')
-            ->paginated([10, 20, 50])
-            ->defaultPaginationPageOption(20)
-            ->emptyStateHeading('Belum ada laporan masalah pohon')
-            ->emptyStateDescription('Laporan yang Anda kirim akan tampil di sini.');
+                self::downloadEvidenceAction(icon: 'heroicon-o-arrow-down-tray'),
+            ]), 'Laporan yang Anda kirim akan tampil di sini.');
     }
 }

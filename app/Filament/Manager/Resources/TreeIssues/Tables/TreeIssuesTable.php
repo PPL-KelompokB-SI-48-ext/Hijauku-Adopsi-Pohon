@@ -21,7 +21,7 @@ class TreeIssuesTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return TreeIssueTable::applyDefaults($table
             ->columns([
                 TextColumn::make('tree.code')
                     ->label('Pohon')
@@ -35,33 +35,11 @@ class TreeIssuesTable
                     ->searchable()
                     ->sortable(),
 
-                TextColumn::make('description')
-                    ->label('Masalah (Ringkas)')
-                    ->limit(70),
+                TreeIssueTable::descriptionColumn('Masalah (Ringkas)'),
 
-                TextColumn::make('severity')
-                    ->label('Tingkat Penanganan')
-                    ->formatStateUsing(fn (string $state): string => TreeIssue::SEVERITY_OPTIONS[$state] ?? $state)
-                    ->badge(),
+                TreeIssueTable::severityColumn('Tingkat Penanganan'),
 
-                TextColumn::make('status')
-                    ->label('Status')
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'submitted' => 'Dilaporkan',
-                        'in_progress' => 'Ditangani',
-                        'rejected' => 'Ditolak',
-                        'resolved' => 'Selesai',
-                        default => str($state)->headline()->toString(),
-                    })
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'submitted' => 'warning',
-                        'in_progress' => 'success',
-                        'rejected' => 'danger',
-                        'resolved' => 'success',
-                        default => 'gray',
-                    })
-                    ->description(fn (TreeIssue $record): ?string => $record->assignee?->name),
+                TreeIssueTable::statusColumn(showAssignee: true),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -146,16 +124,7 @@ class TreeIssuesTable
                         app(RejectTreeIssue::class)->handle($actor, $record, $data['reason']);
                     }),
 
-                Action::make('downloadEvidence')
-                    ->label('Unduh Bukti')
-                    ->url(fn (TreeIssue $record): string => route('tree-issues.evidence', $record))
-                    ->visible(fn (TreeIssue $record): bool => $record->evidence_path !== null
-                        && (bool) (auth()->user()?->can('downloadEvidence', $record) ?? false)),
-            ])
-            ->defaultSort('created_at', 'desc')
-            ->paginated([10, 20, 50])
-            ->defaultPaginationPageOption(20)
-            ->emptyStateHeading('Belum ada laporan masalah pohon')
-            ->emptyStateDescription('Laporan warga dan petugas akan muncul di halaman ini.');
+                TreeIssueTable::downloadEvidenceAction(requireEvidence: true),
+            ]), 'Laporan warga dan petugas akan muncul di halaman ini.');
     }
 }
