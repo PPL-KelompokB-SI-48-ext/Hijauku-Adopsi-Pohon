@@ -176,6 +176,7 @@ class CareRecordPhotoTest extends DuskTestCase
                 $this->assertTrue($clicked, 'Baris realisasi perawatan tidak ditemukan di panel pengelola.');
 
                 $browser->waitForText('Bukti Foto Privat', 15)
+                    ->waitUntil('document.querySelector(\'img[alt="Foto bukti perawatan"]\')?.naturalWidth > 0', 15)
                     ->assertSee('Unduh Bukti Foto');
 
                 $browser->resize(390, 844)

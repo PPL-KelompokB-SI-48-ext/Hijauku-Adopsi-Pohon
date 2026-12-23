@@ -12,7 +12,6 @@ use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Component;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -93,12 +92,11 @@ class CareRecordsTable
                 ->rows(3)
                 ->disabled()
                 ->columnSpanFull(),
-            FileUpload::make('photo_path')
+            Placeholder::make('photo_preview')
                 ->label('Bukti Foto')
-                ->disk('private')
-                ->visibility('private')
-                ->image()
-                ->disabled()
+                ->content(fn (CareRecord $record): HtmlString => new HtmlString(
+                    '<img src="'.e(route('care-records.photo', ['record' => $record, 'preview' => 1])).'" alt="Foto bukti perawatan" style="max-width:100%;max-height:18rem;object-fit:contain">',
+                ))
                 ->columnSpanFull()
                 ->visible(fn (CareRecord $record): bool => ! empty($record->photo_path)),
         ];
