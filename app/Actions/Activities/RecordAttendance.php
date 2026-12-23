@@ -74,6 +74,7 @@ class RecordAttendance
                 ]);
             }
 
+            $lockedActivity->validateAttendanceTime($attendedAt);
             $fromStatus = $lockedRegistration->status;
 
             // Kriteria 2: Waktu kehadiran tercatat

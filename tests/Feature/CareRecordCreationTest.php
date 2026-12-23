@@ -533,7 +533,21 @@ class CareRecordCreationTest extends TestCase
         $this->actingAs($otherStaff)->get($url)->assertForbidden();
         $this->actingAs($citizen)->get($url)->assertForbidden();
         $this->actingAs($owner)->get($url)->assertOk();
-        $this->actingAs($manager)->get($url)->assertOk();
+        $this->actingAs($manager)->get($url)->assertOk()->assertDownload();
+
+        $preview = $url.'?preview=1';
+        $this->actingAs($otherStaff)->get($preview)->assertForbidden();
+        $this->actingAs($citizen)->get($preview)->assertForbidden();
+        $disk = Storage::disk('private');
+        $disk->put($record->photo_path, '<html>Not an image</html>');
+        $this->actingAs($manager)->get($preview)->assertStatus(415);
+        $png = file_get_contents(database_path('seeders/review-example.png'));
+        $disk->put($record->photo_path, $png);
+        $response = $this->get($preview)->assertOk()->assertHeader('Content-Type', 'image/png')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringStartsWith('inline', $response->headers->get('Content-Disposition'));
+        $this->assertSame($png, $response->streamedContent());
+        $this->actingAs($owner)->get($preview)->assertOk();
 
         // Petugas lain tidak boleh memakai ulang path foto milik owner
         $this->expectException(ValidationException::class);

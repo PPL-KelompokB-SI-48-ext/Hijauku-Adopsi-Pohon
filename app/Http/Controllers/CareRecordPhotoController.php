@@ -21,6 +21,7 @@ class CareRecordPhotoController extends Controller
             $record,
             $record->photo_path,
             'Tidak ada foto bukti untuk realisasi perawatan ini.',
+            preview: $request->boolean('preview'),
         );
     }
 }
