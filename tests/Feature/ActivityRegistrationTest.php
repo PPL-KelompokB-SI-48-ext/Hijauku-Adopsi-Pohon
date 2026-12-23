@@ -278,6 +278,7 @@ class ActivityRegistrationTest extends TestCase
         $registration1 = app(RegisterForActivity::class)->handle($citizen1, $activity);
 
         // Pengelola menandai Warga 1 Hadir -> kursi tetap terpakai
+        $this->travelTo($activity->starts_at);
         app(RecordAttendance::class)->handle($manager, $registration1);
         $this->assertSame('attended', $registration1->fresh()->status);
         $this->assertSame(1, $activity->occupiedSeatsCount());

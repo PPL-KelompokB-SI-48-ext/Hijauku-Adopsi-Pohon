@@ -99,7 +99,10 @@ class RegistrationsTable
     private static function recordAttendanceAction(): Action
     {
         return Action::make('recordAttendance')
-            ->label('Tandai Hadir')
+            ->label(fn (ActivityRegistration $record): string => $record->activity->starts_at->isFuture()
+                ? 'Kegiatan belum dimulai'
+                : 'Tandai Hadir')
+            ->disabled(fn (ActivityRegistration $record): bool => $record->activity->starts_at->isFuture())
             ->icon('heroicon-o-check-circle')
             ->color('success')
             ->visible(fn (ActivityRegistration $record): bool => $record->status === 'registered'
@@ -111,8 +114,9 @@ class RegistrationsTable
             ->form([
                 DateTimePicker::make('attended_at')
                     ->label('Waktu Kehadiran')
-                    ->default(now())
-                    ->maxDate(now())
+                    ->default(fn () => now())
+                    ->minDate(fn (ActivityRegistration $record) => $record->activity->starts_at)
+                    ->maxDate(fn () => now())
                     ->native(false)
                     ->helperText('Waktu saat peserta hadir di lokasi kegiatan. Kosongkan untuk mencatat waktu sekarang.')
                     ->validationMessages([
@@ -164,7 +168,8 @@ class RegistrationsTable
                 DateTimePicker::make('attended_at')
                     ->label('Waktu Kehadiran Terkoreksi')
                     ->default(fn (ActivityRegistration $record) => $record->attended_at)
-                    ->maxDate(now())
+                    ->minDate(fn (ActivityRegistration $record) => $record->activity->starts_at)
+                    ->maxDate(fn () => now())
                     ->native(false)
                     ->visible(fn ($get): bool => $get('status') === 'attended')
                     ->required(fn ($get): bool => $get('status') === 'attended')
