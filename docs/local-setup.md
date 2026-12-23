@@ -5,13 +5,15 @@ Panduan ini untuk anggota tim yang baru mengambil salinan repo. Gunakan database
 ## Prasyarat
 
 - Git.
-- PHP 8.3 atau lebih baru dengan ekstensi PDO MySQL, SQLite, mbstring, OpenSSL, fileinfo, zip, XML, ctype, curl, dan tokenizer.
+- PHP 8.3 atau lebih baru dengan ekstensi PDO MySQL, SQLite, mbstring, OpenSSL, fileinfo, zip, XML, ctype, curl, tokenizer, dan intl.
 - Composer 2.
 - Node.js 22 atau lebih baru dan npm.
 - MySQL 8 atau lebih baru.
 - Google Chrome dan ChromeDriver yang sesuai bila ingin menjalankan tes browser Dusk.
 
 Pastikan `php`, `composer`, `node`, dan `npm` dapat dipanggil dari PowerShell. Di Windows, Laragon dapat menyediakan PHP dan MySQL, lalu Composer dan Node.js dipasang terpisah.
+
+Ekstensi PHP `intl` dibutuhkan Filament untuk memformat angka pada halaman panel. Aktifkan ekstensi itu untuk pemakaian lokal biasa. Script demo dapat memuat `php_intl.dll` sementara jika file tersebut tersedia pada instalasi PHP aktif.
 
 ## Clone repo
 
@@ -120,6 +122,8 @@ Buka <http://127.0.0.1:8000>. Semua peran memakai satu halaman masuk di <http://
 | Warga | `/warga` | `warga@hijauku.test` |
 
 Password ketiga akun mengikuti `DEMO_PASSWORD` pada `.env`. Nilai awal starter adalah `demo-hijauku`, khusus penggunaan lokal. Ganti nilai itu bila ingin membagikan database dev, lalu jalankan `php artisan db:seed --class=DemoWorkspaceSeeder` untuk memperbarui akun demo. Seeder bersifat idempotent untuk data demo dan menolak `APP_ENV=production`.
+
+Untuk presentasi dosen, gunakan database MySQL khusus `hijauku_demo` tanpa mengubah `.env` yang sudah ada. Jalankan [panduan demo presentasi](demo-presentasi.md) agar script membuat database, mengisi akun dan data contoh, lalu membuka aplikasi.
 
 Setiap akun hanya boleh masuk ke panel yang sesuai dengan role dan status aktifnya. Halaman `/app/login`, `/petugas/login`, dan `/warga/login` tetap tersedia sebagai alamat lama, tetapi mengarahkan pengguna ke `/login`. Panelnya tetap terpisah dan akses silang tetap ditolak.
 

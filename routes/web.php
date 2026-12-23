@@ -4,9 +4,10 @@ use App\Http\Controllers\Auth\SharedLoginController;
 use App\Http\Controllers\CareRecordPhotoController;
 use App\Http\Controllers\GrowthObservationPhotoController;
 use App\Http\Controllers\TreeIssueEvidenceController;
+use App\Http\Controllers\PublicHomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', PublicHomeController::class)->name('home');
 
 Route::get('/login', [SharedLoginController::class, 'create'])->name('login');
 Route::post('/login', [SharedLoginController::class, 'store'])

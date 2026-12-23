@@ -12,10 +12,4 @@ class ListTrees extends ListRecords
     protected static ?string $title = 'Inventaris Pohon';
 
     protected static ?string $breadcrumb = 'Daftar';
-
-    protected function getHeaderActions(): array
-    {
-        return [];
-    }
 }
-

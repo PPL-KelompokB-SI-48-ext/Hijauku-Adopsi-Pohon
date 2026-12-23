@@ -29,13 +29,14 @@ class PlotsOverviewWidget extends BaseWidget
 
         $totalCapacity = (int) $plots->sum('capacity');
         $occupied = (int) $plots->sum('trees_count');
-        $ready = $plots->filter(fn (Plot $plot): bool => $plot->status === 'open' && $plot->trees_count < $plot->capacity)->count();
+        $ready = $plots->filter(fn (Plot $plot): bool => $plot->remainingSpaces() > 0);
+        $available = $ready->sum(fn (Plot $plot): int => $plot->remainingSpaces());
         $drafts = $plots->whereIn('status', ['draft', 'revision'])->count();
         $percentage = $totalCapacity > 0 ? (int) round(($occupied / $totalCapacity) * 100) : 0;
 
         return [
             Stat::make('Total Kapasitas', number_format($totalCapacity))
-                ->description('Pohon')
+                ->description('Semua petak, termasuk yang ditutup')
                 ->icon(Heroicon::OutlinedCalculator)
                 ->extraAttributes(['class' => 'plot-stat plot-stat-capacity'])
                 ->color('primary'),
@@ -44,8 +45,8 @@ class PlotsOverviewWidget extends BaseWidget
                 ->icon(Heroicon::OutlinedChartBar)
                 ->extraAttributes(['class' => 'plot-stat plot-stat-occupied'])
                 ->color('success'),
-            Stat::make('Petak Siap Pakai', number_format($ready))
-                ->description('Zona')
+            Stat::make('Petak Siap Pakai', number_format($ready->count()))
+                ->description(number_format($available).' tempat tersisa')
                 ->icon(Heroicon::OutlinedCheckCircle)
                 ->extraAttributes(['class' => 'plot-stat plot-stat-ready'])
                 ->color('info'),

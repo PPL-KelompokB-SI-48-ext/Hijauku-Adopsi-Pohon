@@ -5,9 +5,7 @@ namespace App\Actions\Adoptions;
 use App\Models\AdoptionRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 
 class DecideAdoptionRequestAction
 {
@@ -44,18 +42,7 @@ class DecideAdoptionRequestAction
         ])->validate();
 
         return DB::transaction(function () use ($actor, $request, $data): AdoptionRequest {
-            $lockedRequest = AdoptionRequest::query()
-                ->lockForUpdate()
-                ->findOrFail($request->getKey());
-
-            Gate::forUser($actor)->authorize('review', $lockedRequest);
-
-            if ($lockedRequest->status !== 'submitted') {
-                throw ValidationException::withMessages([
-                    'decision' => 'Hanya permohonan yang sudah diajukan yang dapat diputuskan.',
-                ]);
-            }
-
+            $lockedRequest = AdoptionLocks::submittedRequest($actor, $request, 'review');
             $oldStatus = $lockedRequest->status;
             $newStatus = $data['decision'];
 

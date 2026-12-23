@@ -14,17 +14,17 @@ Pakai dokumen ini sebagai ringkasan kerja. Jira tetap sumber status dan tanggal,
 
 ## Kondisi Jira terakhir
 
-Pada pemeriksaan Jira 26 November 2026, Sprint 1 sudah ditutup dan seluruh 37 item sprint berstatus Done: 30 story, 5 persiapan PR anggota, dan 2 task integrasi/penutupan. Semua story Sprint 1 berasal dari satu modul utuh per anggota, tiga story per modul.
+Pemeriksaan 16 Desember 2026. Seluruh 45 cerita pengguna dari lima epik sudah Done di Jira. Sprint 1 mencakup 30 cerita dan Sprint 2 mencakup 15 cerita. HAP-67 dan HAP-68 sudah diverifikasi setelah integrasi. Hasil rilis dan pemeriksaan akhir dicatat terpisah di [HAP-69](https://myogaadi1234567.atlassian.net/browse/HAP-69) dan [HAP-73](https://myogaadi1234567.atlassian.net/browse/HAP-73).
 
-| Pemilik | Modul / status story Sprint 1 | PR dan tindak lanjut |
-| --- | --- | --- |
-| Yoga | M01-M02, HAP-7/8/9/10/11/12 Done. M03, HAP-13/14 Done dan HAP-15 To Do di Sprint 2. | PR Sprint 1 #20 merged. HAP-13/14 ada di `yoga` dan CI lulus, belum masuk `main` karena dijadwalkan untuk PR integrasi Sprint 2. HAP-62, HAP-71, dan HAP-72 Done. |
-| Rofii | M04-M05, HAP-16/17/18/19/20/21 Done. M06, HAP-22 In Progress; HAP-23/24 To Do di Sprint 2. | PR #24 merged. Branch personal `Rofii` dipertahankan; PR lama #12 ditutup tanpa merge. |
-| Bitari | M07-M08, HAP-25/26/27/28/29/30 Done. M09, HAP-31 In Progress; HAP-32/33 To Do di Sprint 2. | PR #30 merged. Branch personal `bitaridamar` dipertahankan; PR lama #15 ditutup tanpa merge. |
-| Arif | M10-M11, HAP-34/35/36/37/38/39 Done. M12, HAP-40/41 Done dan HAP-42 In Progress di Sprint 2. | PR #28 merged. PR #32 berisi pekerjaan Sprint 2 dan masih terbuka pada snapshot audit. PR lama #14 ditutup tanpa merge. |
-| Wira | M13-M14, HAP-43/44/45/46/47/48 Done. M15, HAP-49/50 In Progress; HAP-51 To Do di Sprint 2. | PR #29 merged. Branch personal `ayuwira` dipertahankan. |
+| Anggota | Modul | Jira | PR utama Sprint 2 |
+| --- | --- | --- | --- |
+| Yoga | M01-M03 • Program, lokasi dan petak | HAP-7 sampai HAP-15 | #33 dan #37 |
+| Rofii | M04-M06 • Jenis, kelompok penanaman dan inventaris | HAP-16 sampai HAP-24 | #35 |
+| Bitari | M07-M09 • Kegiatan, pendaftaran dan penugasan | HAP-25 sampai HAP-33 | #38 |
+| Arif | M10-M12 • Permohonan, kesepakatan dan masalah pohon | HAP-34 sampai HAP-42 | #32 |
+| Wira | M13-M15 • Rencana, perawatan dan pertumbuhan | HAP-43 sampai HAP-51 | #36 |
 
-Sprint 2 aktif dan berisi 15 story, 4 story Done, 4 In Progress, dan 7 To Do pada snapshot audit. Empat task koordinasi Sprint 2 (HAP-67/68/69/73) masih To Do. Due date mengikuti rencana: story minggu 11 jatuh tempo 29 November, story minggu 12 pada 6 Desember, integrasi minggu 13 pada 13 Desember, UAT/rilis minggu 14 pada 20 Desember, dan laporan/presentasi minggu 15 pada 27 Desember 2026. Lihat [laporan audit Sprint 1 dan HAP-14](sprint-1-audit-uat-2026-11-26.md) untuk temuan dan bukti tes.
+Sprint 1 sudah ditutup dengan 37 item Done. Untuk rincian tes, cakupan peran dan bahan review Sprint 2, buka [laporan](review-sprint-2.md).
 
 ## Sprint dan branch
 
@@ -40,7 +40,7 @@ Sprint 2 aktif dan berisi 15 story, 4 story Done, 4 In Progress, dan 7 To Do pad
 
 ## GitHub dan CI
 
-Snapshot GitHub 26 November 2026: `origin/main` berada di `8bc3b1b925d7af87a922f9ada8a1fd9b5bb7c160`; CI run [45127557638](https://github.com/PPL-KelompokB-SI-48-ext/Hijauku-Adopsi-Pohon/actions/runs/45127557638) lulus. PR anggota Sprint 1 #20, #24, #30, #28, dan #29 sudah merged dan CI lulus pada head masing-masing. PR #31 adalah pembaruan dokumentasi, bukan PR fitur tambahan.
+CI main setelah PR #53 lulus pada 26bcf38. Ambil versi remote terbaru sebelum mulai bekerja.
 
 Workflow CI memeriksa push ke `main` dan branch personal, PR yang menuju `main`, lalu hasil setelah merge ke `main`. Perubahan ini masuk lewat PR #25. Push branch memberi umpan balik lebih awal; pemeriksaan PR tetap menjadi gerbang merge. Branch protection `main` mewajibkan `install-and-build`, satu approval, penyelesaian percakapan, dan branch yang sudah mengikuti `main` terbaru. Setelah PR anggota lain digabung, pemilik PR berikutnya perlu menyinkronkan branch, menunggu CI baru, lalu meminta review lagi. Rincian konflik dan langkah perbaikan ada di [panduan CI](ci-workflow.md).
 
@@ -49,7 +49,7 @@ Workflow CI memeriksa push ke `main` dan branch personal, PR yang menuju `main`,
 - PR #18 memperbarui catatan HAP-8/HAP-9 dan merged.
 - PR #19 menyelaraskan shell tiga panel Filament dengan tema Stitch dan sudah merged.
 - Setelah tiap PR Sprint 1 merged, main CI terakhir lulus pada SHA `8bc3b1b`. PR #24, #28, #29, dan #30 lulus CI pada head PR masing-masing; PR #20 juga lulus CI sebelum merge. Detail PR dan statusnya dirangkum di [laporan audit](sprint-1-audit-uat-2026-11-26.md).
-- Pull Request #32 Arif adalah pekerjaan Sprint 2 dan masih terbuka pada snapshot 26 November. Audit Sprint 1 tidak menganggapnya blocker untuk modul Sprint 1 yang telah merged.
+- Arif menggabungkan PR #32 setelah persetujuan Yoga.
 - Pertahankan branch personal anggota. Branch `rofii` huruf kecil adalah branch terpisah yang masih memiliki commit unik; jangan hapus atau gabungkan sebelum pemilik memeriksa isinya.
 - PR fitur yang sudah merged mencakup #2/#4/#17/#18 untuk M01, #20 untuk M02, #24 untuk M04-M05, #30 untuk M07-M08, #28 untuk M10-M11, dan #29 untuk M13-M14. PR #31 hanya memperbarui README. PR #12/#14/#15 ditutup tanpa merge; branch personal dan commit unik tetap dipertahankan.
 
@@ -58,9 +58,9 @@ Workflow CI memeriksa push ke `main` dan branch personal, PR yang menuju `main`,
 - Fondasi Laravel/Filament, tiga panel, autentikasi, Policy dasar, migration awal, seeder demo, dan CI sudah tersedia.
 - M01 HJK-001 sampai HJK-003 sudah di `main`: pengelola mencatat program sebagai draf, mengaktifkan program, dan mengarsipkan program selesai. Validasi, Policy, audit log, tes Feature, dan tes Dusk tersedia.
 - M02 HJK-004 sampai HJK-006 sudah masuk `main` melalui PR #20. Resource lokasi memakai shell dan tema Filament bersama, `SitePolicy`, validasi koordinat, filter program, pencarian, pagination 20, pembatasan perubahan program bila lokasi memiliki petak, audit log alasan/nilai sebelum-sesudah, serta perlindungan hapus untuk lokasi yang masih dipakai. Schema `sites` sudah ada, jadi tidak ada migration baru. Jira menampilkan HAP-10/11/12 Done. UI mengikuti bagian yang tersedia di frame Stitch M02; form/detail tidak memiliki frame pembanding dan gap filter lanjutan dijelaskan di `docs/ui-design.md`.
-- M03 HJK-007/HAP-13 dan HJK-008/HAP-14 sudah selesai pada branch `yoga` dan CI terbaru lulus, tetapi belum masuk `main`; HJK-009/HAP-15 masih To Do. Data lintas modul M03 baru diuji penuh setelah PR Sprint 2 terintegrasi.
+- M03 masuk ke main lewat #33 dan #37. Cakupannya meliputi pembuatan petak, kapasitas dan penutupan.
 - M04-M05 HJK-010 sampai HJK-015, M07-M08 HJK-019 sampai HJK-024, M10-M11 HJK-028 sampai HJK-033, dan M13-M14 HJK-037 sampai HJK-042 sudah masuk `main` lewat PR Sprint 1 #24, #30, #28, dan #29.
-- Sprint 2 masih menyisakan modul M06, M09, M12, dan M15. Status per story dan pemiliknya ada pada Jira; jangan menganggap model atau scaffold berarti alur pengguna selesai.
+- M06, M09, M12 dan M15 sudah digabung. Periksa perubahan lanjutan di GitHub sebelum mengubah alur terkait.
 - Implementasi di atas memakai panel Filament dan Livewire. Belum ada REST API terpisah untuk CRUD; jangan membuat API tanpa acceptance Jira.
 - PR #19 menyatukan tema dan shell tiga panel dengan acuan Stitch. Untuk frame yang dipetakan, target visual 1:1 berlaku pada elemen yang ditunjukkan. Form/detail tanpa frame memakai pola Filament reusable dan gap dicatat. Isi M01 tetap mengikuti acceptance; lihat `docs/ui-design.md`.
 - Gate panel tidak cukup untuk membatasi record. Resource baru tetap memerlukan Policy, query ownership, validasi, tes akses, dan transaksi untuk aturan kuota/kapasitas/alokasi.

@@ -23,6 +23,53 @@ class ActivityAttendanceTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_future_activity_cannot_be_marked_present_even_without_a_time(): void
+    {
+        $manager = $this->manager();
+        $activity = $this->openActivity();
+        $activity->update(['starts_at' => now()->addHour()]);
+        $registration = $activity->registrations()->create([
+            'user_id' => $this->citizen()->id, 'status' => 'registered',
+        ]);
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('app');
+        Livewire::test(ManagerListRegistrations::class)
+            ->assertTableActionDisabled('recordAttendance', $registration);
+
+        try {
+            app(RecordAttendance::class)->handle($manager, $registration);
+            $this->fail('Presensi sebelum kegiatan dimulai harus ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('attended_at', $e->errors());
+        }
+        $this->assertSame('registered', $registration->refresh()->status);
+        $this->assertNull($registration->attended_at);
+        $this->assertFalse($activity->activityLogs()->exists());
+    }
+
+    public function test_start_is_inclusive_and_corrections_cannot_predate_it(): void
+    {
+        $manager = $this->manager();
+        $activity = $this->openActivity()->refresh();
+        $registration = $activity->registrations()->create([
+            'user_id' => $this->citizen()->id, 'status' => 'registered',
+        ]);
+        $start = $activity->starts_at;
+        app(RecordAttendance::class)->handle($manager, $registration, ['attended_at' => $start->toDateTimeString()]);
+
+        try {
+            app(CorrectAttendance::class)->handle($manager, $registration->refresh(), [
+                'status' => 'attended', 'attended_at' => $start->copy()->subSecond()->toDateTimeString(),
+                'reason' => 'Uji batas waktu mulai.',
+            ]);
+            $this->fail('Koreksi sebelum waktu mulai harus ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('attended_at', $e->errors());
+        }
+        $this->assertTrue($registration->refresh()->attended_at->eq($start));
+        $this->assertSame(1, $activity->activityLogs()->count());
+    }
+
     public function test_manager_can_record_attendance_for_registered_participant_and_time_is_recorded(): void
     {
         $manager = $this->manager();
@@ -392,6 +439,44 @@ class ActivityAttendanceTest extends TestCase
 
         $this->assertSame('registered', $registration->fresh()->status);
         $this->assertNull($registration->fresh()->attended_at);
+    }
+
+    public function test_stale_duplicate_record_attendance_does_not_create_second_success_audit(): void
+    {
+        $manager = $this->manager();
+        $citizen = $this->citizen();
+        $activity = $this->openActivity(title: 'Kegiatan Uji Pengiriman Ulang Hadir');
+
+        $registration = ActivityRegistration::query()->create([
+            'activity_id' => $activity->getKey(),
+            'user_id' => $citizen->getKey(),
+            'status' => 'registered',
+        ]);
+
+        // Simulasikan dua pembacaan record lama sebelum aksi hadir pertama selesai
+        $staleFirst = ActivityRegistration::query()->findOrFail($registration->getKey());
+        $staleSecond = ActivityRegistration::query()->findOrFail($registration->getKey());
+
+        app(RecordAttendance::class)->handle($manager, $staleFirst, [
+            'notes' => 'Hadir tepat waktu.',
+        ]);
+
+        try {
+            app(RecordAttendance::class)->handle($manager, $staleSecond, [
+                'notes' => 'Pengiriman ulang aksi hadir dari tampilan lama.',
+            ]);
+            $this->fail('Expected ValidationException when recording attendance twice from stale state.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('registration', $exception->errors());
+        }
+
+        $this->assertSame('attended', $registration->fresh()->status);
+        $this->assertSame(
+            1,
+            $activity->activityLogs()
+                ->where('action', 'activity_registration.attendance_recorded')
+                ->count()
+        );
     }
 
     private function manager(): User

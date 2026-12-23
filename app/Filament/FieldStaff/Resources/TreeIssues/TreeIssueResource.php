@@ -4,13 +4,14 @@ namespace App\Filament\FieldStaff\Resources\TreeIssues;
 
 use App\Filament\FieldStaff\Resources\TreeIssues\Pages\CreateTreeIssue;
 use App\Filament\FieldStaff\Resources\TreeIssues\Pages\ListTreeIssues;
-use App\Filament\Shared\Resources\TreeIssueResource as BaseTreeIssueResource;
+use App\Filament\Shared\Resources\ReportedTreeIssueResource;
+use Illuminate\Database\Eloquent\Builder;
 
-class TreeIssueResource extends BaseTreeIssueResource
+class TreeIssueResource extends ReportedTreeIssueResource
 {
-    protected static function getEagerLoads(): array
+    public static function getEloquentQuery(): Builder
     {
-        return ['tree.species', 'assignee'];
+        return parent::getEloquentQuery()->with('assignee');
     }
 
     public static function getPages(): array

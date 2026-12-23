@@ -3,13 +3,16 @@
 namespace App\Filament\Manager\Resources\Plots\Tables;
 
 use App\Actions\Plots\ClosePlot;
+use App\Actions\Plots\UpdatePlot;
 use App\Filament\Manager\Resources\Plots\Schemas\PlotForm;
+use App\Filament\Shared\Actions\RecordActions;
 use App\Filament\Shared\Actions\ResetTableControls;
 use App\Models\Plot;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
@@ -46,18 +49,12 @@ class PlotsTable
                     ->label('Jumlah Pohon (Turunan)')
                     ->view('filament.manager.resources.plots.tables.occupancy', fn (Plot $record): array => [
                         'record' => $record,
-                        'count' => (int) $record->trees_count,
-                        'percentage' => $record->capacity > 0
-                            ? (int) round(($record->trees_count / $record->capacity) * 100)
-                            : 0,
-                        'warning' => $record->capacity > 0
-                            && $record->trees_count < $record->capacity
-                            && ($record->trees_count * 100) >= ($record->capacity * 90),
+                        ...$record->occupancy(),
                     ])
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('trees_count', $direction)),
                 TextColumn::make('status')
                     ->label('Status')
-                    ->state(fn (Plot $record): string => self::statusLabel($record))
+                    ->state(fn (Plot $record): string => $record->capacityStatus())
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'Tersedia' => 'success',
@@ -83,6 +80,16 @@ class PlotsTable
                     ->label('Lihat')
                     ->authorize('view')
                     ->schema(PlotForm::components()),
+                RecordActions::edit('Edit', 'Edit petak tanam', UpdatePlot::class)
+                    ->schema([
+                        TextInput::make('code')->label('Kode petak')->required()->maxLength(40)
+                            ->disabled(fn (Plot $record) => $record->inUse())
+                            ->helperText('Kode tidak bisa diganti setelah petak dipakai.'),
+                        TextInput::make('capacity')->label('Kapasitas')->integer()->required()
+                            ->minValue(fn (Plot $record) => max(1, $record->trees_count))->maxValue(65535),
+                        RecordActions::reason(),
+                    ]),
+                RecordActions::delete('Hapus petak tanam', 'Petak harus terbuka dan belum dipakai untuk penanaman. Tindakan ini tidak bisa dibatalkan.'),
                 Action::make('close')
                     ->label('Tutup Petak')
                     ->icon(Heroicon::OutlinedLockClosed)
@@ -116,18 +123,5 @@ class PlotsTable
             ->emptyStateDescription('Tambahkan petak dan kapasitasnya pada lokasi yang sudah terdaftar.')
             ->emptyStateIcon('heroicon-o-map')
             ->defaultSort('code');
-    }
-
-    private static function statusLabel(Plot $plot): string
-    {
-        if (in_array($plot->status, ['draft', 'revision'], true)) {
-            return $plot->status === 'draft' ? 'Draf' : 'Revisi';
-        }
-
-        if ($plot->status !== 'open') {
-            return 'Ditutup';
-        }
-
-        return $plot->trees_count >= $plot->capacity ? 'Penuh' : 'Tersedia';
     }
 }

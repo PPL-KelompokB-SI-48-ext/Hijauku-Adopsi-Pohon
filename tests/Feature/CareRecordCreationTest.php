@@ -345,29 +345,41 @@ class CareRecordCreationTest extends TestCase
         $this->assertNotContains($record->id, $visibleToB->all());
     }
 
-    public function test_care_record_list_scoped_to_authenticated_field_staff(): void
+    public function test_care_record_list_separates_tree_filter_options_from_performer_scope(): void
     {
-        Storage::fake('private');
-
         $staffA = $this->fieldStaff();
         $staffB = $this->fieldStaff();
-        $tree = $this->createTree('PH-050');
-        $this->createAssignment($staffA, $tree);
+        $sharedTree = $this->createTree('PH-050');
+        $otherTree = $this->createTree('PH-051');
+        $this->createAssignment($staffA, $sharedTree);
+        $this->createAssignment($staffB, $sharedTree);
+        $this->createAssignment($staffA, $otherTree);
 
-        // Buat record oleh staffA langsung via model (bypass action untuk isolasi test)
-        $record = CareRecord::query()->create([
-            'tree_id' => $tree->id,
+        $recordA = CareRecord::query()->create([
+            'tree_id' => $sharedTree->id,
             'performed_by' => $staffA->id,
             'performed_on' => '2026-11-10',
-            'action' => 'Penyiraman intensif.',
+            'action' => 'Penyiraman oleh petugas A.',
+            'status' => 'draft',
+        ]);
+        $recordB = CareRecord::query()->create([
+            'tree_id' => $sharedTree->id,
+            'performed_by' => $staffB->id,
+            'performed_on' => '2026-11-11',
+            'action' => 'Penyiraman oleh petugas B.',
             'status' => 'draft',
         ]);
 
-        // staffB login ke panel petugas; harus tidak melihat record staffA
         $this->openFieldStaffPanelAs($staffB);
 
-        Livewire::test(ListCareRecords::class)
-            ->assertCanNotSeeTableRecords([$record]);
+        $list = Livewire::test(ListCareRecords::class)
+            ->filterTable('tree_id', $sharedTree->id)
+            ->assertCanSeeTableRecords([$recordB])
+            ->assertCanNotSeeTableRecords([$recordA]);
+
+        $options = $list->instance()->getTable()->getFilter('tree_id')->getOptions();
+        $this->assertArrayHasKey($sharedTree->id, $options);
+        $this->assertArrayNotHasKey($otherTree->id, $options);
     }
 
     public function test_manager_cannot_see_field_staff_records_on_petugas_panel(): void
@@ -521,7 +533,21 @@ class CareRecordCreationTest extends TestCase
         $this->actingAs($otherStaff)->get($url)->assertForbidden();
         $this->actingAs($citizen)->get($url)->assertForbidden();
         $this->actingAs($owner)->get($url)->assertOk();
-        $this->actingAs($manager)->get($url)->assertOk();
+        $this->actingAs($manager)->get($url)->assertOk()->assertDownload();
+
+        $preview = $url.'?preview=1';
+        $this->actingAs($otherStaff)->get($preview)->assertForbidden();
+        $this->actingAs($citizen)->get($preview)->assertForbidden();
+        $disk = Storage::disk('private');
+        $disk->put($record->photo_path, '<html>Not an image</html>');
+        $this->actingAs($manager)->get($preview)->assertStatus(415);
+        $png = file_get_contents(database_path('seeders/review-example.png'));
+        $disk->put($record->photo_path, $png);
+        $response = $this->get($preview)->assertOk()->assertHeader('Content-Type', 'image/png')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringStartsWith('inline', $response->headers->get('Content-Disposition'));
+        $this->assertSame($png, $response->streamedContent());
+        $this->actingAs($owner)->get($preview)->assertOk();
 
         // Petugas lain tidak boleh memakai ulang path foto milik owner
         $this->expectException(ValidationException::class);

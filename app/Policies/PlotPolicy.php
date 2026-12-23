@@ -30,12 +30,12 @@ class PlotPolicy extends ManagerOnlyPolicy
 
     public function update(User $user, Model $model): bool
     {
-        return false;
+        return $user->isManager() && $model instanceof Plot && $model->status === 'open';
     }
 
     public function delete(User $user, Model $model): bool
     {
-        return false;
+        return $user->isManager() && $model instanceof Plot && $this->update($user, $model) && ! $model->inUse();
     }
 
     public function close(User $user, Plot $plot): bool

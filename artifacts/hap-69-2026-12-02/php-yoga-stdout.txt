@@ -1,0 +1,11 @@
+[Wed Dec 2 15:16:11 2026] 127.0.0.1:61490 [GET] URI: /up
+[Wed Dec 2 15:16:18 2026] 127.0.0.1:53979 [GET] URI: /login
+[Wed Dec 2 15:16:20 2026] 127.0.0.1:58761 [POST] URI: /login
+[Wed Dec 2 15:16:21 2026] 127.0.0.1:52403 [GET] URI: /app
+[Wed Dec 2 15:16:22 2026] 127.0.0.1:55809 [GET] URI: /livewire-fdd52309/livewire.min.js
+[Wed Dec 2 15:16:23 2026] 127.0.0.1:61935 [POST] URI: /livewire-fdd52309/update
+[Wed Dec 2 15:16:24 2026] 127.0.0.1:63132 [POST] URI: /livewire-fdd52309/update
+[Wed Dec 2 15:16:25 2026] 127.0.0.1:53613 [GET] URI: /app/sites
+[Wed Dec 2 15:16:26 2026] 127.0.0.1:51427 [POST] URI: /livewire-fdd52309/update
+[Wed Dec 2 15:16:27 2026] 127.0.0.1:56107 [POST] URI: /livewire-fdd52309/update
+[Wed Dec 2 15:16:28 2026] 127.0.0.1:53349 [POST] URI: /livewire-fdd52309/update

@@ -24,37 +24,7 @@ class UpdateFieldAssignment
     {
         Gate::forUser($actor)->authorize('update', $assignment);
 
-        $attributes = array_intersect_key($attributes, array_flip([
-            'activity_id',
-            'tree_id',
-            'assignee_id',
-            'due_at',
-            'reason',
-        ]));
-
-        if (isset($attributes['reason']) && is_string($attributes['reason'])) {
-            $attributes['reason'] = trim($attributes['reason']);
-        }
-
-        $data = Validator::make($attributes, [
-            'activity_id' => ['required', 'integer', 'exists:activities,id'],
-            'tree_id' => ['required', 'integer', 'exists:trees,id'],
-            'assignee_id' => ['required', 'integer', 'exists:users,id'],
-            'due_at' => ['required', 'date'],
-            'reason' => ['bail', 'required', 'string', 'min:3', 'max:1000'],
-        ], [
-            'activity_id.required' => 'Kegiatan lapangan wajib dipilih.',
-            'activity_id.exists' => 'Kegiatan yang dipilih tidak valid.',
-            'tree_id.required' => 'Pohon wajib dipilih.',
-            'tree_id.exists' => 'Pohon yang dipilih tidak valid.',
-            'assignee_id.required' => 'Petugas lapangan wajib dipilih.',
-            'assignee_id.exists' => 'Petugas yang dipilih tidak valid.',
-            'due_at.required' => 'Tenggat penugasan wajib diisi.',
-            'due_at.date' => 'Tenggat penugasan harus berupa tanggal dan waktu yang valid.',
-            'reason.required' => 'Alasan perubahan penugasan wajib diisi.',
-            'reason.min' => 'Alasan perubahan minimal 3 karakter.',
-            'reason.max' => 'Alasan perubahan maksimal 1000 karakter.',
-        ])->validate();
+        $data = $this->validateAttributes($attributes);
 
         $dueAt = Carbon::parse($data['due_at']);
         if ($dueAt->lt(now()->subMinute())) {
@@ -70,24 +40,24 @@ class UpdateFieldAssignment
             ]);
         }
 
-        $activity = Activity::query()->findOrFail($data['activity_id']);
         $tree = Tree::query()->with('plot')->findOrFail($data['tree_id']);
-
-        if (! $tree->plot || (int) $tree->plot->site_id !== (int) $activity->site_id) {
-            throw ValidationException::withMessages([
-                'tree_id' => 'Pohon yang dipilih harus berada di lokasi kegiatan yang sama.',
-            ]);
-        }
 
         return DB::transaction(function () use (
             $actor,
             $assignment,
             $data,
             $dueAt,
-            $activity,
             $tree,
             $newAssignee,
         ): FieldAssignment {
+            // Lock both activities in a stable order before locking their assignment.
+            $activities = Activity::query()
+                ->whereKey([(int) $assignment->activity_id, (int) $data['activity_id']])
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+            $activity = $activities->get((int) $data['activity_id']);
             $lockedAssignment = FieldAssignment::query()
                 ->with(['activity', 'tree', 'assignee'])
                 ->lockForUpdate()
@@ -95,16 +65,16 @@ class UpdateFieldAssignment
 
             Gate::forUser($actor)->authorize('update', $lockedAssignment);
 
-            if ($lockedAssignment->status === FieldAssignment::STATUS_COMPLETED) {
-                throw ValidationException::withMessages([
-                    'status' => 'Penugasan yang sudah selesai tidak dapat diubah.',
-                ]);
-            }
+            $this->ensureEditable(
+                $lockedAssignment,
+                $assignment,
+                $activities->get((int) $lockedAssignment->activity_id),
+                $activity,
+                $tree,
+            );
 
             $fromStatus = $lockedAssignment->status;
             $oldAssignee = $lockedAssignment->assignee;
-            $oldActivity = $lockedAssignment->activity;
-            $oldTree = $lockedAssignment->tree;
 
             $reassigned = (int) $lockedAssignment->assignee_id !== (int) $newAssignee->getKey();
             $scopeChanged = (int) $lockedAssignment->activity_id !== (int) $activity->getKey()
@@ -119,16 +89,7 @@ class UpdateFieldAssignment
                 return $lockedAssignment;
             }
 
-            $before = [
-                'activity_id' => $lockedAssignment->activity_id,
-                'activity_title' => $oldActivity?->title,
-                'tree_id' => $lockedAssignment->tree_id,
-                'tree_code' => $oldTree?->code,
-                'assignee_id' => $lockedAssignment->assignee_id,
-                'assignee_name' => $oldAssignee?->name,
-                'due_at' => $lockedAssignment->due_at?->toIso8601String(),
-                'status' => $fromStatus,
-            ];
+            $before = $this->snapshot($lockedAssignment);
 
             $lockedAssignment->forceFill([
                 'activity_id' => $activity->getKey(),
@@ -138,16 +99,8 @@ class UpdateFieldAssignment
                 'status' => $toStatus,
             ])->save();
 
-            $after = [
-                'activity_id' => $activity->getKey(),
-                'activity_title' => $activity->title,
-                'tree_id' => $tree->getKey(),
-                'tree_code' => $tree->code,
-                'assignee_id' => $newAssignee->getKey(),
-                'assignee_name' => $newAssignee->name,
-                'due_at' => $dueAt->toIso8601String(),
-                'status' => $toStatus,
-            ];
+            $updatedAssignment = $lockedAssignment->refresh()->load(['activity', 'tree', 'assignee']);
+            $after = $this->snapshot($updatedAssignment);
 
             $lockedAssignment->activityLogs()->create([
                 'actor_id' => $actor->getKey(),
@@ -166,8 +119,6 @@ class UpdateFieldAssignment
                 ],
             ]);
 
-            $updatedAssignment = $lockedAssignment->refresh()->load(['activity', 'tree', 'assignee']);
-
             if ($oldAssignee !== null) {
                 $oldAssignee->notify(
                     new FieldAssignmentUpdatedNotification(
@@ -183,5 +134,97 @@ class UpdateFieldAssignment
 
             return $updatedAssignment;
         });
+    }
+
+    private function snapshot(FieldAssignment $assignment): array
+    {
+        return [
+            'activity_id' => $assignment->activity_id,
+            'activity_title' => $assignment->activity?->title,
+            'tree_id' => $assignment->tree_id,
+            'tree_code' => $assignment->tree?->code,
+            'assignee_id' => $assignment->assignee_id,
+            'assignee_name' => $assignment->assignee?->name,
+            'due_at' => $assignment->due_at?->toIso8601String(),
+            'status' => $assignment->status,
+        ];
+    }
+
+    private function ensureEditable(
+        FieldAssignment $lockedAssignment,
+        FieldAssignment $assignment,
+        ?Activity $current,
+        ?Activity $activity,
+        Tree $tree,
+    ): void {
+        if ($lockedAssignment->status === FieldAssignment::STATUS_COMPLETED) {
+            throw ValidationException::withMessages([
+                'status' => 'Penugasan yang sudah selesai tidak dapat diubah.',
+            ]);
+        }
+
+        if ((int) $lockedAssignment->activity_id !== (int) $assignment->activity_id) {
+            throw ValidationException::withMessages([
+                'status' => 'Penugasan telah berubah. Muat ulang halaman sebelum mencoba lagi.',
+            ]);
+        }
+
+        if ($lockedAssignment->status === FieldAssignment::STATUS_CANCELLED
+            || $current?->status === 'cancelled') {
+            throw ValidationException::withMessages([
+                'status' => 'Penugasan pada kegiatan yang sudah dibatalkan tidak dapat diubah.',
+            ]);
+        }
+
+        if (! $activity || $activity->status === 'cancelled') {
+            throw ValidationException::withMessages([
+                'activity_id' => 'Kegiatan yang sudah dibatalkan tidak dapat menerima penugasan.',
+            ]);
+        }
+
+        if (! $tree->plot || (int) $tree->plot->site_id !== (int) $activity->site_id) {
+            throw ValidationException::withMessages([
+                'tree_id' => 'Pohon yang dipilih harus berada di lokasi kegiatan yang sama.',
+            ]);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return array<string, mixed>
+     */
+    private function validateAttributes(array $attributes): array
+    {
+        $attributes = array_intersect_key($attributes, array_flip([
+            'activity_id',
+            'tree_id',
+            'assignee_id',
+            'due_at',
+            'reason',
+        ]));
+
+        if (isset($attributes['reason']) && is_string($attributes['reason'])) {
+            $attributes['reason'] = trim($attributes['reason']);
+        }
+
+        return Validator::make($attributes, [
+            'activity_id' => ['required', 'integer', 'exists:activities,id'],
+            'tree_id' => ['required', 'integer', 'exists:trees,id'],
+            'assignee_id' => ['required', 'integer', 'exists:users,id'],
+            'due_at' => ['required', 'date'],
+            'reason' => ['bail', 'required', 'string', 'min:3', 'max:1000'],
+        ], [
+            'activity_id.required' => 'Kegiatan lapangan wajib dipilih.',
+            'activity_id.exists' => 'Kegiatan yang dipilih tidak valid.',
+            'tree_id.required' => 'Pohon wajib dipilih.',
+            'tree_id.exists' => 'Pohon yang dipilih tidak valid.',
+            'assignee_id.required' => 'Petugas lapangan wajib dipilih.',
+            'assignee_id.exists' => 'Petugas yang dipilih tidak valid.',
+            'due_at.required' => 'Tenggat penugasan wajib diisi.',
+            'due_at.date' => 'Tenggat penugasan harus berupa tanggal dan waktu yang valid.',
+            'reason.required' => 'Alasan perubahan penugasan wajib diisi.',
+            'reason.min' => 'Alasan perubahan minimal 3 karakter.',
+            'reason.max' => 'Alasan perubahan maksimal 1000 karakter.',
+        ])->validate();
     }
 }

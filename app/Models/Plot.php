@@ -14,6 +14,45 @@ class Plot extends Model
 
     protected $fillable = ['site_id', 'code', 'capacity', 'status'];
 
+    public function remainingSpaces(): int
+    {
+        return $this->status === 'open' ? max(0, $this->capacity - $this->treeCount()) : 0;
+    }
+
+    public function capacityStatus(): string
+    {
+        return match ($this->status) {
+            'draft' => 'Draf',
+            'revision' => 'Revisi',
+            'open' => $this->remainingSpaces() > 0 ? 'Tersedia' : 'Penuh',
+            default => 'Ditutup',
+        };
+    }
+
+    /** @return array{count: int, percentage: int, warning: bool} */
+    public function occupancy(): array
+    {
+        $count = $this->treeCount();
+        $capacity = (int) $this->capacity;
+
+        return [
+            'count' => $count,
+            'percentage' => $capacity > 0 ? (int) round($count * 100 / $capacity) : 0,
+            'warning' => $capacity > 0 && $count < $capacity && $count * 10 >= $capacity * 9,
+        ];
+    }
+
+    private function treeCount(): int
+    {
+        return (int) ($this->trees_count ?? $this->trees()->count());
+    }
+
+    public function inUse(): bool
+    {
+        return $this->treeCount() > 0
+            || ($this->planting_batches_exists ?? $this->plantingBatches()->exists());
+    }
+
     public function site(): BelongsTo
     {
         return $this->belongsTo(Site::class);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Audit\ActivityLogSummary;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -56,30 +57,13 @@ class CareRecord extends Model
      */
     public function getAuditSummary(): array
     {
-        return $this->activityLogs()
-            ->with('actor')
-            ->orderBy('created_at', 'asc')
-            ->get()
-            ->map(function (ActivityLog $log): array {
-                return [
-                    'time' => $log->created_at?->format('d M Y H:i:s'),
-                    'actor' => $log->actor?->name ?? 'Sistem',
-                    'role' => $log->actor?->role instanceof \BackedEnum ? $log->actor->role->value : (string) ($log->actor?->role ?? '-'),
-                    'action' => match ($log->action) {
-                        'care_record.created' => 'Laporan Diajukan',
-                        'care_record.verified' => 'Verifikasi Diterima',
-                        'care_record.returned' => 'Dikembalikan untuk Perbaikan',
-                        'care_record.corrected' => 'Koreksi Data Tercatat',
-                        'care_record.resubmitted' => 'Diajukan Ulang setelah Perbaikan',
-                        default => $log->action,
-                    },
-                    'from_status' => $log->from_status,
-                    'to_status' => $log->to_status,
-                    'note' => $log->metadata['decision_reason'] ?? $log->metadata['reason'] ?? $log->metadata['note'] ?? null,
-                    'changes' => $log->metadata['changes'] ?? null,
-                ];
-            })
-            ->all();
+        return ActivityLogSummary::project($this->auditTrail()->get(), [
+            'care_record.created' => 'Laporan Diajukan',
+            'care_record.verified' => 'Verifikasi Diterima',
+            'care_record.returned' => 'Dikembalikan untuk Perbaikan',
+            'care_record.corrected' => 'Koreksi Data Tercatat',
+            'care_record.resubmitted' => 'Diajukan Ulang setelah Perbaikan',
+        ]);
     }
 
     /**

@@ -64,7 +64,7 @@ Sprint formal tetap mengikuti kalender kuliah: 19 Okt sampai 22 Nov 2026. Minggu
 
 HAP-62 sampai HAP-66 adalah satu task persiapan PR untuk tiap anggota. Tugasnya bukan membuat fitur kedua kali: anggota merapikan satu PR dari branch personal, memastikan story yang dicakup, commit HAP, tes, CI, dan tautan Development Jira jelas, lalu menyelesaikan konflik sendiri setelah mengambil `main` terbaru. Perubahan yang sudah di `main` cukup diverifikasi, jangan dibuat PR duplikat.
 
-HAP-71/HAP-72 adalah pekerjaan PM untuk review dan merge dua batch. HAP-71 mengintegrasikan Yoga, Rofii, dan Bitari. HAP-72 menyusul untuk Arif dan Wira setelah batch pertama masuk `main` dan CI lulus. Pemeriksaan kesiapan branch, database, UI Stitch, responsive, Policy, Feature/Dusk, dan CI merupakan checklist dalam task integrasi, bukan task preflight tersendiri. PM melakukan merge setelah review/CI sesuai aturan repo.
+HAP-71/HAP-72 adalah pekerjaan PM untuk mengatur urutan, review, dan memeriksa hasil dua batch integrasi. HAP-71 mencakup Yoga, Rofii, dan Bitari. HAP-72 menyusul untuk Arif dan Wira setelah batch pertama masuk `main` dan CI lulus. Pemeriksaan kesiapan branch, database, UI Stitch, responsive, Policy, Feature/Dusk, dan CI merupakan checklist dalam task integrasi, bukan task preflight tersendiri. PM memberi approval untuk PR anggota; masing-masing penulis melakukan merge setelah semua syarat GitHub lulus.
 
 | Issue | Assignee | Scope | Start | Due |
 | --- | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ Sprint 2 tetap berlangsung 23 Nov sampai 27 Des 2026 sesuai kalender kuliah. Set
 | --- | --- | --- |
 | 11 | 23-29 Nov 2026 | Yoga: HAP-13/14; Rofii: HAP-22/23; Bitari: HAP-31/32; Arif: HAP-40/41; Wira: HAP-49/50. Dua story per orang. |
 | 12 | 30 Nov-6 Des 2026 | Yoga: HAP-15; Rofii: HAP-24; Bitari: HAP-33; Arif: HAP-42; Wira: HAP-51. Satu story per orang; semua story Sprint 2 ditargetkan selesai. |
-| 13 | 7-13 Des 2026 | HAP-67: integrasi PR batch 1 (Yoga, Rofii, Bitari). Merge sesuai dependensi M03 lalu M06, lalu M09. HAP-68: batch 2 (Arif, Wira) setelah HAP-67 dan CI `main` lulus. Anggota tetap membuka PR terpisah dari branch personal; pemilik menyelesaikan konflik dan PM merge. |
+| 13 | 7-13 Des 2026 | HAP-67: integrasi PR batch 1 (Yoga, Rofii, Bitari). Merge sesuai dependensi M03 lalu M06, lalu M09. HAP-68: batch 2 (Arif, Wira) setelah HAP-67 dan CI `main` lulus. Anggota tetap membuka PR terpisah dari branch personal; pemilik menyelesaikan konflik dan merge PR-nya setelah approval PM serta semua gate lulus. |
 | 14 | 14-20 Des 2026 | HAP-69: UAT lintas role, regression pada modul yang dimajukan, pemeriksaan migration/seeder dan relasi PK/FK, cek API bila memang ada di acceptance, smoke test deploy, verifikasi UI Stitch dan responsive, serta dokumentasi rilis. |
 | 15 | 21-27 Des 2026 | HAP-73: tindak lanjut temuan UAT/feedback dosen, tes regresi, laporan akhir Tugas Besar, dokumentasi akhir, dan persiapan presentasi. Sprint formal berakhir pada 27 Desember. |
 | **Total** |  | **15 story, 3 per anggota; 4 task integrasi/UAT/penutupan** |

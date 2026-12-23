@@ -1,0 +1,35 @@
+name: HAP-69 isolated recovery
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/hap69-recovery.yml'
+      - 'deploy/**'
+      - 'config/hijauku.php'
+      - 'app/Actions/Activities/**'
+      - 'app/Actions/FieldAssignments/**'
+      - 'app/Models/FieldAssignment.php'
+
+permissions:
+  contents: read
+
+jobs:
+  blue-green-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout PR integration revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify recovery on isolated Docker and PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          docker pull postgres:18-alpine
+          docker pull haproxy:3.2-alpine@sha256:6e68cf7542cc9e23f052ce6bf95af9d3373685fe1f766caa58a6620188f34099
+          docker build --build-arg "HIJAUKU_REVISION=$GITHUB_SHA" --tag "hijauku-hap69-ci:$GITHUB_SHA" .
+          sh deploy/verify-hap69-recovery.sh "$GITHUB_SHA"

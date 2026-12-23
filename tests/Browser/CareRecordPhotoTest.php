@@ -9,8 +9,10 @@ use App\Models\Tree;
 use App\Models\User;
 use Facebook\WebDriver\Exception\ElementClickInterceptedException;
 use Facebook\WebDriver\Exception\ElementNotInteractableException;
+use Facebook\WebDriver\Exception\NoSuchElementException;
 use Facebook\WebDriver\Exception\StaleElementReferenceException;
 use Facebook\WebDriver\WebDriverBy;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -106,8 +108,14 @@ class CareRecordPhotoTest extends DuskTestCase
                     ->waitFor($dateDaySelector, 10)
                     ->click($dateDaySelector);
 
-                // Unggah file PNG lewat FileUpload / FilePond dan tunggu sampai state Livewire data.photo terisi
-                $browser->attach('input[type="file"]', $tempPhotoPath)
+                $createForm = 'main form[wire\\:submit="create"]';
+                $submit = $createForm.' button[type="submit"]';
+                // Filament uses ARIA and a capturing submit handler during uploads, not native disabled alone.
+                $readySubmit = $submit.':not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not(.fi-processing):not(.fi-disabled)';
+
+                $browser->type('textarea[id="form.action"]', $actionText)
+                    ->attach($createForm.' input[type="file"]', $tempPhotoPath)
+                    ->waitForTextIn($createForm, 'Pengunggahan selesai', 20)
                     ->waitUntil(
                         <<<'JS'
                         (() => {
@@ -123,30 +131,17 @@ class CareRecordPhotoTest extends DuskTestCase
                         JS,
                         20
                     )
-                    ->pause(300);
+                    ->waitFor($readySubmit, 15);
 
-                $browser->click('textarea[id="form.action"]')
-                    ->type('textarea[id="form.action"]', $actionText)
-                    ->waitFor('main button[type="submit"]', 10)
-                    ->waitUntil(
-                        "!document.querySelector('main button[type=\"submit\"]')?.disabled",
-                        10
-                    );
-
-                $submitted = false;
-                $browser->waitUsing(10, 0.3, function () use ($browser, &$submitted): bool {
+                $browser->waitUsing(10, 0.25, function () use ($browser, $readySubmit): bool {
                     try {
-                        $browser->script("document.querySelector('main button[type=\"submit\"]')?.scrollIntoView({ block: 'center' })");
-                        $browser->click('main button[type="submit"]');
-                        $submitted = true;
+                        $browser->click($readySubmit);
 
                         return true;
-                    } catch (ElementClickInterceptedException|StaleElementReferenceException) {
+                    } catch (ElementClickInterceptedException|ElementNotInteractableException|NoSuchElementException|StaleElementReferenceException) {
                         return false;
                     }
-                });
-
-                $this->assertTrue($submitted, 'Tombol submit form realisasi perawatan tidak dapat diklik.');
+                }, 'Tombol Simpan Realisasi Perawatan belum siap setelah unggahan foto.');
 
                 $browser->waitForLocation('/petugas/care-records', 15)
                     ->waitForText($actionText, 15);
@@ -181,6 +176,7 @@ class CareRecordPhotoTest extends DuskTestCase
                 $this->assertTrue($clicked, 'Baris realisasi perawatan tidak ditemukan di panel pengelola.');
 
                 $browser->waitForText('Bukti Foto Privat', 15)
+                    ->waitUntil('document.querySelector(\'img[alt="Foto bukti perawatan"]\')?.naturalWidth > 0', 15)
                     ->assertSee('Unduh Bukti Foto');
 
                 $browser->resize(390, 844)
@@ -193,6 +189,8 @@ class CareRecordPhotoTest extends DuskTestCase
 
             $this->assertNotNull($record->photo_path);
             $this->assertStringStartsWith('care-records/photos/', $record->photo_path);
+            $this->assertTrue(Storage::disk('private')->exists($record->photo_path));
+            $this->assertSame(file_get_contents($tempPhotoPath), Storage::disk('private')->get($record->photo_path));
         } finally {
             if (file_exists($tempPhotoPath)) {
                 @unlink($tempPhotoPath);

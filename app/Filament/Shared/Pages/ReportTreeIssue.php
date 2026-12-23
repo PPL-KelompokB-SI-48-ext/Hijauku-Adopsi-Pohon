@@ -5,7 +5,7 @@ namespace App\Filament\Shared\Pages;
 use App\Filament\Concerns\CreatesTreeIssue;
 use Filament\Resources\Pages\CreateRecord;
 
-abstract class CreateTreeIssueRecord extends CreateRecord
+abstract class ReportTreeIssue extends CreateRecord
 {
     use CreatesTreeIssue;
 
@@ -15,11 +15,6 @@ abstract class CreateTreeIssueRecord extends CreateRecord
 
     protected function getRedirectUrl(): string
     {
-        $resource = $this->getTreeIssueResource();
-
-        return $resource::getUrl('index');
+        return static::getResource()::getUrl('index');
     }
-
-    /** @return class-string */
-    abstract protected function getTreeIssueResource(): string;
 }

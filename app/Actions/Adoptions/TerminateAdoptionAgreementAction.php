@@ -3,11 +3,9 @@
 namespace App\Actions\Adoptions;
 
 use App\Models\AdoptionAgreement;
-use App\Models\Tree;
 use App\Models\TreeAdoptionAllocation;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -31,12 +29,7 @@ class TerminateAdoptionAgreementAction
         ])->validate();
 
         return DB::transaction(function () use ($actor, $agreement, $data): AdoptionAgreement {
-            $lockedAgreement = AdoptionAgreement::query()
-                ->whereKey($agreement->getKey())
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            Gate::forUser($actor)->authorize('terminate', $lockedAgreement);
+            $lockedAgreement = AdoptionLocks::agreement($actor, $agreement, 'terminate');
 
             if ($lockedAgreement->status !== 'active') {
                 throw ValidationException::withMessages([
@@ -50,15 +43,7 @@ class TerminateAdoptionAgreementAction
                 ]);
             }
 
-            Tree::query()
-                ->whereKey($lockedAgreement->tree_id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $allocation = TreeAdoptionAllocation::query()
-                ->where('agreement_id', $lockedAgreement->getKey())
-                ->lockForUpdate()
-                ->first();
+            $allocation = AdoptionLocks::allocation($lockedAgreement);
 
             if (! $allocation || $allocation->status !== 'active') {
                 throw ValidationException::withMessages([

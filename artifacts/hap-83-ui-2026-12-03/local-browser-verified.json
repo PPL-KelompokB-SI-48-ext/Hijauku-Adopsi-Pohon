@@ -1,0 +1,71 @@
+{
+  "base": "http://127.0.0.1:8184",
+  "results": [
+    {
+      "label": "home 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logoLoaded": null,
+      "fontLoaded": false,
+      "font": "\"Times New Roman\"",
+      "title": "",
+      "bodyColor": "rgba(0, 0, 0, 0)",
+      "heading": [],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": false
+    },
+    {
+      "label": "login 1440",
+      "status": 200,
+      "width": 1440,
+      "overflow": false,
+      "logoLoaded": null,
+      "fontLoaded": false,
+      "font": "\"Times New Roman\"",
+      "title": "",
+      "bodyColor": "rgba(0, 0, 0, 0)",
+      "heading": [],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": false
+    },
+    {
+      "label": "home 390",
+      "status": 200,
+      "width": 390,
+      "overflow": true,
+      "logoLoaded": null,
+      "fontLoaded": false,
+      "font": "\"Times New Roman\"",
+      "title": "",
+      "bodyColor": "rgba(0, 0, 0, 0)",
+      "heading": [],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": false
+    },
+    {
+      "label": "login 390",
+      "status": 200,
+      "width": 390,
+      "overflow": true,
+      "logoLoaded": null,
+      "fontLoaded": false,
+      "font": "\"Times New Roman\"",
+      "title": "",
+      "bodyColor": "rgba(0, 0, 0, 0)",
+      "heading": [],
+      "hasQuickAccess": false,
+      "pagination": [],
+      "pass": false
+    }
+  ],
+  "errors": [
+    {
+      "label": "mobile menu click and close",
+      "error": "locator.click: Timeout 30000ms exceeded."
+    }
+  ]
+}

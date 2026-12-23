@@ -4,15 +4,19 @@ namespace App\Filament\Manager\Resources\TreeSpecies\Tables;
 
 use App\Actions\TreeSpecies\DeactivateTreeSpecies;
 use App\Actions\TreeSpecies\DeleteTreeSpecies;
+use App\Filament\Shared\Tables\ListControls;
 use App\Models\TreeSpecies;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Validation\ValidationException;
 
@@ -20,7 +24,14 @@ class TreeSpeciesTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari jenis pohon...')
+            ->filters([
+                SelectFilter::make('is_active')
+                    ->label('Status')
+                    ->placeholder('Semua Status')
+                    ->options([1 => 'Aktif', 0 => 'Nonaktif'])
+                    ->native(false),
+            ])
             ->columns([
                 TextColumn::make('name')
                     ->label('Nama Jenis Pohon')
@@ -47,6 +58,11 @@ class TreeSpeciesTable
             ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
+                ViewAction::make()->label('Lihat')->authorize('view')->modalHeading('Detail jenis pohon')
+                    ->schema([
+                        TextEntry::make('name')->label('Nama jenis')->placeholder('Belum ada'),
+                        TextEntry::make('care_notes')->label('Catatan perawatan')->placeholder('Belum ada'),
+                    ]),
                 // 1. Edit: buka halaman edit untuk memperbarui nama dan catatan perawatan
                 EditAction::make()
                     ->label('Edit')

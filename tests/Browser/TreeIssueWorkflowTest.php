@@ -34,13 +34,16 @@ class TreeIssueWorkflowTest extends DuskTestCase
                     ->click('form button[type="submit"]')
                     ->waitForLocation('/petugas')
                     ->visit('/petugas/laporan-pohon')
+                    // HTML tabel bisa terlihat sebelum Livewire dan font tombol siap.
+                    ->waitUntil("document.fonts.status === 'loaded' && !!window.Alpine && window.Livewire?.all().length > 0", 15)
                     ->assertSee($issue->description)
                     ->assertSeeIn($row, 'Ditangani')
                     ->with($row, function (Browser $report): void {
                         $report->press('Catat Penyelesaian');
                     })
-                    ->waitForText('Catatan Penyelesaian')
-                    ->type('textarea', $resolution)
+                    ->waitForText('Catatan Penyelesaian', 15)
+                    ->waitFor('.fi-modal-window textarea', 15)
+                    ->type('.fi-modal-window textarea', $resolution)
                     ->press('Selesaikan Laporan')
                     ->waitUntilMissingText('Catatan Penyelesaian', 15)
                     ->assertSeeIn($row, 'Selesai')
@@ -220,7 +223,7 @@ class TreeIssueWorkflowTest extends DuskTestCase
 
                 $browser->assertScript('window.innerWidth === 1920')
                     ->assertScript('document.documentElement.scrollWidth <= window.innerWidth')
-                    ->assertSee('Reset')
+                    ->assertSee('Atur Ulang')
                     ->screenshot('m12-tree-issues-list-desktop');
 
                 $this->setViewport($browser, 390, 844, true);

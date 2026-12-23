@@ -65,6 +65,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Table::configureUsing(fn (Table $table): Table => $table
+            ->stackedOnMobile()
+            ->recordActionsColumnLabel('Aksi')
             ->defaultPaginationPageOption(20)
             ->paginationPageOptions([20, 50]));
 

@@ -3,14 +3,9 @@
 namespace App\Filament\Citizen\Resources\TreeIssues\Pages;
 
 use App\Filament\Citizen\Resources\TreeIssues\TreeIssueResource;
-use App\Filament\Shared\Pages\CreateTreeIssueRecord;
+use App\Filament\Shared\Pages\ReportTreeIssue;
 
-class CreateTreeIssue extends CreateTreeIssueRecord
+class CreateTreeIssue extends ReportTreeIssue
 {
     protected static string $resource = TreeIssueResource::class;
-
-    protected function getTreeIssueResource(): string
-    {
-        return TreeIssueResource::class;
-    }
 }

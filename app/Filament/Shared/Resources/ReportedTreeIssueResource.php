@@ -12,7 +12,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
-abstract class TreeIssueResource extends Resource
+abstract class ReportedTreeIssueResource extends Resource
 {
     protected static ?string $model = TreeIssue::class;
 
@@ -38,19 +38,11 @@ abstract class TreeIssueResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->with(static::getEagerLoads());
+        $query = parent::getEloquentQuery()->with(['tree.species']);
         $user = auth()->user();
 
         return $user instanceof User
             ? $query->accessibleTo($user)
             : $query->whereKey([]);
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    protected static function getEagerLoads(): array
-    {
-        return ['tree.species'];
     }
 }

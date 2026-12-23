@@ -6,6 +6,7 @@
                 'field_assignment.confirmed' => 'Dikonfirmasi petugas',
                 'field_assignment.rejected' => 'Ditolak petugas',
                 'field_assignment.updated' => 'Penugasan diubah',
+                'field_assignment.cancelled' => 'Penugasan dibatalkan bersama kegiatan',
                 default => $log->action,
             };
             $before = $log->metadata['before'] ?? null;

@@ -2,15 +2,15 @@
 
 namespace App\Filament\Citizen\Resources\Trees\Tables;
 
-use App\Enums\TreeCondition;
 use App\Filament\Citizen\Resources\AdoptionRequests\AdoptionRequestResource;
+use App\Filament\Shared\Tables\ListControls;
+use App\Filament\Shared\Tables\TreeConditionColumn;
 use App\Models\Site;
 use App\Models\Tree;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,7 +19,7 @@ class TreesTable
 {
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListControls::apply($table, 'Cari kode, jenis, atau lokasi...')
             ->columns([
                 TextColumn::make('code')
                     ->label('Kode Pohon')
@@ -45,18 +45,7 @@ class TreesTable
                     ->default('-')
                     ->toggleable(),
 
-                TextColumn::make('initial_condition')
-                    ->label('Kondisi Awal')
-                    ->badge()
-                    ->formatStateUsing(fn (?string $state): string => $state
-                        ? (TreeCondition::tryFrom($state)?->getLabel() ?? ucfirst(str_replace('_', ' ', $state)))
-                        : '-')
-                    ->color(fn (?string $state): string => match ($state) {
-                        TreeCondition::SangatBaik->value, TreeCondition::Baik->value => 'success',
-                        TreeCondition::Cukup->value => 'warning',
-                        TreeCondition::KurangBaik->value => 'danger',
-                        default => 'gray',
-                    }),
+                TreeConditionColumn::make(),
 
                 TextColumn::make('planted_on')
                     ->label('Tanggal Tanam')
@@ -72,6 +61,7 @@ class TreesTable
             ])
             ->filters([
                 SelectFilter::make('site_id')
+                    ->placeholder('Semua Lokasi')
                     ->label('Lokasi Tanam')
                     ->options(fn (): array => Site::query()
                         ->orderBy('name')
@@ -83,12 +73,8 @@ class TreesTable
                     ->searchable()
                     ->preload(),
 
-                SelectFilter::make('species_id')
-                    ->label('Jenis Pohon')
-                    ->relationship('species', 'name')
-                    ->searchable()
-                    ->preload(),
-            ], layout: FiltersLayout::AboveContent)
+                ListControls::speciesFilter(),
+            ])
             ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 Action::make('detail')
@@ -111,9 +97,7 @@ class TreesTable
                         TextEntry::make('planted_on')->label('Tanggal Tanam')->date('d/m/Y')->placeholder('-'),
                         TextEntry::make('initial_condition')
                             ->label('Kondisi Awal')
-                            ->formatStateUsing(fn (?string $state): string => $state
-                                ? (TreeCondition::tryFrom($state)?->getLabel() ?? ucfirst(str_replace('_', ' ', $state)))
-                                : '-'),
+                            ->formatStateUsing(fn (?string $state): string => TreeConditionColumn::label($state)),
                     ]),
 
                 Action::make('adopt')
@@ -132,4 +116,3 @@ class TreesTable
             ->defaultSort('code');
     }
 }
-

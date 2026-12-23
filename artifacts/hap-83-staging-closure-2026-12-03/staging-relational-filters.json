@@ -1,0 +1,48 @@
+[
+  {
+    "label": "M01-03 page size sites",
+    "first": "20",
+    "options": [
+      "20",
+      "50"
+    ],
+    "fifty": "50",
+    "twenty": "20",
+    "pass": true
+  },
+  {
+    "label": "M01-03 filter and reset sites",
+    "filterText": "Semua Program",
+    "pass": true
+  },
+  {
+    "label": "read-only detail sites",
+    "editableFields": 0,
+    "pass": true
+  },
+  {
+    "label": "M01-03 page size plots",
+    "first": "20",
+    "options": [
+      "20",
+      "50"
+    ],
+    "fifty": "50",
+    "twenty": "20",
+    "pass": true
+  },
+  {
+    "label": "M01-03 filter and reset plots",
+    "filterText": "Semua Lokasi",
+    "pass": true
+  },
+  {
+    "label": "read-only detail plots",
+    "editableFields": 0,
+    "pass": true
+  },
+  {
+    "label": "logout manager",
+    "pass": true
+  }
+]
