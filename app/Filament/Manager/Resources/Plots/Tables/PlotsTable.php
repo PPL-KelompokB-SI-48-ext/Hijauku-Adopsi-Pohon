@@ -49,18 +49,12 @@ class PlotsTable
                     ->label('Jumlah Pohon (Turunan)')
                     ->view('filament.manager.resources.plots.tables.occupancy', fn (Plot $record): array => [
                         'record' => $record,
-                        'count' => (int) $record->trees_count,
-                        'percentage' => $record->capacity > 0
-                            ? (int) round(($record->trees_count / $record->capacity) * 100)
-                            : 0,
-                        'warning' => $record->capacity > 0
-                            && $record->trees_count < $record->capacity
-                            && ($record->trees_count * 100) >= ($record->capacity * 90),
+                        ...$record->occupancy(),
                     ])
                     ->sortable(query: fn ($query, string $direction) => $query->orderBy('trees_count', $direction)),
                 TextColumn::make('status')
                     ->label('Status')
-                    ->state(fn (Plot $record): string => self::statusLabel($record))
+                    ->state(fn (Plot $record): string => $record->capacityStatus())
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'Tersedia' => 'success',
@@ -129,18 +123,5 @@ class PlotsTable
             ->emptyStateDescription('Tambahkan petak dan kapasitasnya pada lokasi yang sudah terdaftar.')
             ->emptyStateIcon('heroicon-o-map')
             ->defaultSort('code');
-    }
-
-    private static function statusLabel(Plot $plot): string
-    {
-        if (in_array($plot->status, ['draft', 'revision'], true)) {
-            return $plot->status === 'draft' ? 'Draf' : 'Revisi';
-        }
-
-        if ($plot->status !== 'open') {
-            return 'Ditutup';
-        }
-
-        return $plot->trees_count >= $plot->capacity ? 'Penuh' : 'Tersedia';
     }
 }

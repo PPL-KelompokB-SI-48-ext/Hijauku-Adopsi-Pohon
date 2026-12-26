@@ -54,6 +54,26 @@ class EndAdoptionAgreementTest extends TestCase
         ]);
     }
 
+    public function test_termination_does_not_release_a_different_trees_allocation(): void
+    {
+        $agreement = $this->activeAgreement(now()->addMonth()->toDateString());
+        $manager = User::factory()->create(['role' => UserRole::Manager, 'is_active' => true]);
+        $other = Tree::factory()->create();
+        $allocation = TreeAdoptionAllocation::where('agreement_id', $agreement->id)->sole();
+        $allocation->update(['tree_id' => $other->id]);
+
+        try {
+            app(TerminateAdoptionAgreementAction::class)->handle($manager, $agreement, ['reason' => 'Koreksi adopsi']);
+            $this->fail('Alokasi pohon lain tidak boleh dilepas.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('status', $exception->errors());
+        }
+
+        $this->assertSame('active', $agreement->refresh()->status);
+        $this->assertSame('active', $allocation->refresh()->status);
+        $this->assertFalse($agreement->activityLogs()->where('action', 'adoption_agreement.terminated')->exists());
+    }
+
     public function test_citizen_cannot_terminate_agreement(): void
     {
         $agreement = $this->activeAgreement();

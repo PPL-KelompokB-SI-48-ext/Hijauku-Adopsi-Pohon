@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Actions\Trees\CreateTree;
 use App\Enums\UserRole;
 use App\Filament\Manager\Resources\Plots\Pages\ListPlots;
+use App\Filament\Manager\Widgets\PlotCapacityWidget;
+use App\Filament\Manager\Widgets\PlotsOverviewWidget;
 use App\Models\Plot;
 use App\Models\Tree;
 use App\Models\TreeSpecies;
@@ -19,6 +21,69 @@ use Tests\TestCase;
 class PlotCapacityTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_dashboard_distinguishes_occupied_places_from_available_planting_space(): void
+    {
+        $this->openManagerPanelAs($this->manager());
+        $near = Plot::factory()->create(['code' => 'TEPI', 'capacity' => 10]);
+        $closed = Plot::factory()->create(['code' => 'TUTUP', 'capacity' => 12, 'status' => 'closed']);
+        Tree::factory()->count(9)->for($near)->create();
+
+        $this->get('/app')->assertOk()->assertSeeLivewire(PlotCapacityWidget::class);
+        Livewire::test(PlotCapacityWidget::class)
+            ->assertSee($near->site->name)
+            ->assertSee('9 dari 10 pohon')
+            ->assertSee('90%')
+            ->assertSee('Hampir penuh')
+            ->assertSee('0 dari 12 pohon')
+            ->assertSee($closed->site->name)
+            ->assertSee('Ditutup');
+        Livewire::test(PlotsOverviewWidget::class)->assertSee('1 tempat tersisa');
+    }
+
+    public function test_closed_plot_keeps_its_occupancy_warning_without_offering_new_spaces(): void
+    {
+        $this->openManagerPanelAs($this->manager());
+        $closed = Plot::factory()->create(['capacity' => 10, 'status' => 'closed']);
+        Tree::factory()->count(9)->for($closed)->create();
+
+        foreach ([PlotCapacityWidget::class, ListPlots::class] as $component) {
+            Livewire::test($component)
+                ->assertSee('Ditutup')
+                ->assertSee('90%')
+                ->assertSee('Hampir penuh');
+        }
+
+        Livewire::test(PlotsOverviewWidget::class)->assertSee('0 tempat tersisa');
+    }
+
+    public function test_dashboard_handles_empty_full_and_paginated_plots(): void
+    {
+        $this->openManagerPanelAs($this->manager());
+        Livewire::test(PlotCapacityWidget::class)->assertSee('Belum ada petak tanam');
+        $full = Plot::factory()->create(['code' => 'A01', 'capacity' => 1]);
+        Tree::factory()->for($full)->create();
+        foreach (range(2, 7) as $i) {
+            Plot::factory()->create(['code' => 'A0'.$i]);
+        }
+
+        Livewire::test(PlotCapacityWidget::class)
+            ->assertSee('1 dari 1 pohon')
+            ->assertSee('Penuh')
+            ->assertDontSee('Hampir penuh')
+            ->assertViewHas('plots', fn ($plots) => $plots->pluck('code')->all() === ['A01', 'A02', 'A03', 'A04', 'A05', 'A06'])
+            ->call('nextPage', 'petak')
+            ->assertSeeText('A07')
+            ->assertViewHas('plots', fn ($plots) => $plots->pluck('code')->all() === ['A07']);
+    }
+
+    public function test_capacity_widget_rejects_other_roles_and_inactive_managers(): void
+    {
+        Filament::setCurrentPanel('app');
+        foreach ([$this->fieldStaff(), User::factory()->create(['role' => UserRole::Citizen]), $this->manager()->forceFill(['is_active' => false])] as $user) {
+            Livewire::actingAs($user)->test(PlotCapacityWidget::class)->assertForbidden();
+        }
+    }
 
     public function test_manager_sees_a_warning_when_a_plot_reaches_90_percent_capacity(): void
     {
@@ -51,6 +116,10 @@ class PlotCapacityTest extends TestCase
         ]);
 
         $this->openManagerPanelAs($manager);
+
+        Livewire::test(PlotCapacityWidget::class)
+            ->assertSee('179 dari 200 pohon')
+            ->assertDontSee('Hampir penuh');
 
         Livewire::test(ListPlots::class)
             ->assertSee('179 Pohon')

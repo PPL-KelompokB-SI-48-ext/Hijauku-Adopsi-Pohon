@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Filament\FieldStaff\Resources\PlantingBatches\Pages\ListPlantingBatches;
 use App\Filament\FieldStaff\Resources\Trees\Pages\CreateTree;
+use App\Filament\Manager\Resources\PlantingBatches\Pages\ListPlantingBatches as ManagerBatches;
 use App\Models\PlantingBatch;
 use App\Models\Plot;
 use App\Models\Tree;
@@ -49,11 +50,31 @@ class PlantingBatchTreeInterfaceTest extends TestCase
 
         Livewire::test(ListPlantingBatches::class)
             ->assertTableActionExists('viewTrees')
-            ->assertTableActionVisible('viewTrees', $batch);
+            ->assertTableActionVisible('viewTrees', $batch)
+            ->mountTableAction('viewTrees', $batch)
+            ->assertMountedActionModalSee(['TREE-BATCHED-01', 'Kondisi Awal']);
 
         // Verifikasi bahwa data pohon terikat dapat diakses melalui batch
         $this->assertTrue($batch->trees->contains($tree));
         $this->assertSame('TREE-BATCHED-01', $batch->trees()->first()->code);
+    }
+
+    public function test_manager_can_read_the_batch_trees_without_the_assignment_action(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => UserRole::Manager, 'is_active' => true]));
+        Filament::setCurrentPanel('app');
+        $plot = Plot::factory()->create();
+        $batch = PlantingBatch::factory()->create(['plot_id' => $plot->getKey()]);
+        Tree::factory()->create([
+            'plot_id' => $plot->getKey(),
+            'batch_id' => $batch->getKey(),
+            'code' => 'MANAGER-BATCH-01',
+        ]);
+
+        Livewire::test(ManagerBatches::class)
+            ->assertTableActionDoesNotExist('assignTrees')
+            ->mountTableAction('viewTrees', $batch)
+            ->assertMountedActionModalSee(['MANAGER-BATCH-01', 'Kondisi']);
     }
 
     public function test_field_staff_can_assign_tree_to_batch_via_table_action(): void

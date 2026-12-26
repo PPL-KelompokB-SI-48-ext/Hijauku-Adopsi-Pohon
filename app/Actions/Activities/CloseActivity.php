@@ -20,7 +20,40 @@ class CloseActivity
     {
         Gate::forUser($actor)->authorize('close', $activity);
 
-        // Kriteria 3: Penutupan/batal tercatat dengan alasan
+        $reason = $this->validateReason($attributes);
+
+        return DB::transaction(function () use ($actor, $activity, $reason): Activity {
+            /** @var Activity $lockedActivity */
+            $lockedActivity = Activity::query()
+                ->lockForUpdate()
+                ->findOrFail($activity->getKey());
+
+            $this->ensureClosable($lockedActivity);
+
+            $fromStatus = $lockedActivity->status;
+
+            $lockedActivity->forceFill(['status' => 'completed'])->save();
+
+            $lockedActivity->activityLogs()->create([
+                'actor_id' => $actor->getKey(),
+                'action' => 'activity.completed',
+                'from_status' => $fromStatus,
+                'to_status' => 'completed',
+                'metadata' => [
+                    'reason' => $reason,
+                    'registrations_count' => $lockedActivity->registrations()->count(),
+                ],
+            ]);
+
+            return $lockedActivity;
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function validateReason(array $attributes): string
+    {
         $reason = isset($attributes['reason']) && is_string($attributes['reason'])
             ? trim($attributes['reason'])
             : '';
@@ -33,45 +66,19 @@ class CloseActivity
             'reason.max' => 'Catatan/alasan penutupan kegiatan tidak boleh melebihi 500 karakter.',
         ])->validate();
 
-        return DB::transaction(function () use ($actor, $activity, $validated): Activity {
-            /** @var Activity $lockedActivity */
-            $lockedActivity = Activity::query()
-                ->lockForUpdate()
-                ->findOrFail($activity->getKey());
+        return $validated['reason'];
+    }
 
-            if ($lockedActivity->status === 'completed') {
-                throw ValidationException::withMessages([
-                    'status' => 'Kegiatan ini sudah selesai sebelumnya.',
-                ]);
-            }
+    private function ensureClosable(Activity $activity): void
+    {
+        $error = match ($activity->status) {
+            'completed' => 'Kegiatan ini sudah selesai sebelumnya.',
+            'cancelled' => 'Kegiatan yang sudah dibatalkan tidak dapat ditutup.',
+            default => null,
+        };
 
-            if ($lockedActivity->status === 'cancelled') {
-                throw ValidationException::withMessages([
-                    'status' => 'Kegiatan yang sudah dibatalkan tidak dapat ditutup.',
-                ]);
-            }
-
-            $fromStatus = $lockedActivity->status;
-
-            $lockedActivity->forceFill([
-                'status' => 'completed',
-            ]);
-            $lockedActivity->save();
-
-            // Kriteria 3: Penutupan tercatat dengan alasan
-            $lockedActivity->activityLogs()->create([
-                'actor_id' => $actor->getKey(),
-                'action' => 'activity.completed',
-                'from_status' => $fromStatus,
-                'to_status' => 'completed',
-                'metadata' => [
-                    'reason' => $validated['reason'],
-                    'registrations_count' => $lockedActivity->registrations()->count(),
-                ],
-            ]);
-
-            return $lockedActivity;
-        });
+        if ($error !== null) {
+            throw ValidationException::withMessages(['status' => $error]);
+        }
     }
 }
-

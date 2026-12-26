@@ -67,6 +67,7 @@ class CorrectAttendance
                 $newAttendedAt = ! empty($validated['attended_at'])
                     ? Carbon::parse($validated['attended_at'])
                     : $previousAttendedAt;
+                $lockedActivity->validateAttendanceTime($newAttendedAt);
             }
 
             $lockedRegistration->forceFill([

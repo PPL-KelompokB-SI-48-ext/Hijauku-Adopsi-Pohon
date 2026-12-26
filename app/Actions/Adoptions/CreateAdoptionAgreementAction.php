@@ -7,6 +7,7 @@ use App\Models\AdoptionRequest;
 use App\Models\Tree;
 use App\Models\TreeAdoptionAllocation;
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -21,10 +22,7 @@ class CreateAdoptionAgreementAction
     {
         Gate::forUser($actor)->authorize('create', AdoptionAgreement::class);
 
-        $attributes = array_intersect_key($attributes, array_flip([
-            'request_id', 'starts_on', 'ends_on', 'terms',
-        ]));
-
+        $attributes = Arr::only($attributes, ['request_id', 'starts_on', 'ends_on', 'terms']);
         if (isset($attributes['terms']) && is_string($attributes['terms'])) {
             $attributes['terms'] = trim($attributes['terms']);
         }
@@ -46,37 +44,7 @@ class CreateAdoptionAgreementAction
         ])->validate();
 
         return DB::transaction(function () use ($actor, $data): AdoptionAgreement {
-            $request = AdoptionRequest::query()
-                ->lockForUpdate()
-                ->findOrFail($data['request_id']);
-
-            if ($request->status !== 'approved') {
-                throw ValidationException::withMessages([
-                    'request_id' => 'Kesepakatan hanya dapat dibuat dari permohonan yang disetujui.',
-                ]);
-            }
-
-            if ($request->agreement()->exists()) {
-                throw ValidationException::withMessages([
-                    'request_id' => 'Permohonan ini sudah memiliki kesepakatan adopsi.',
-                ]);
-            }
-
-            $tree = Tree::query()
-                ->whereKey($request->tree_id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $hasBlockingAllocation = $tree->adoptionAllocations()
-                ->whereIn('status', TreeAdoptionAllocation::VALID_STATUSES)
-                ->exists();
-
-            if ($hasBlockingAllocation) {
-                throw ValidationException::withMessages([
-                    'request_id' => 'Pohon sudah memiliki reservasi atau alokasi adopsi.',
-                ]);
-            }
-
+            [$request, $tree] = $this->lockAvailableTree($data['request_id']);
             $now = now();
 
             $agreement = AdoptionAgreement::query()->create([
@@ -115,5 +83,38 @@ class CreateAdoptionAgreementAction
 
             return $agreement;
         });
+    }
+
+    /** @return array{AdoptionRequest, Tree} */
+    private function lockAvailableTree(int $requestId): array
+    {
+        $request = AdoptionRequest::query()
+            ->lockForUpdate()
+            ->findOrFail($requestId);
+
+        if ($request->status !== 'approved') {
+            throw ValidationException::withMessages([
+                'request_id' => 'Kesepakatan hanya dapat dibuat dari permohonan yang disetujui.',
+            ]);
+        }
+
+        if ($request->agreement()->exists()) {
+            throw ValidationException::withMessages([
+                'request_id' => 'Permohonan ini sudah memiliki kesepakatan adopsi.',
+            ]);
+        }
+
+        $tree = Tree::query()->lockForUpdate()->findOrFail($request->tree_id);
+        $hasBlockingAllocation = $tree->adoptionAllocations()
+            ->whereIn('status', TreeAdoptionAllocation::VALID_STATUSES)
+            ->exists();
+
+        if ($hasBlockingAllocation) {
+            throw ValidationException::withMessages([
+                'request_id' => 'Pohon sudah memiliki reservasi atau alokasi adopsi.',
+            ]);
+        }
+
+        return [$request, $tree];
     }
 }

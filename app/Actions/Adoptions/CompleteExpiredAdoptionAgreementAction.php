@@ -3,7 +3,6 @@
 namespace App\Actions\Adoptions;
 
 use App\Models\AdoptionAgreement;
-use App\Models\Tree;
 use App\Models\TreeAdoptionAllocation;
 use Illuminate\Support\Facades\DB;
 
@@ -26,17 +25,7 @@ class CompleteExpiredAdoptionAgreementAction
 
             $fromStatus = $lockedAgreement->status;
 
-            Tree::query()
-                ->whereKey($lockedAgreement->tree_id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $allocation = TreeAdoptionAllocation::query()
-                ->where('agreement_id', $lockedAgreement->getKey())
-                ->where('request_id', $lockedAgreement->request_id)
-                ->where('tree_id', $lockedAgreement->tree_id)
-                ->lockForUpdate()
-                ->first();
+            $allocation = AdoptionLocks::allocation($lockedAgreement);
 
             if (($fromStatus === 'active' && ! $allocation)
                 || ($allocation && $allocation->status !== $fromStatus)) {
